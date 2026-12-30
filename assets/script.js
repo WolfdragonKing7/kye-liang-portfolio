@@ -15,7 +15,7 @@
       document.head.appendChild(script);
     });
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1a2027);
+    scene.background = new THREE.Color(0x10141a);
     const camera = new THREE.OrthographicCamera(-4,4,2.5,-2.5,.1,150);
     camera.position.set(5.5, 2.9, -7.4);
     camera.lookAt(0, 0.72, 0);
@@ -50,7 +50,7 @@
     const fill = new THREE.DirectionalLight(0xc9dce8, .8); fill.position.set(-5,4,-5); scene.add(fill);
     const rim = new THREE.DirectionalLight(0xffffff, 1.3); rim.position.set(-2,5,7); scene.add(rim);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0x192127, roughness:.92}));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0x151b22, roughness:.92}));
     floor.rotation.x=-Math.PI/2; floor.position.y=-.006; floor.receiveShadow=true; scene.add(floor);
     // Clean studio floor; no grid competing with the vehicle silhouette.
 
@@ -1359,9 +1359,135 @@
     fit(rearSeats,.60,.085,.91);
     fit(exhaust,.48,.025,.94);
     for(const part of [cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac])fit(part,.48,.045,.85);
+    async function importM4(THREE,parts,paint){
+  const {GLTFLoader}=await import('https://esm.sh/three@0.159.0/examples/jsm/loaders/GLTFLoader.js');
+  const {MeshoptDecoder}=await import('https://esm.sh/three@0.159.0/examples/jsm/libs/meshopt_decoder.module.js');
+  await MeshoptDecoder.ready;
+  const chunks=await Promise.all(Array.from({length:13},(_,i)=>fetch('assets/models/m4-'+String(i).padStart(2,'0')+'.bin').then(r=>{if(!r.ok)throw new Error('M4 mesh segment '+i+' unavailable');return r.arrayBuffer();})));
+  const length=chunks.reduce((n,b)=>n+b.byteLength,0);
+  if(length!==5790016)throw new Error('M4 asset size mismatch: '+length);
+  const all=new Uint8Array(length);let offset=0;
+  for(const b of chunks){all.set(new Uint8Array(b),offset);offset+=b.byteLength;}
+  const header=new DataView(all.buffer);
+  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(8,true)!==length)throw new Error('Invalid model asset');
+  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf=await new Promise((resolve,reject)=>loader.parse(all.buffer,'',resolve,reject));
+  gltf.scene.updateMatrixWorld(true);
+  // Asset axes: +Z is the nose, +Y is up. Align the real exterior to the existing X-forward drivetrain.
+  const b=new THREE.Box3().setFromObject(gltf.scene);
+  const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),factor=4.804/size.z;
+  if(!Number.isFinite(factor)||factor<.01||factor>10)throw new Error('Unexpected M4 asset dimensions');
+  const {leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior}=parts;
+  const replacement=[leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,...wheelParts,...brakeParts];
+  const pending=new Map(replacement.map(p=>[p,[]]));
+  const point=new THREE.Vector3(),normal=new THREE.Vector3(),worldNormal=new THREE.Matrix3();
+  const importedPaint=new THREE.MeshPhysicalMaterial({color:0x35383d,metalness:.58,roughness:.28,clearcoat:.82,clearcoatRoughness:.19,side:THREE.DoubleSide});
+  const importedRoof=new THREE.MeshPhysicalMaterial({color:0x17191c,metalness:.28,roughness:.32,clearcoat:.52,side:THREE.DoubleSide});
+  const xform=p=>[ (p.z-c.z)*factor,(p.y-b.min.y)*factor,-(p.x-c.x)*factor ];
+  // Keep original triangle topology, normals, UVs, and materials. A connected-region split
+  // is used first; only material-wide connected panels need spatial separation.
+  const componentIndex=(x,z)=> (x>=0?2:0)+(z>=0?1:0);
+  const matName=m=>String(m?.name||'').toLowerCase();
+  function target(p,name,nodeName){
+    const [x,y,z]=p,az=Math.abs(z),side=z<0?leftSkin:rightSkin,door=z<0?leftDoor:rightDoor;
+    if(/caliper/.test(name))return brakeParts[componentIndex(x,z)];
+    if(/rim/.test(name))return wheelParts[componentIndex(x,z)];
+    if(/windows/.test(name))return cabin;
+    if(/redlight/.test(name))return rearBumper;
+    if(/headlight|led/.test(name))return x>=0?frontBumper:rearBumper;
+    if(/piggrill/.test(name)&&x>1.57)return frontBumper;
+    if(/piggrill/.test(name)&&x< -1.76)return rearBumper;
+    if(x>1.94||(x>1.60&&y<.61))return frontBumper;
+    if(x< -2.00||(x< -1.73&&y<.59))return rearBumper;
+    if(y>1.17&&x>-.95&&x<.29&&az<.69)return roofPanel;
+    if(y>1.01&&x> -1.55&&x<.77)return cabin;
+    if(x>.69&&y>.80&&az<.76)return hoodPanel;
+    if(x< -1.44&&y>.76&&az<.77)return deckLid;
+    if(x> -1.00&&x<.76&&az>.57&&y<1.10&&y>.24)return door;
+    return side;
+  }
+  // Skip original interior, engine and underside materials: the independently modelled
+  // mechanical parts already exist and must not be duplicated by the donor asset.
+  // Keep the donor paint, trim, glazing, badges, lights, grilles, calipers and rims.
+  const allowed=/body151|livery|black161|pillars|piggrill|headlight|redlight|led111|logo11|white41|zx1|chrome51|windows|caliper|rim/;
+  let triangles=0;
+  gltf.scene.traverse(node=>{
+    if(!node.isMesh||!node.geometry)return;
+    const geo=node.geometry,attr=geo.getAttribute('position'),norm=geo.getAttribute('normal'),uv=geo.getAttribute('uv'),uv1=geo.getAttribute('uv1'),idx=geo.index;
+    const original=Array.isArray(node.material)?node.material[0]:node.material,name=matName(original);
+    if(!allowed.test(name)||!attr)return;
+    // Exclude material meshes known from source metadata to be interior-only or duplicate decals.
+    const nd=node.name||'';
+    if(['Object_8','Object_10','Object_12','Object_15','Object_16','Object_18','Object_19','Object_21','Object_22','Object_24','Object_28'].includes(nd))return;
+    worldNormal.getNormalMatrix(node.matrixWorld);
+    const count=idx?idx.count:attr.count;
+    const verts=new Float32Array(attr.count*3),norms=new Float32Array(attr.count*3);
+    for(let i=0;i<attr.count;i++){
+      point.fromBufferAttribute(attr,i).applyMatrix4(node.matrixWorld);
+      verts.set(xform(point),i*3);
+      if(norm){normal.fromBufferAttribute(norm,i).applyMatrix3(worldNormal).normalize();norms.set([normal.z,normal.y,-normal.x],i*3);}
+    }
+    const batches=new Map();
+    for(let i=0;i+2<count;i+=3){
+      const indices=[idx?idx.getX(i):i,idx?idx.getX(i+1):i+1,idx?idx.getX(i+2):i+2];
+      const center=[0,0,0];for(const k of indices)for(let a=0;a<3;a++)center[a]+=verts[3*k+a]/3;
+      const [x,y,z]=center;
+      // Exclude donor seats, floor and engine bay trim which would otherwise obscure
+      // the independent structural/mechanical models. Keep exposed shell trim.
+      if(!/rim|caliper|body151|windows|headlight|redlight|led111|logo11|piggrill/.test(name)){
+        if(Math.abs(z)<.57&&y<.76&&Math.abs(x)<1.82)continue;
+      }
+      const dest=target(center,name,nd);
+      if(!pending.has(dest))continue;
+      if(!batches.has(dest))batches.set(dest,{p:[],n:[],uv:[],uv1:[]});
+      const a=batches.get(dest);
+      for(const k of indices){
+        a.p.push(verts[k*3],verts[k*3+1],verts[k*3+2]);
+        if(norm)a.n.push(norms[k*3],norms[k*3+1],norms[k*3+2]);
+        if(uv)a.uv.push(uv.getX(k),uv.getY(k));
+        if(uv1)a.uv1.push(uv1.getX(k),uv1.getY(k));
+      }
+      triangles++;
+    }
+    for(const [dest,a] of batches){
+      if(!a.p.length)continue;
+      const geom=new THREE.BufferGeometry();
+      geom.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));
+      if(a.n.length)geom.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));else geom.computeVertexNormals();
+      if(a.uv.length)geom.setAttribute('uv',new THREE.Float32BufferAttribute(a.uv,2));
+      if(a.uv1.length)geom.setAttribute('uv1',new THREE.Float32BufferAttribute(a.uv1,2));
+      let mat=original;
+      if(/body151/.test(name))mat=dest===roofPanel?importedRoof:importedPaint;
+      else if(/windows/.test(name)){mat=original.clone();mat.transparent=true;mat.opacity=Math.min(.87,mat.opacity??1);mat.depthWrite=false;}
+      else if(/caliper/.test(name)){mat=new THREE.MeshStandardMaterial({color:0xc8a32c,metalness:.32,roughness:.34});}
+      const m=new THREE.Mesh(geom,mat);m.castShadow=!/windows/.test(name);m.receiveShadow=true;
+      pending.get(dest).push(m);
+    }
+  });
+  if(triangles<50000||pending.get(frontBumper).length===0||pending.get(hoodPanel).length===0||wheelParts.some(p=>!pending.get(p).length))throw new Error('Imported mesh did not contain expected exterior and wheels');
+  // Atomic replacement: do not remove the functional procedural fallback until the full asset is ready.
+  for(const [group,meshes] of pending){
+    if(!meshes.length)continue;
+    // Wheel/brake groups originally use their hub as a local pivot. Imported geometry uses world axes.
+    const base=group.position.clone();
+    if(brakeParts.includes(group)){
+      // Keep the independently modelled brake disc and replace only the caliper exterior.
+      for(const ch of [...group.children])if(ch.geometry?.type==='ExtrudeGeometry')group.remove(ch);
+    }else group.clear();
+    for(const m of meshes){m.position.sub(base);group.add(m);}
+  }
+  return {triangles,source:'BMW M4 Competition M Package · CC BY 4.0'};
+}
+    // Load the locally hosted real mesh before measuring any assembly extents.
+    let importedM4=false;
+    try{
+      const imported=await importM4(THREE,{leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior},silver);
+      importedM4=true;console.info('M4 exterior:',imported);
+    }catch(error){console.warn('Imported M4 unavailable; preserving original working model.',error);}
     // Technical exploded plate. Modelled assemblies retain scale and orientation.
     // Orthographic projection means the measured screen-plane bounds do not change with zoom.
-    const normal=new THREE.Vector3(6.25,2.80,-7.0).normalize();
+    // Reference image uses an elevated front-right three-quarter view, nose facing right.
+    const normal=new THREE.Vector3(6.1,4.0,7.6).normalize();
     const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal).normalize();
     const up=new THREE.Vector3().crossVectors(normal,right).normalize();
     const cornerNames=['rear left','rear right','front left','front right'];
@@ -1405,13 +1531,22 @@
       Object.assign(label.style,{position:'absolute',transform:'translateX(-50%)',fontSize:'10px',lineHeight:'1.15',color:'#c1cbd3',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',textAlign:'center',opacity:'0',fontWeight:'400'});
       overlay.appendChild(label);e.label=label;
     });
+    if(importedM4){
+      const credit=document.createElement('a');
+      credit.href='https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b';
+      credit.target='_blank';credit.rel='noopener noreferrer';
+      credit.textContent='Exterior mesh: SRT Performance · CC BY 4.0 · adapted';
+      Object.assign(credit.style,{position:'absolute',right:'12px',bottom:'7px',fontSize:'9px',color:'#8d99a4',zIndex:'3',textDecoration:'none'});
+      credit.title='Source: BMW M4 Competition M Package, Creative Commons Attribution 4.0';
+      mount.appendChild(credit);
+    }
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
     let aspect=1,width=1,height=1,progress=0,lastLayoutAspect=0;
     // A clearance-constrained exploded diagram, not a table of components.
     // Pack into independent projected rectangles near engineering-relevant anchor points.
     function makeLayout(gap){
-      const placed=[],labelBand=.15;
+      const placed=[],labelBand=.015;
       const rect=(e,x,y)=>({e,x,y,x0:x-e.bounds.w/2-gap/2,x1:x+e.bounds.w/2+gap/2,y0:y-e.bounds.h/2-gap/2-labelBand,y1:y+e.bounds.h/2+gap/2});
       function place(e,tx,ty){
         const halfW=e.bounds.w/2+gap/2,halfH=e.bounds.h/2+gap/2;
@@ -1433,34 +1568,32 @@
         }
         placed.push(best);e.targetX=best.x;e.targetY=best.y;e.labelY=best.y-e.bounds.h/2-labelBand*.33;e.cellWidth=Math.max(e.bounds.w,.42);
       }
-      const stretch=aspect<.85?.82:aspect>1.65?1.1:1;
+      const stretch=aspect<.85?.84:1;
       const anchor=(e,x,y)=>place(e,x*stretch,y);
-      anchor(core,0,.55);anchor(floorPan,0,-1.13);
-      // Panels lift from their assembled locations; the doors sit on opposite sides.
+      // Reference composition: bare unibody at centre; roof and hood lift upward,
+      // rear panels/exhaust left, front bumper right, four corner assemblies below.
+      anchor(core,0,.55);anchor(floorPan,0,-1.18);
       const ex=exteriorRow;
-      anchor(ex[0],0,3.01);anchor(ex[1],.20,2.17);anchor(ex[2],-2.20,2.23);anchor(ex[3],2.03,2.30);
-      anchor(ex[4],-2.67,.49);anchor(ex[5],2.65,.49);anchor(ex[6],-3.72,1.49);anchor(ex[7],3.72,1.49);
-      anchor(ex[8],-3.45,-.68);anchor(ex[9],3.45,-.68);
-      anchor(frameRow[0],-1.38,-2.37);anchor(frameRow[1],1.35,-2.37);anchor(frameRow[2],0,-3.20);
+      anchor(ex[0],-.22,2.76);anchor(ex[1],.10,2.12);anchor(ex[2],2.04,2.23);anchor(ex[3],-2.23,2.07);
+      anchor(ex[4],-2.65,.80);anchor(ex[5],.86,.54);anchor(ex[6],-2.98,1.58);anchor(ex[7],2.82,1.05);
+      anchor(ex[8],3.35,-.27);anchor(ex[9],-3.34,.08);
+      anchor(frameRow[0],1.4,-1.82);anchor(frameRow[1],-1.38,-1.82);anchor(frameRow[2],-2.60,-2.12);
       const p=powerRow;
-      anchor(p[0],-4.28,.08);anchor(p[1],-4.24,1.13);anchor(p[2],-4.82,-.94);anchor(p[3],-5.07,.42);
-      anchor(p[4],-3.20,-2.16);anchor(p[5],-2.67,-2.75);anchor(p[6],.0,-2.42);
-      anchor(p[7],3.23,-2.07);anchor(p[8],-2.06,-2.17);
-      anchor(p[9],3.38,1.04);anchor(p[10],4.31,1.88);anchor(p[11],4.25,.0);
-      // Corner assemblies are grouped geometrically by their original axle locations.
+      anchor(p[0],2.04,.03);anchor(p[1],2.05,.80);anchor(p[2],2.90,-.76);anchor(p[3],3.00,.38);
+      anchor(p[4],.76,-1.73);anchor(p[5],.54,-2.22);anchor(p[6],-.35,-2.55);
+      anchor(p[7],-1.81,-2.26);anchor(p[8],1.72,-2.30);
+      anchor(p[9],-.62,.68);anchor(p[10],-1.76,.46);anchor(p[11],.50,1.42);
       for(let i=0;i<4;i++){
-        const front=i>=2,near=i%2===0,side=front?-1:1;
-        const y=near?-3.13:-1.72,x=side*(near?3.97:5.22);
+        const front=i>=2,near=i%2===1,side=front?1:-1;
+        const y=near?-3.00:-1.78,x=side*(near?2.85:3.65);
         anchor(runningRow[i*3],x,y);
-        anchor(runningRow[i*3+1],x-side*.70,y+.13);
-        anchor(runningRow[i*3+2],x-side*1.28,y+.45);
+        anchor(runningRow[i*3+1],x-side*.55,y+.08);
+        anchor(runningRow[i*3+2],x-side*.90,y+.55);
       }
-      // Cooling, induction and accessory modules cluster by the engine;
-      // rear/fuel, braking and cockpit equipment stay on their respective sides.
       const a=systemsRow;
-      anchor(a[0],-5.42,-.45);anchor(a[1],-4.66,-.08);anchor(a[2],3.36,2.35);
-      anchor(a[3],-5.33,1.02);anchor(a[4],-5.62,-1.02);anchor(a[5],2.25,-3.11);
-      anchor(a[6],-1.80,-3.25);anchor(a[7],3.13,-3.65);anchor(a[8],4.41,.66);
+      anchor(a[0],3.62,-.75);anchor(a[1],2.85,1.43);anchor(a[2],-2.24,.94);
+      anchor(a[3],2.26,1.18);anchor(a[4],3.16,-1.16);anchor(a[5],-2.01,-2.89);
+      anchor(a[6],1.12,-2.91);anchor(a[7],-3.05,-2.57);anchor(a[8],.95,1.53);
       // Assert measured disjointness for every detached assembly.
       for(let i=0;i<placed.length;i++)for(let j=i+1;j<placed.length;j++){
         const a=placed[i],b=placed[j];
@@ -1477,7 +1610,7 @@
       // Resolve the initial attached state into nonintersecting bays early in the scroll.
       // Once separated, all components stay in disjoint measured rectangles as clearance grows.
       const spread=ease(progress/.70),gap=.12+.10*ease((progress-.70)/.30);
-      if(lastLayoutAspect!==aspect){makeLayout(.20);lastLayoutAspect=aspect;}
+      if(lastLayoutAspect!==aspect){makeLayout(.085);lastLayoutAspect=aspect;}
       for(const e of entries){
         const b=e.bounds;
         const dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
@@ -1500,7 +1633,7 @@
       camera.lookAt(target);camera.updateProjectionMatrix();
       // Floor is useful in the assembled view; remove it as the exploded diagram opens.
       floor.visible=progress<.035;
-      const show=ease((progress-.70)/.12);
+      const show=0; // Image reference: vehicle and components only, no part-list text.
       for(const e of entries){
         const label=e.label;
         label.style.left=((e.targetX-cx)/viewW+.5)*100+'%';
