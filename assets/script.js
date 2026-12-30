@@ -15,7 +15,7 @@
       document.head.appendChild(script);
     });
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x17232d);
+    scene.background = new THREE.Color(0x141a20);
     const camera = new THREE.OrthographicCamera(-4,4,2.5,-2.5,.1,150);
     camera.position.set(5.5, 2.9, -7.4);
     camera.lookAt(0, 0.72, 0);
@@ -42,15 +42,15 @@
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(studio,.035).texture;
     pmrem.dispose();
-    scene.add(new THREE.HemisphereLight(0xf4f8fa, 0x697780, 1.25));
+    scene.add(new THREE.HemisphereLight(0xf4f8fa, 0x697780, 1.55));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
     key.position.set(4, 8, -6); key.castShadow = true; key.shadow.mapSize.set(2048,2048);
-    key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=8; key.shadow.camera.bottom=-8;
+    key.shadow.camera.left=-12; key.shadow.camera.right=12; key.shadow.camera.top=10; key.shadow.camera.bottom=-10; key.shadow.bias=-.00015; key.shadow.normalBias=.008;
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xc9dce8, .8); fill.position.set(-5,4,-5); scene.add(fill);
     const rim = new THREE.DirectionalLight(0xffffff, 1.3); rim.position.set(-2,5,7); scene.add(rim);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0x1b2a35, roughness:.92}));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0x192127, roughness:.92}));
     floor.rotation.x=-Math.PI/2; floor.position.y=-.006; floor.receiveShadow=true; scene.add(floor);
     // Clean studio floor; no grid competing with the vehicle silhouette.
 
@@ -65,7 +65,10 @@
     const lightMat = new THREE.MeshPhysicalMaterial({color:0xe8f4fa, emissive:0xc7e6f5, emissiveIntensity:.8, roughness:.15});
     const groups = {};
     const makeGroup = name => { const g=new THREE.Group(); g.name=name; scene.add(g); groups[name]=g; return g; };
-    const body = makeGroup('body');
+    const body = makeGroup('body-in-white');
+    const leftSkin=makeGroup('left-fenders'),rightSkin=makeGroup('right-fenders');
+    const leftDoor=makeGroup('left-door'),rightDoor=makeGroup('right-door');
+    const roofPanel=makeGroup('carbon-roof'),frontSubframe=makeGroup('front-subframe'),rearSubframe=makeGroup('rear-subframe');
     const cabin = makeGroup('cabin');
     const chassis = makeGroup('chassis');
     const engine = makeGroup('engine');
@@ -118,7 +121,7 @@
       return mesh(parent,g,material,[0,0,z]);
     }
 
-    function buildExterior(THREE, body, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, paint, carbon, black, glass, alloy, rubber, red, lightMat) {
+    function buildExterior(THREE, body, leftSkin, rightSkin, leftDoor, rightDoor, roofPanel, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, paint, carbon, black, glass, alloy, rubber, red, lightMat) {
   // Coordinate system: X = length (nose +X), Y = height, Z = width.
   // Sculpted G82-inspired coachwork, in approximately metre-scale proportions.
   const smooth=(a,b,t)=>a+(b-a)*t;
@@ -193,36 +196,46 @@
   }
   // Continuous left/right skins with actual openings for each wheel.
   for(const s of [-1,1]){
-    surface(body,220,18,(u,v)=>sidePoint(smooth(-2.38,2.38,u),v,s),paint);
+    const skin=s<0?leftSkin:rightSkin,doorPanel=s<0?leftDoor:rightDoor;
+    // Each door is a separate tapered surface with a real 4 mm shut gap.
+    const rearSeam=t=>-.74-.12*t,frontSeam=t=>.78+.045*t;
+    surface(skin,80,22,(u,v)=>sidePoint(smooth(-2.38,rearSeam(v)-.004,u),v,s),paint);
+    surface(skin,80,22,(u,v)=>sidePoint(smooth(frontSeam(v)+.004,2.38,u),v,s),paint);
+    surface(doorPanel,88,26,(u,v)=>sidePoint(smooth(rearSeam(v),frontSeam(v),u),v,s),paint);
+    // Hemmed door edges form a visible return rather than a single paper-thin surface.
+    for(const edge of [rearSeam,frontSeam]){
+      surface(doorPanel,30,3,(u,v)=>{const p=sidePoint(edge(u),u,s);p[2]-=s*.024*v;return p;},satin);
+    }
+    surface(doorPanel,60,3,(u,v)=>{const p=sidePoint(smooth(rearSeam(0),frontSeam(0),u),0,s);p[2]-=s*.022*v;return p;},satin);
+    surface(doorPanel,60,3,(u,v)=>{const p=sidePoint(smooth(rearSeam(1),frontSeam(1),u),1,s);p[2]-=s*.022*v;return p;},satin);
     for(const x0 of wheelX){
-      surface(body,64,3,(u,v)=>{
+      surface(skin,64,3,(u,v)=>{
         const x=x0+smooth(-.431,.431,u),p=sidePoint(x,0,s);
         p[1]-=v*.013;p[2]-=s*v*.057;return p;
       },satin);
       // Wheel-house return: a dark recessed lining, not a raised wheel-arch ornament.
-      surface(body,48,2,(u,v)=>{
+      surface(skin,48,2,(u,v)=>{
         const a=Math.PI*u, x=x0+.389*Math.cos(a),y=wheelY+.389*Math.sin(a);
         const z=Math.abs(sideAt(x,y,s,0)[2]);return [x,y-.005,s*(z-.055-v*.10)];
       },dark);
     }
     // Low gloss-black sill follows the actual rocker contour.
-    surface(body,56,4,(u,v)=>{
+    surface(skin,56,4,(u,v)=>{
       const x=smooth(-1.02,1.02,u),z=s*(.855+.057*Math.sin(Math.PI*v));
       return [x,.207+.022*Math.sin(Math.PI*v)+.040*v,z];
     },carbon);
     // Thin shut lines inset into the flank. A single long coupe door per side.
-    const door=[[-.86,.942],[-.79,.83],[-.70,.62],[-.63,.305],[-.45,.285],[.73,.285],[.83,.35],[.91,.64],[.82,.83],[.71,.954]];
-    path(body,door.map(([x,y])=>sideAt(x,y,s,.002)),.0028,dark);
-    const handle=ellipsoid(body,[.087,.017,.009],sideAt(-.51,.882,s,.007),satin);
+    // Shut lines are the gaps between the separately modelled door and fenders.
+    const handle=ellipsoid(doorPanel,[.087,.017,.009],sideAt(-.51,.882,s,.007),satin);
     handle.rotation.z=.03;
     // Small M side gill behind the front wheel, aligned with the panel.
     const gill=[ [.94,.815],[.84,.810],[.83,.770],[.94,.778] ];
-    surface(body,12,3,(u,v)=>{const x=smooth(.84,.96,u),y=.784+.026*v+.011*u;return sideAt(x,y,s,.003);},dark);
-    path(body,[sideAt(.85,.799,s,.004),sideAt(.91,.805,s,.004),sideAt(.96,.81,s,.004)],.003,bright);
+    surface(skin,12,3,(u,v)=>{const x=smooth(.84,.96,u),y=.784+.026*v+.011*u;return sideAt(x,y,s,.003);},dark);
+    path(skin,[sideAt(.85,.799,s,.004),sideAt(.91,.805,s,.004),sideAt(.96,.81,s,.004)],.003,bright);
     // Sculpted aerodynamic mirror, with a dark mount and rear-facing glass.
-    beam(body,[.57,1.005,s*.742],[.64,1.024,s*.927],.024,carbon);
-    const cap=ellipsoid(body,[.112,.055,.103],[.64,1.052,s*.944],paint);cap.rotation.y=s*.24;
-    const mirror=ellipsoid(body,[.006,.040,.076],[.535,1.051,s*.947],bright);mirror.rotation.y=s*.24;
+    beam(doorPanel,[.57,1.005,s*.742],[.64,1.024,s*.927],.024,carbon);
+    const cap=ellipsoid(doorPanel,[.112,.055,.103],[.64,1.052,s*.944],paint);cap.rotation.y=s*.24;
+    const mirror=ellipsoid(doorPanel,[.006,.040,.076],[.535,1.051,s*.947],bright);mirror.rotation.y=s*.24;
   }
   function topPoint(x,k,kind){
     const z=shoulder(x)*k;
@@ -248,13 +261,13 @@
   // Rear deck lid and shoulder rails around the greenhouse.
   surface(deckLid,52,38,(u,v)=>topPoint(smooth(-2.38,-1.45,u),2*v-1,'deck'),paint);
   for(const s of [-1,1]){
-    surface(body,85,10,(u,v)=>{
+    surface(s<0?leftSkin:rightSkin,85,10,(u,v)=>{
       const x=smooth(-1.45,.665,u),k=s*(.83+.17*v);
       return topPoint(x,k,'deck');
     },paint);
   }
   // Dark tub below the passenger compartment; the cabin is not a solid extrusion.
-  surface(body,34,20,(u,v)=>[smooth(-1.44,.66,u),.885,-.75+1.50*v],dark);
+  // The passenger compartment is open; its stamped floor and pillars are built separately.
   const roofRows=[[-1.49,.990,.755],[-1.29,1.095,.711],[-1.06,1.265,.619],[-.82,1.370,.557],[-.54,1.394,.545],[-.12,1.383,.550],[.10,1.353,.576],[.33,1.205,.645],[.65,.990,.760]];
   const roofY=x=>sample(roofRows,x,1);
   const roofW=x=>sample(roofRows,x,2);
@@ -266,7 +279,8 @@
   // Full curved windshield and rear glass, with a dark carbon roof between them.
   surface(cabin,48,36,(u,v)=>crown(smooth(.10,.65,u),2*v-1),glass);
   surface(cabin,52,36,(u,v)=>crown(smooth(-1.49,-.82,u),2*v-1),glass);
-  surface(cabin,52,38,(u,v)=>crown(smooth(-.82,.10,u),2*v-1),carbon);
+  surface(roofPanel,52,38,(u,v)=>crown(smooth(-.82,.10,u),2*v-1),carbon);
+  for(const k of [-1,1])surface(roofPanel,40,3,(u,v)=>{const p=crown(smooth(-.82,.10,u),k);p[1]-=.014*v;return p;},satin);
   for(const s of [-1,1]){
     surface(cabin,65,20,(u,v)=>windowSide(smooth(-1.49,-.43,u),v,s),glass);
     surface(cabin,65,20,(u,v)=>windowSide(smooth(-.385,.65,u),v,s),glass);
@@ -446,12 +460,9 @@
   return {wheelParts,brakeParts};
 }
     const carbon = new THREE.MeshPhysicalMaterial({color:0x111418,metalness:.23,roughness:.42,clearcoat:.24,side:THREE.DoubleSide});
-    const {wheelParts,brakeParts} = buildExterior(THREE, body, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, silver, carbon, black, glass, alloy, rubber, red, lightMat);
+    const {wheelParts,brakeParts} = buildExterior(THREE, body, leftSkin, rightSkin, leftDoor, rightDoor, roofPanel, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, silver, carbon, black, glass, alloy, rubber, red, lightMat);
 
-    // Chassis floor, rails, crossmembers.
-    box(chassis,[4.05,.16,1.45],darkPaint,[0,.48,0]);
-    for(const z of [-.62,.62]) box(chassis,[3.95,.18,.13],engineMetal,[0,.40,z]);
-    for(const x of [-1.55,-.25,1.35]) box(chassis,[.14,.12,1.35],alloy,[x,.39,0]);
+    // Body-in-white and underbody are built after the contour utilities are defined.
     function detailTools(THREE,mesh){
   const V=(a)=>new THREE.Vector3(...a);
   function indexed(parent,positions,indices,uv,material){
@@ -653,6 +664,19 @@
   loft(engine,'x',[[.61,.326,0,.025,.13],[.67,.31,0,.066,.196],[.89,.30,0,.078,.213],[1.38,.31,0,.06,.209],[1.51,.34,0,.022,.17]],iron,{power:.45,length:52});
   loft(engine,'x',[[.59,.615,0,.023,.18],[.63,.63,0,.067,.246],[.72,.635,0,.073,.253],[1.44,.635,0,.073,.251],[1.54,.63,0,.059,.221],[1.58,.627,0,.018,.16]],machined,{power:.43,length:68});
   loft(engine,'x',[[.61,.379,0,.011,.185],[.68,.379,0,.015,.244],[1.47,.379,0,.015,.243],[1.53,.379,0,.009,.18]],machined,{power:.35,length:48});
+  // S58-style continuous head port flange, with six real openings rather than painted-on circles.
+  const portOutline=tools.contour([[.605,.605],[.627,.575],[1.49,.575],[1.57,.602],[1.57,.686],[1.49,.711],[.627,.711],[.605,.681]],56);
+  const circle=(x,y,rx,ry,n=28)=>Array.from({length:n},(_,i)=>[x+rx*Math.cos(2*Math.PI*i/n),y+ry*Math.sin(2*Math.PI*i/n)]);
+  for(const side of [-1,1]){
+    const openings=Array.from({length:6},(_,i)=>circle(.68+i*.151,.644,.040,.037));
+    tools.mould(engine,portOutline,openings,(x,y,t)=>[x,y,side*(.269+t)],.014,machined);
+    // Recessed cast passages behind each machined opening.
+    for(let i=0;i<6;i++){
+      const x=.68+i*.151;
+      tor(engine,.036,.004,cast,[x,.644,side*.266],'z');
+      for(const dx of [-.052,.052])bolt(engine,[x+dx,.644,side*.286],'z',.006);
+    }
+  }
   // Six repeating cast bays: curved cylinder bosses, webs and flange fasteners.
   for(let i=0;i<6;i++){
     const x=.68+i*.151;
@@ -662,15 +686,31 @@
       const rib=[[x-.033,.392,z],[x-.03,.447,z+side*.038],[x,.522,z+side*.043],[x+.035,.596,z]];
       tube(engine,rib,.009,cast,false,24);
       bolt(engine,[x,.399,side*.242],'z',.009);bolt(engine,[x,.641,side*.249],'z',.009);
-      // Machined circular ports, flanges and mounting bosses on both sides of the head.
-      const p=[x,.644,side*.252];
-      cylinder(engine,.036,.042,.025,machined,p,[Math.PI/2,0,0],24);
-      tor(engine,.022,.004,iron,[x,.644,side*.267],'z');
-      cylinder(engine,.020,.020,.006,iron,[x,.644,side*.268],[Math.PI/2,0,0],20);
-      for(const dx of [-.037,.037])bolt(engine,[x+dx,.643,side*.264],'z',.006);
+      // Diagonal cast webs give each cylinder bay the reference engine's triangular ribs.
+      const web=[ [x-.071,.393],[x-.054,.424],[x+.061,.555],[x+.065,.58],[x+.039,.595],[x-.026,.52],[x-.077,.447] ];
+      tools.mould(engine,web,[],(xx,yy,t)=>[xx,yy,side*(.24+t+.012*Math.sin((yy-.39)*11))],.017,cast);
+      const boss=[x+.045,.441,side*.257];
+      cylinder(engine,.023,.026,.028,cast,boss,[Math.PI/2,0,0],24);
+      bolt(engine,[boss[0],boss[1],side*.275],'z',.009);
     }
     bolt(engine,[x,.706,.19],'y',.010);bolt(engine,[x,.706,-.19],'y',.010);
   }
+  // The reference has a lower scalloped casting, longitudinal reinforcing rib and prominent oil-filter assembly.
+  for(const side of [-1,1]){
+    tube(engine,[[.60,.385,side*.19],[.70,.382,side*.241],[1.38,.382,side*.241],[1.54,.386,side*.18]],.010,machined,false,48);
+    for(let i=0;i<5;i++){
+      const x=.75+i*.15;
+      const rib=[[x-.07,.37,side*.215],[x-.035,.42,side*.25],[x+.034,.50,side*.25]];
+      tube(engine,rib,.009,cast,false,18);
+    }
+  }
+  // Angled oil-filter canister with cast mounting neck and hex cap.
+  const filter=new THREE.Group();engine.add(filter);filter.position.set(1.29,.527,.283);filter.rotation.x=.68;filter.rotation.z=-.20;
+  loft(filter,'y',[[-.068,0,0,.028,.028],[-.039,0,0,.048,.048],[.03,0,0,.051,.051],[.068,0,0,.045,.045],[.078,0,0,.040,.040]],cast,{radial:36,length:30});
+  cylinder(filter,.046,.046,.016,polymer,[0,.082,0],[0,0,0],36);
+  cylinder(filter,.026,.026,.017,polymer,[0,.094,0],[0,0,0],6);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;tube(filter,[[.046*Math.cos(a),.076,.046*Math.sin(a)],[.045*Math.cos(a),.087,.045*Math.sin(a)]],.0025,iron,false,5);}
+  sweep(engine,[[1.30,.48,.22],[1.32,.48,.30],[1.30,.52,.35]],[.027,.034,.028],cast,20,20);
   // Sculpted black valve cover, gasket line, ignition coil wells and oil filler.
   loft(engineCover,'x',[[.59,.722,0,.014,.135],[.63,.741,0,.041,.197],[.75,.754,0,.052,.205],[1.38,.754,0,.05,.204],[1.51,.738,0,.036,.185],[1.55,.723,0,.011,.134]],polymer,{power:.45,length:66});
   for(const side of [-1,1]){
@@ -685,6 +725,14 @@
   }
   cylinder(engineCover,.049,.049,.019,polymer,[1.36,.815,.118],[0,0,0],36);
   for(let i=0;i<18;i++){const a=i*Math.PI*2/18;bolt(engineCover,[1.36+.045*Math.cos(a),.823,.118+.045*Math.sin(a)],'y',.003);}
+  // Raised longitudinal reinforcing ridge and two rounded service/cam housings, as visible in the S58 reference.
+  loft(engineCover,'x',[[.65,.779,-.103,.012,.027],[.73,.795,-.103,.027,.029],[1.35,.795,-.103,.027,.029],[1.50,.777,-.103,.012,.025]],polymer,{power:.40,length:45});
+  for(const x of [.81,1.22]){
+    loft(engineCover,'y',[[.759,x,-.122,.036,.041],[.785,x,-.122,.051,.047],[.825,x,-.122,.046,.044],[.839,x,-.122,.037,.038]],polymer,{power:.9,length:24});
+    tor(engineCover,.034,.005,machined,[x,.842,-.122],'y');
+    cylinder(engineCover,.026,.026,.008,iron,[x,.842,-.122],[0,0,0],32);
+    for(const dx of [-.052,.052])bolt(engineCover,[x+dx,.795,-.122],'y',.007);
+  }
   // Curved intake manifold with individual equal-looking runners and a shaped plenum.
   loft(intake,'x',[[.60,.69,.375,.018,.052],[.66,.69,.391,.054,.083],[.77,.69,.400,.071,.086],[1.44,.69,.40,.071,.086],[1.52,.69,.379,.035,.071]],polymer,{power:.57,length:55});
   for(let i=0;i<6;i++){
@@ -727,6 +775,11 @@
     tube(turboAssembly,[[x-.025,y+.036,z],[x-.048,y+.104,z+.02],[x+.04,y+.145,z+.04]],.008,red,false,24);
     for(let j=0;j<6;j++){const a=j*Math.PI/3;bolt(turboAssembly,[x-.04,y+.061*Math.cos(a),z+.061*Math.sin(a)],'x',.006);}
   }
+  // Front coolant pump casting and sculpted branching outlet; separate machined necks.
+  loft(timingDrive,'x',[[1.49,.43,.147,.036,.036],[1.54,.44,.152,.063,.067],[1.61,.44,.155,.056,.058],[1.65,.44,.155,.034,.036]],cast,{power:.67,length:28});
+  sweep(timingDrive,[[1.57,.46,.18],[1.61,.49,.23],[1.67,.51,.24],[1.70,.51,.24]],[.031,.030,.026,.025],cast,28,20);
+  tor(timingDrive,.025,.004,machined,[1.701,.51,.24],'x');
+  for(const y of [.405,.466])bolt(timingDrive,[1.645,y,.172],'x',.008);
   // Front cast timing cover, accessory pulleys and continuous ribbed belt.
   loft(timingDrive,'x',[[1.51,.495,0,.11,.145],[1.55,.497,0,.155,.208],[1.59,.499,0,.157,.202],[1.62,.496,0,.125,.155]],cast,{power:.53,length:32});
   const pulleys=[{y:.36,z:0,r:.064},{y:.55,z:-.121,r:.042},{y:.64,z:.016,r:.039},{y:.53,z:.132,r:.047}];
@@ -740,7 +793,144 @@
   for(let j=0;j<3;j++)tube(timingDrive,belt.map(p=>[p[0]-.006+j*.006,p[1],p[2]]),.0033,rubber,true,100);
   for(const p of [[.50,-.18],[.50,.18],[.62,-.13],[.62,.13],[.385,-.12],[.385,.12]])bolt(timingDrive,[1.622,p[0],p[1]],'x',.009);
 }
+    function buildStructure(THREE,d,parts,materials,mesh,cylinder){
+  const {body,chassis,frontSubframe,rearSubframe}=parts;
+  const {steel,stamped,edge,fastener,dark}=materials;
+  const {loft,tube,mould,contour}=d;
+  const vector=p=>new THREE.Vector3(...p);
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function param(parent,nu,nv,fn,mat){
+    const pos=[],uv=[],ix=[];
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){pos.push(...fn(i/nu,j/nv));uv.push(i/nu,j/nv);}
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return mesh(parent,g,mat);
+  }
+  // Rounded, closed hat section with a variable rectangular cross section.
+  // Local section orientation follows the rail tangent; widths vary at crash and suspension mounts.
+  function rail(parent,points,sections,mat=steel,steps=44){
+    const curve=new THREE.CatmullRomCurve3(points.map(vector),false,'centripetal');
+    const frames=curve.computeFrenetFrames(steps,false),N=16,vertices=[],indices=[];
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,k=t*(sections.length-1),j=Math.min(sections.length-2,Math.floor(k)),u=k-j;
+      const w=lerp(sections[j][0],sections[j+1][0],u),h=lerp(sections[j][1],sections[j+1][1],u),p=curve.getPointAt(t);
+      const tangent=curve.getTangentAt(t),ref=new THREE.Vector3(0,1,0);
+      let side=new THREE.Vector3().crossVectors(ref,tangent);
+      if(side.lengthSq()<1e-6)side.copy(frames.binormals[i]);else side.normalize();
+      const top=new THREE.Vector3().crossVectors(tangent,side).normalize();
+      for(let k=0;k<N;k++){
+        const a=k*2*Math.PI/N,x=Math.cos(a),y=Math.sin(a);
+        vertices.push(...p.clone().addScaledVector(side,w*.5*Math.sign(x)*Math.pow(Math.abs(x),.38)).addScaledVector(top,h*.5*Math.sign(y)*Math.pow(Math.abs(y),.38)).toArray());
+      }
+    }
+    for(let i=0;i<steps;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=(i+1)*N+j,e=(i+1)*N+(j+1)%N;indices.push(a,c,b,b,c,e);}
+    for(let j=1;j<N-1;j++){indices.push(0,j,j+1);indices.push(steps*N,steps*N+j+1,steps*N+j);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return mesh(parent,g,mat);
+  }
+  const ellipse=(x,y,rx,ry,n=24)=>Array.from({length:n},(_,i)=>[x+rx*Math.cos(i*2*Math.PI/n),y+ry*Math.sin(i*2*Math.PI/n)]);
+  function washer(parent,p,r=.026){
+    const g=new THREE.RingGeometry(r*.52,r,24);
+    mesh(parent,g,edge,p,[-Math.PI/2,0,0]);
+    cylinder(parent,r*.36,r*.36,.009,fastener,[p[0],p[1]+.005,p[2]],[0,0,0],6);
+  }
+  // Pressed floor panels: longitudinal raised ribs, shaped footwells and inspection apertures.
+  const sideOutline=[[-2.03,.19],[-2.13,.37],[-1.95,.64],[-1.62,.70],[-1.30,.67],[-1.02,.78],[.79,.78],[1.07,.66],[1.25,.57],[1.46,.50],[1.87,.48],[2.08,.34],[1.98,.18]];
+  const panOutline=contour(sideOutline,72);
+  for(const side of [-1,1]){
+    const holes=[ellipse(-1.74,.45,.085,.06),ellipse(-.78,.48,.052,.045),ellipse(.48,.48,.052,.045),ellipse(1.54,.32,.06,.04)];
+    function panY(x,z){
+      const front=.048*Math.exp(-Math.pow((x-.79)/.30,2)),rear=.085*Math.exp(-Math.pow((x+1.41)/.43,2));
+      const rib=.012*Math.pow(Math.max(0,Math.cos(z*38)),4);
+      return .255+front+rear+rib+.018*Math.pow(z/.78,4);
+    }
+    mould(chassis,panOutline,holes,(x,z,t)=>[x,panY(x,z)-t,side*z],.014,stamped);
+    // Hemmed perimeter and weld seams.
+    tube(chassis,panOutline.map(([x,z])=>[x,panY(x,z)+.003,side*z]),.006,edge,true,96);
+    for(let i=0;i<5;i++){
+      const z=.29+i*.085;
+      rail(chassis,[[-.95,.273,side*z],[-.61,.267,side*z],[-.12,.264,side*z],[.42,.267,side*z],[.71,.288,side*z]],[[.022,.016],[.026,.021],[.022,.016]],edge,36);
+    }
+    for(const x of [-1.96,-1.58,-.91,-.43,.19,.76,1.28,1.8])washer(chassis,[x,panY(x,.25)+.015,side*.25],.016);
+    // Side sills are multi-section stamped rails, not a rectangular floor slab.
+    rail(chassis,[[-1.55,.30,side*.65],[-1.03,.28,side*.75],[.05,.28,side*.77],[.85,.28,side*.76],[1.14,.31,side*.64]],[[.11,.10],[.13,.13],[.14,.12],[.10,.10]],steel,60);
+    rail(chassis,[[-2.02,.31,side*.46],[-1.67,.35,side*.51],[-1.14,.32,side*.55],[-.87,.29,side*.57]],[[.10,.085],[.11,.13],[.09,.09]],steel);
+    rail(chassis,[[.78,.32,side*.55],[1.16,.32,side*.53],[1.53,.33,side*.51],[2.13,.30,side*.43]],[[.12,.12],[.12,.14],[.10,.12],[.09,.08]],steel);
+    for(const x of [-.66,.25])rail(chassis,[[x,.31,side*.23],[x+.02,.32,side*.48],[x,.34,side*.73]],[[.075,.06],[.08,.07],[.09,.06]],steel,24);
+  }
+  // Arched transmission tunnel: open underneath, curved stamped sheet above.
+  param(chassis,85,40,(u,v)=>{
+    const x=lerp(-1.68,.94,u),a=Math.PI*v,wide=.13+.095*Math.exp(-Math.pow((x-.25)/.78,2));
+    return [x,.257+(.105+.07*Math.exp(-Math.pow((x-.28)/.65,2)))*Math.sin(a),wide*Math.cos(a)];
+  },stamped);
+  for(const x of [-1.04,-.28,.50])rail(chassis,[[x,.28,-.68],[x,.29,-.28],[x,.40,0],[x,.29,.28],[x,.28,.68]],[[.07,.045],[.07,.055],[.06,.035]],steel,40);
+  // Front and rear bulkhead crossmembers.
+  for(const x of [-1.98,1.98])rail(chassis,[[x,.31,-.50],[x,.32,-.28],[x,.32,.28],[x,.31,.50]],[[.11,.09],[.11,.11],[.11,.09]],steel,32);
+  // Body-in-white: sills, roof rails, A/B/C pillars, inner wheel houses, apron rails.
+  for(const side of [-1,1]){
+    const z=side;
+    rail(body,[[-1.19,.38,z*.73],[-.77,.35,z*.80],[.18,.35,z*.80],[.85,.39,z*.76]],[[.10,.10],[.095,.095],[.10,.10]],steel,48);
+    // A pillar has the same swept contour as the windscreen.
+    rail(body,[[.78,.39,z*.75],[.69,.83,z*.75],[.50,1.07,z*.69],[.28,1.27,z*.61],[.09,1.35,z*.568]],[[.095,.11],[.085,.093],[.061,.065],[.048,.045]],steel,48);
+    // Rear pillar / sail structure follows the fastback; no solid side-wall infill.
+    rail(body,[[-1.62,.55,z*.69],[-1.43,.91,z*.73],[-1.22,1.13,z*.67],[-.99,1.29,z*.60],[-.82,1.37,z*.555]],[[.12,.13],[.12,.11],[.087,.077],[.052,.055]],steel,48);
+    rail(body,[[-.43,.39,z*.78],[-.43,.77,z*.77],[-.43,1.02,z*.70],[-.43,1.30,z*.55],[-.43,1.39,z*.55]],[[.085,.10],[.085,.09],[.055,.057],[.043,.046]],steel,40);
+    rail(body,[[-.85,1.36,z*.55],[-.57,1.39,z*.548],[-.19,1.38,z*.55],[.12,1.34,z*.58]],[[.064,.055],[.056,.05],[.06,.053]],steel,42);
+    // Door opening flange and belt line have distinct stamped returns.
+    rail(body,[[-1.45,.95,z*.755],[-.89,.954,z*.78],[-.4,.947,z*.78]],[[.045,.042],[.044,.045],[.042,.04]],stamped,30);
+    rail(body,[[.55,.92,z*.76],[.88,.93,z*.79],[1.34,.927,z*.78],[1.84,.866,z*.70]],[[.075,.06],[.085,.065],[.065,.05]],steel,48);
+    rail(body,[[-2.06,.80,z*.67],[-1.76,.91,z*.76],[-1.34,.93,z*.79]],[[.065,.06],[.085,.075],[.065,.06]],steel,32);
+    // Curved, double-walled wheel tubs follow the tyre arc.
+    for(const xc of [-1.427,1.427]){
+      param(body,60,14,(u,v)=>{
+        const a=Math.PI*u,r=.379+.034*Math.sin(Math.PI*v);
+        return [xc+r*Math.cos(a),.347+r*Math.sin(a),z*(.54+.235*v)];
+      },stamped);
+      const lip=Array.from({length:31},(_,i)=>{const a=i*Math.PI/30;return [xc+.385*Math.cos(a),.347+.385*Math.sin(a),z*.772];});
+      tube(body,lip,.008,edge,false,60);
+      for(let j=0;j<5;j++){const a=(.13+j*.18)*Math.PI;washer(body,[xc+.38*Math.cos(a),.35+.38*Math.sin(a),z*.735],.009);}
+    }
+    // Front strut towers have a stamped cup, ring opening and three mounting bolts.
+    for(const xc of [-1.41,1.41]){
+      const tower=new THREE.LatheGeometry([[.125,-.145],[.119,-.11],[.104,-.045],[.082,.01],[.074,.043],[.054,.043],[.052,.017],[.074,.01],[.10,-.05],[.116,-.145]].map(p=>new THREE.Vector2(...p)),48);
+      mesh(body,tower,stamped,[xc,.78,z*.56]);
+      for(let i=0;i<3;i++){const a=2*Math.PI*i/3;washer(body,[xc+.062*Math.cos(a),.824,z*.56+.062*Math.sin(a)],.013);}
+    }
+    // Formed apron-to-sill diagonal brace.
+    rail(body,[[1.16,.32,z*.51],[1.32,.53,z*.59],[1.57,.75,z*.66]],[[.06,.065],[.058,.075],[.05,.045]],steel,28);
+  }
+  // Roof bows and windscreen headers; the roof skin and glass are independent panels.
+  for(const x of [-.79,-.30,.10]){
+    rail(body,[[x,1.36,-.55],[x,1.389,-.27],[x,1.407,0],[x,1.389,.27],[x,1.36,.55]],[[.055,.028],[.064,.031],[.055,.028]],stamped,32);
+  }
+  // Firewall and rear seat bulkhead, each with real service/cable openings.
+  const bulk=contour([[-.74,.36],[-.69,.83],[-.51,.91],[-.20,.92],[.20,.92],[.51,.91],[.69,.83],[.74,.36],[.25,.30],[-.25,.30]],64);
+  const bulkHoles=[ellipse(-.43,.58,.075,.065),ellipse(.43,.58,.075,.065),ellipse(0,.48,.10,.095)];
+  mould(body,bulk,bulkHoles,(z,y,t)=>[.71-.065*(y-.35)+t,y,z],.022,stamped);
+  for(const side of [-1,1])tube(body,[[.694,.39,side*.67],[.688,.57,side*.57],[.67,.77,side*.48],[.669,.87,side*.36]],.009,edge,false,35);
+  mould(body,contour([[-.63,.35],[-.66,.73],[-.47,.89],[.47,.89],[.66,.73],[.63,.35]],48),[ellipse(0,.61,.17,.12)],(z,y,t)=>[-1.10-.17*(y-.35)-t,y,z],.018,stamped);
+  // Subframes: forged curving rails, integral mounting lugs, triangulated cross braces.
+  for(const [frame,xc,sign] of [[frontSubframe,1.39,1],[rearSubframe,-1.41,-1]]){
+    for(const side of [-1,1]){
+      rail(frame,[[xc-sign*.37,.25,side*.38],[xc-sign*.16,.235,side*.57],[xc+sign*.20,.23,side*.60],[xc+sign*.39,.27,side*.43]],[[.085,.075],[.10,.08],[.095,.08],[.078,.069]],steel,40);
+      rail(frame,[[xc-sign*.34,.245,side*.42],[xc-sign*.10,.23,side*.25],[xc+sign*.23,.26,side*.42]],[[.061,.058],[.077,.067],[.06,.055]],edge,32);
+      for(const dx of [-.31,.32]){
+        const px=xc+dx,pz=side*.48;
+        const lug=new THREE.LatheGeometry([[.032,-.032],[.065,-.032],[.069,-.018],[.066,.026],[.051,.035],[.034,.035],[.034,-.032]].map(a=>new THREE.Vector2(...a)),36);
+        mesh(frame,lug,steel,[px,.275,pz]);washer(frame,[px,.311,pz],.029);
+      }
+      // Control arm pickup brackets with apertures.
+      const ear=contour([[-.07,-.04],[.073,-.04],[.085,.025],[.045,.072],[-.033,.065],[-.073,.027]],30);
+      for(const dx of [-.16,.21])mould(frame,ear,[ellipse(0,.018,.024,.023,18)],(x,y,t)=>[xc+dx+x,.24+y,side*(.59+t)],.021,edge);
+    }
+    for(const dx of [-.30,.30])rail(frame,[[xc+dx,.27,-.47],[xc+dx,.24,-.23],[xc+dx,.22,.23],[xc+dx,.27,.47]],[[.075,.065],[.092,.07],[.075,.065]],steel,35);
+    rail(frame,[[xc-.30,.237,-.43],[xc,.22,0],[xc+.30,.237,.43]],[[.045,.04],[.055,.05],[.045,.04]],edge,30);
+    rail(frame,[[xc-.30,.237,.43],[xc,.218,0],[xc+.30,.237,-.43]],[[.045,.04],[.055,.05],[.045,.04]],edge,30);
+  }
+}
     const detail=detailTools(THREE,mesh);
+    const structuralSteel=new THREE.MeshStandardMaterial({color:0x626a70,metalness:.72,roughness:.42,side:THREE.DoubleSide});
+    const sheetSteel=new THREE.MeshStandardMaterial({color:0x444c52,metalness:.63,roughness:.49,side:THREE.DoubleSide});
+    const flangeSteel=new THREE.MeshStandardMaterial({color:0x858b8e,metalness:.76,roughness:.45,side:THREE.DoubleSide});
+    buildStructure(THREE,detail,{body,chassis,frontSubframe,rearSubframe},{steel:structuralSteel,stamped:sheetSteel,edge:flangeSteel,fastener:alloy,dark:black},mesh,cylinder);
     // Sculpted leather bucket seats with independently modelled cushions, bolsters and headrests.
     const leather=new THREE.MeshPhysicalMaterial({color:0x292b2d,roughness:.81,clearcoat:.10,side:THREE.DoubleSide});
     const insert=new THREE.MeshStandardMaterial({color:0x44474b,map:detail.texture('fabric'),roughness:.94,side:THREE.DoubleSide});
@@ -923,7 +1113,7 @@
       for(const child of [...g.children])inner.add(child);
       inner.scale.set(sx,sy,sz);inner.position.y=dy;g.add(inner);
     }
-    fit(chassis,.48,.025,.94);
+    // Structural floor, subframes and body-in-white use final metre-scale coordinates.
     // Detailed engine, cover, turbos, timing drive and intake already use final vehicle coordinates.
     fit(gearbox,.50,.035,.9);
     fit(shaft,.51,.025);
@@ -938,18 +1128,21 @@
     for(const part of [cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac])fit(part,.48,.045,.85);
     // Technical exploded plate. Modelled assemblies retain scale and orientation.
     // Orthographic projection means the measured screen-plane bounds do not change with zoom.
-    const normal=new THREE.Vector3(5.5,3.25,-7.4).normalize();
+    const normal=new THREE.Vector3(5.5,4.15,-7.4).normalize();
     const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal).normalize();
     const up=new THREE.Vector3().crossVectors(normal,right).normalize();
     const cornerNames=['rear left','rear right','front left','front right'];
     const entries=[];
     const part=(object,name)=>{const e={object,name,id:String(entries.length+1).padStart(2,'0')};entries.push(e);return e;};
-    const exteriorRow=[part(body,'Body shell'),part(hoodPanel,'Hood'),part(cabin,'Glazing & roof'),part(deckLid,'Deck lid')];
-    const frameRow=[part(rearBumper,'Rear bumper'),part(chassis,'Chassis'),part(frontBumper,'Front fascia'),part(exhaust,'Exhaust')];
-    const powerRow=[part(rearSeats,'Rear bench'),part(frontSeats,'Front seats'),part(interior,'Dashboard'),part(engine,'Inline-six block & head'),part(engineCover,'Valve cover & ignition'),part(turboAssembly,'Twin turbochargers'),part(timingDrive,'Timing cover & belt'),part(gearbox,'Transmission'),part(transferCase,'Transfer case'),part(shaft,'Prop shaft'),part(differential,'Rear differential'),part(frontDiff,'Front differential')];
+    // Central exploded architecture: body-in-white and floor at the centre, panels above,
+    // powertrain toward the nose (screen left), running gear around the corners.
+    const core=part(body,'Body-in-white'),floorPan=part(chassis,'Stamped floor pan');
+    const exteriorRow=[part(roofPanel,'Carbon roof'),part(cabin,'Glazing'),part(hoodPanel,'Hood'),part(deckLid,'Deck lid'),part(leftDoor,'Left door'),part(rightDoor,'Right door'),part(leftSkin,'Left fenders'),part(rightSkin,'Right fenders'),part(frontBumper,'Front fascia'),part(rearBumper,'Rear fascia')];
+    const frameRow=[part(frontSubframe,'Front subframe'),part(rearSubframe,'Rear subframe'),part(exhaust,'Exhaust')];
+    const powerRow=[part(engine,'S58 block & head'),part(engineCover,'Valve cover'),part(turboAssembly,'Twin turbochargers'),part(timingDrive,'Timing drive'),part(gearbox,'Transmission'),part(transferCase,'Transfer case'),part(shaft,'Prop shaft'),part(differential,'Rear differential'),part(frontDiff,'Front differential'),part(frontSeats,'Front bucket seats'),part(rearSeats,'Rear bench'),part(interior,'Cockpit')];
     const runningRow=[];
     wheelParts.forEach((w,i)=>{runningRow.push(part(w,'Wheel · '+cornerNames[i]),part(brakeParts[i],'Brake · '+cornerNames[i]),part(suspensionParts[i],'Suspension · '+cornerNames[i]));});
-    const systemsRow=[part(cooling,'Radiator'),part(coolant,'Coolant circuit'),part(electrical,'Electrical'),part(intake,'Air intake'),part(accessories,'Accessories'),part(fuel,'Fuel system'),part(steeringRack,'Steering rack'),part(brakeHydraulics,'Brake lines'),part(hvac,'HVAC')];
+    const systemsRow=[part(cooling,'Radiator'),part(coolant,'Coolant circuit'),part(electrical,'Electrical'),part(intake,'Intake manifold'),part(accessories,'Accessories'),part(fuel,'Fuel system'),part(steeringRack,'Steering rack'),part(brakeHydraulics,'Brake lines'),part(hvac,'HVAC')];
     // Preserve the assembled local positions of the four wheel and brake groups.
     scene.updateMatrixWorld(true);
     function projectedBounds(object){
@@ -981,37 +1174,66 @@
     });
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
-    const rows=[exteriorRow,frameRow,powerRow,runningRow,systemsRow];
-    let aspect=1,width=1,height=1,progress=0;
-    // Responsive row packing: preserve component ordering while wrapping long rows.
+    let aspect=1,width=1,height=1,progress=0,lastLayoutAspect=0;
+    // A clearance-constrained exploded diagram, not a table of components.
+    // Pack into independent projected rectangles near engineering-relevant anchor points.
     function makeLayout(gap){
-      const rowGap=.29+gap*.40,labelBand=.17;
-      const maxRowWidth=aspect<.85?6.0:aspect<1.25?8.6:12.7;
-      const layoutRows=[];
-      for(const row of rows){
-        let current=[],w=0;
-        for(const e of row){
-          const cell=Math.max(e.bounds.w,.68);
-          if(current.length&&w+gap+cell>maxRowWidth){layoutRows.push(current);current=[];w=0;}
-          w+=cell+(current.length?gap:0);current.push(e);
+      const placed=[],labelBand=.15;
+      const rect=(e,x,y)=>({e,x,y,x0:x-e.bounds.w/2-gap/2,x1:x+e.bounds.w/2+gap/2,y0:y-e.bounds.h/2-gap/2-labelBand,y1:y+e.bounds.h/2+gap/2});
+      function place(e,tx,ty){
+        const halfW=e.bounds.w/2+gap/2,halfH=e.bounds.h/2+gap/2;
+        const xs=[tx],ys=[ty];
+        for(const r of placed){
+          xs.push(r.x0-halfW-.001,r.x1+halfW+.001,r.x);
+          ys.push(r.y0-halfH-.001,r.y1+halfH+labelBand+.001,r.y);
         }
-        if(current.length)layoutRows.push(current);
-      }
-      const sizes=layoutRows.map(row=>({row,w:row.reduce((v,e)=>v+Math.max(e.bounds.w,.68),0)+gap*(row.length-1),h:Math.max(...row.map(e=>e.bounds.h))+labelBand}));
-      const totalW=Math.max(...sizes.map(a=>a.w));
-      const totalH=sizes.reduce((v,r)=>v+r.h,0)+rowGap*(sizes.length-1);
-      let top=totalH/2;
-      for(const r of sizes){
-        let x=-r.w/2;
-        for(const e of r.row){
-          const w=Math.max(e.bounds.w,.68);
-          e.targetX=x+w/2;e.targetY=top-(r.h-labelBand)/2;
-          e.labelY=top-r.h+labelBand*.44;e.cellWidth=w;
-          x+=w+gap;
+        let best=null,cost=Infinity;
+        for(const x of xs)for(const y of ys){
+          const r=rect(e,x,y);
+          if(placed.some(p=>r.x0<p.x1&&r.x1>p.x0&&r.y0<p.y1&&r.y1>p.y0))continue;
+          const d=(x-tx)*(x-tx)+(y-ty)*(y-ty)*1.08;
+          if(d<cost){cost=d;best=r;}
         }
-        top-=r.h+rowGap;
+        if(!best){
+          const top=Math.max(ty,...placed.map(p=>p.y1))+halfH+labelBand+.01;
+          best=rect(e,tx,top);
+        }
+        placed.push(best);e.targetX=best.x;e.targetY=best.y;e.labelY=best.y-e.bounds.h/2-labelBand*.33;e.cellWidth=Math.max(e.bounds.w,.42);
       }
-      return {totalW,totalH};
+      const stretch=aspect<.85?.82:aspect>1.65?1.1:1;
+      const anchor=(e,x,y)=>place(e,x*stretch,y);
+      anchor(core,0,.55);anchor(floorPan,0,-1.13);
+      // Panels lift from their assembled locations; the doors sit on opposite sides.
+      const ex=exteriorRow;
+      anchor(ex[0],0,3.01);anchor(ex[1],.20,2.17);anchor(ex[2],-2.20,2.23);anchor(ex[3],2.03,2.30);
+      anchor(ex[4],-2.67,.49);anchor(ex[5],2.65,.49);anchor(ex[6],-3.72,1.49);anchor(ex[7],3.72,1.49);
+      anchor(ex[8],-3.45,-.68);anchor(ex[9],3.45,-.68);
+      anchor(frameRow[0],-1.38,-2.37);anchor(frameRow[1],1.35,-2.37);anchor(frameRow[2],0,-3.20);
+      const p=powerRow;
+      anchor(p[0],-4.28,.08);anchor(p[1],-4.24,1.13);anchor(p[2],-4.82,-.94);anchor(p[3],-5.07,.42);
+      anchor(p[4],-3.20,-2.16);anchor(p[5],-2.67,-2.75);anchor(p[6],.0,-2.42);
+      anchor(p[7],3.23,-2.07);anchor(p[8],-2.06,-2.17);
+      anchor(p[9],3.38,1.04);anchor(p[10],4.31,1.88);anchor(p[11],4.25,.0);
+      // Corner assemblies are grouped geometrically by their original axle locations.
+      for(let i=0;i<4;i++){
+        const front=i>=2,near=i%2===0,side=front?-1:1;
+        const y=near?-3.13:-1.72,x=side*(near?3.97:5.22);
+        anchor(runningRow[i*3],x,y);
+        anchor(runningRow[i*3+1],x-side*.70,y+.13);
+        anchor(runningRow[i*3+2],x-side*1.28,y+.45);
+      }
+      // Cooling, induction and accessory modules cluster by the engine;
+      // rear/fuel, braking and cockpit equipment stay on their respective sides.
+      const a=systemsRow;
+      anchor(a[0],-5.42,-.45);anchor(a[1],-4.66,-.08);anchor(a[2],3.36,2.35);
+      anchor(a[3],-5.33,1.02);anchor(a[4],-5.62,-1.02);anchor(a[5],2.25,-3.11);
+      anchor(a[6],-1.80,-3.25);anchor(a[7],3.13,-3.65);anchor(a[8],4.41,.66);
+      // Assert measured disjointness for every detached assembly.
+      for(let i=0;i<placed.length;i++)for(let j=i+1;j<placed.length;j++){
+        const a=placed[i],b=placed[j];
+        if(a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0)throw new Error('Exploded clearance failed');
+      }
+      return {totalW:Math.max(...placed.map(r=>r.x1))-Math.min(...placed.map(r=>r.x0)),totalH:Math.max(...placed.map(r=>r.y1))-Math.min(...placed.map(r=>r.y0))};
     }
     const assembledX0=Math.min(...entries.map(e=>e.bounds.x0)),assembledX1=Math.max(...entries.map(e=>e.bounds.x1));
     const assembledY0=Math.min(...entries.map(e=>e.bounds.y0)),assembledY1=Math.max(...entries.map(e=>e.bounds.y1));
@@ -1021,8 +1243,8 @@
       progress=clamp(-rect.top/travel,0,1);
       // Resolve the initial attached state into nonintersecting bays early in the scroll.
       // Once separated, all components stay in disjoint measured rectangles as clearance grows.
-      const spread=ease(progress/.36),gap=.17+.22*ease((progress-.36)/.64);
-      const layout=makeLayout(gap);
+      const spread=ease(progress/.70),gap=.12+.10*ease((progress-.70)/.30);
+      if(lastLayoutAspect!==aspect){makeLayout(.20);lastLayoutAspect=aspect;}
       for(const e of entries){
         const b=e.bounds;
         const dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
@@ -1045,7 +1267,7 @@
       camera.lookAt(target);camera.updateProjectionMatrix();
       // Floor is useful in the assembled view; remove it as the exploded diagram opens.
       floor.visible=progress<.035;
-      const show=ease((progress-.36)/.10);
+      const show=ease((progress-.70)/.12);
       for(const e of entries){
         const label=e.label;
         label.style.left=((e.targetX-cx)/viewW+.5)*100+'%';
@@ -1056,8 +1278,8 @@
         label.style.opacity=String(show);
       }
       const step=document.getElementById('step'),status=document.getElementById('progress');
-      if(step)step.textContent=progress<.02?'01 — ASSEMBLED':progress<.36?'02 — DISASSEMBLY':progress<.92?'03 — COMPONENT LAYOUT':'04 — EXPLODED ASSEMBLY';
-      if(status)status.textContent=progress<.02?'ASSEMBLED':progress<.36?Math.round(spread*100)+'% SEPARATED':entries.length+' ASSEMBLIES · '+(progress>.92?'FULL CLEARANCE':'EXPLODED VIEW');
+      if(step)step.textContent=progress<.02?'01 — ASSEMBLED':progress<.42?'02 — BODY & CHASSIS':progress<.70?'03 — SYSTEMS IN MOTION':'04 — TECHNICAL BREAKDOWN';
+      if(status)status.textContent=progress<.02?'ASSEMBLED':progress<.70?Math.round(spread*100)+'% SEPARATED':entries.length+' ASSEMBLIES · TECHNICAL BREAKDOWN';
       renderer.render(scene,camera);
     }
     function resize(){
