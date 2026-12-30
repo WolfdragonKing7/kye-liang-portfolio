@@ -211,6 +211,95 @@
       cylinder(chassis,.17,.17,.36,engineMetal,[-1.83,.42,z],[0,0,Math.PI/2],24);
     }
 
+    // Additional vehicle systems: cooling, fuel, electrical, steering, braking and exhaust.
+    const systems = makeGroup('systems');
+
+    // Front cooling pack: radiator core, end tanks, twin electric fans and shroud.
+    box(systems,[.16,.62,1.22],black,[1.92,.78,0]);
+    box(systems,[.18,.66,.12],alloy,[1.92,.78,-.67]);
+    box(systems,[.18,.66,.12],alloy,[1.92,.78,.67]);
+    for(const z of [-.31,.31]){
+      cylinder(systems,.22,.22,.09,engineMetal,[1.80,.78,z],[0,0,Math.PI/2],32);
+      cylinder(systems,.17,.17,.10,black,[1.74,.78,z],[0,0,Math.PI/2],24);
+      for(let i=0;i<7;i++){
+        const a=i*Math.PI*2/7;
+        beam(systems,[1.73,.78,z],[1.73,.78+Math.cos(a)*.15,z+Math.sin(a)*.15],.012,alloy);
+      }
+    }
+    // Coolant expansion tank, hoses and thermostat housing.
+    box(systems,[.28,.28,.24],glass,[1.24,1.28,.48]);
+    beam(systems,[1.24,1.18,.48],[1.58,.98,.34],.035,red);
+    beam(systems,[1.58,.98,.34],[1.82,.98,.31],.035,black);
+    cylinder(systems,.12,.12,.16,alloy,[1.25,1.04,-.32],[0,0,Math.PI/2],20);
+
+    // Battery, fuse box, ECU and wiring harness.
+    box(systems,[.42,.25,.28],black,[-.83,.82,.59]);
+    box(systems,[.18,.08,.22],red,[-.83,.99,.59]);
+    box(systems,[.27,.20,.25],darkPaint,[-.35,.83,.59]);
+    box(systems,[.24,.10,.30],engineMetal,[-.08,.78,-.58]);
+    beam(systems,[-.75,.96,.59],[-.32,.93,.55],.018,red);
+    beam(systems,[-.35,.87,.59],[.18,.96,.38],.018,black);
+    beam(systems,[-.08,.86,-.58],[.30,1.02,-.32],.018,alloy);
+
+    // Intake tract, air filter housing, throttle body and intake runners.
+    box(systems,[.48,.32,.40],black,[1.22,1.38,-.49]);
+    cylinder(systems,.13,.13,.26,alloy,[.88,1.30,-.49],[0,0,Math.PI/2],24);
+    beam(systems,[1.02,1.34,-.49],[.88,1.14,-.34],.055,black);
+    for(let i=0;i<6;i++){
+      beam(systems,[.35+i*.14,1.36,-.22],[.46+i*.12,1.24,-.15],.025,alloy);
+    }
+
+    // Alternator, A/C compressor, pulleys and serpentine belt.
+    cylinder(systems,.13,.13,.18,alloy,[.30,.79,.48],[Math.PI/2,0,0],24);
+    cylinder(systems,.10,.10,.16,engineMetal,[.70,.70,.47],[Math.PI/2,0,0],24);
+    cylinder(systems,.075,.075,.13,black,[.94,.72,.46],[Math.PI/2,0,0],24);
+    beam(systems,[.30,.79,.58],[.70,.70,.58],.018,black);
+    beam(systems,[.70,.70,.58],[.94,.72,.58],.018,black);
+
+    // Fuel tank, pump module, filter and feed/return lines.
+    const tankMat = new THREE.MeshStandardMaterial({color:0x59656a,metalness:.55,roughness:.48});
+    box(systems,[.72,.25,.86],tankMat,[-1.72,.28,0]);
+    cylinder(systems,.10,.10,.12,black,[-1.72,.43,.20],[0,0,0],20);
+    beam(systems,[-1.65,.42,.20],[-.85,.62,.25],.022,red);
+    beam(systems,[-1.65,.40,-.20],[-.88,.60,-.25],.018,alloy);
+    box(systems,[.18,.12,.20],engineMetal,[-1.05,.38,.44]);
+
+    // Exhaust manifolds, catalytic converters, oxygen sensors and tail routing.
+    for(const z of [-.34,.34]){
+      for(let i=0;i<3;i++){
+        beam(systems,[.48+i*.12,1.00,z],[.20+i*.12,.75,z*1.12],.027,alloy);
+      }
+      beam(systems,[.28,.76,z*1.12],[-.25,.48,z],.045,alloy);
+      cylinder(systems,.095,.095,.42,engineMetal,[-.72,.43,z],[0,0,Math.PI/2],24);
+      beam(systems,[-.92,.43,z],[-1.78,.43,z],.045,alloy);
+      cylinder(systems,.035,.035,.12,black,[-.45,.55,z],[Math.PI/2,0,0],12);
+    }
+
+    // Steering rack, tie rods, steering column and universal joints.
+    box(systems,[.72,.12,.16],engineMetal,[1.08,.48,0]);
+    for(const z of [-.58,.58]){
+      beam(systems,[1.08,.48,0],[1.38,.52,z],.025,alloy);
+      beam(systems,[1.38,.52,z],[1.42,.56,z*1.18],.022,black);
+    }
+    beam(systems,[.48,1.47,-.38],[.92,.72,-.10],.035,alloy);
+    cylinder(systems,.055,.055,.12,black,[.66,1.08,-.24],[0,0,Math.PI/4],16);
+
+    // Brake hydraulics: master cylinder, ABS module, hard lines and flexible hoses.
+    box(systems,[.28,.16,.22],engineMetal,[1.12,1.12,-.52]);
+    box(systems,[.20,.15,.18],black,[1.34,1.08,-.52]);
+    for(const z of [-.72,.72]){
+      beam(systems,[1.22,.54,0],[1.38,.48,z],.014,red);
+      beam(systems,[-1.18,.48,0],[-1.40,.49,z],.014,red);
+    }
+    for(const x of [-1.42,1.42]) for(const z of [-.90,.90]){
+      beam(systems,[x,.50,z*.70],[x,.56,z*.92],.018,black);
+    }
+
+    // HVAC case and under-dash electronics.
+    box(systems,[.38,.25,.50],black,[.72,1.12,.02]);
+    box(systems,[.22,.08,.30],engineMetal,[.45,1.04,.02]);
+    beam(systems,[.78,1.04,.24],[.94,.90,.38],.018,black);
+
     // Understated callouts are anchored to the viewport, not the model.
     const resize=()=>{
       const w=Math.max(320,mount.clientWidth||window.innerWidth), h=Math.max(360,mount.clientHeight||520);
@@ -230,6 +319,8 @@
       cabin.position.y=p*1.95;
       chassis.position.y=-p*.62;
       interior.position.y=p*1.85;
+      systems.position.y=-p*.82;
+      systems.position.x=p*.10;
       engine.position.y=-p*1.25; engine.position.x=.72*p;
       gearbox.position.y=-p*1.42; gearbox.position.x=-.18-p*.22;
       shaft.position.y=-p*1.7; shaft.position.z=p*.55;
