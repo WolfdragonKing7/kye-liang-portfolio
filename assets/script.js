@@ -1376,9 +1376,58 @@
   const bounds=new THREE.Box3().setFromObject(gltf.scene);
   const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),factor=4.804/size.z;
   if(!Number.isFinite(factor)||factor<.01||factor>10)throw new Error('Unexpected M4 asset dimensions');
-  const {leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts}=parts;
+  const {leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,engineCover,cooling}=parts;
   const replacement=[leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,...wheelParts,...brakeParts];
   const pending=new Map(replacement.map(p=>[p,[]]));
+  const mechanicalPending=new Map([[engineCover,[]],[cooling,[]]]);
+  const rotorCounts=[0,0,0,0],mechanicalCounts={cover:0,cooling:0};
+  // Weld coincident source positions only for connectivity detection. No
+  // vertices, textures or normals are modified on the original donor asset.
+  function connectedComponents(verts,idx){
+    const n=verts.length/3,parents=new Int32Array(n);
+    for(let i=0;i<n;i++)parents[i]=i;
+    function root(i){while(parents[i]!==i){parents[i]=parents[parents[i]];i=parents[i];}return i;}
+    function union(a,b){a=root(a);b=root(b);if(a!==b)parents[b]=a;}
+    const weld=new Map();
+    for(let i=0;i<n;i++){
+      const k=[0,1,2].map(j=>Math.round(verts[i*3+j]*10000)).join(',');
+      if(weld.has(k))union(i,weld.get(k));else weld.set(k,i);
+    }
+    const count=idx?idx.count:n,index=i=>idx?idx.getX(i):i;
+    for(let i=0;i+2<count;i+=3){union(index(i),index(i+1));union(index(i),index(i+2));}
+    const groups=new Map();
+    for(let i=0;i+2<count;i+=3){
+      const k=root(index(i));
+      if(!groups.has(k))groups.set(k,{triangles:[],lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]});
+      const g=groups.get(k);g.triangles.push(i);
+      for(const a of [index(i),index(i+1),index(i+2)])for(let j=0;j<3;j++){
+        g.lo[j]=Math.min(g.lo[j],verts[a*3+j]);g.hi[j]=Math.max(g.hi[j],verts[a*3+j]);
+      }
+    }
+    return [...groups.values()];
+  }
+  function mechanicalTarget(g,nd){
+    const l=g.lo,h=g.hi,d=h.map((v,i)=>v-l[i]),c=h.map((v,i)=>(v+l[i])/2);
+    if(nd==='Object_33'){
+      // Source contains four separate radial discs in the rim material.
+      // Measured from the decoded source: radial dimensions ~0.43–0.44 m
+      // and axial thickness ~0.07 m. Do not reclassify rim or tire surfaces.
+      if(g.triangles.length>=150&&d[0]>.38&&d[0]<.51&&d[1]>.38&&d[1]<.51&&d[2]>.025&&d[2]<.115&&Math.abs(c[0])>1.0&&Math.abs(c[2])>.68&&Math.abs(d[0]-d[1])<.045){
+        return brakeParts[componentIndex(c[0],c[2])];
+      }
+      return null;
+    }
+    if(nd==='Object_21'){
+      const z=Math.max(Math.abs(l[2]),Math.abs(h[2]));
+      // Native engine-cover region from the source engine-bay node. Keep
+      // connected components whole rather than slicing their triangles.
+      if(l[0]>1.175&&h[0]<1.89&&l[1]>.775&&h[1]<.975&&z<.325)return engineCover;
+      // Front-mounted cooling pack and attached central shroud. Exclude the
+      // body-wide engine-bay skin, side fenders, and unrelated lamp meshes.
+      if(l[0]>1.85&&h[0]<2.35&&l[1]>.17&&h[1]<.825&&z<.575)return cooling;
+    }
+    return null;
+  }
   const point=new THREE.Vector3(),normal=new THREE.Vector3(),worldNormal=new THREE.Matrix3();
   // Material mapping verified against the donor repository's catalog.ts and
   // CarConfigurator.tsx. Object_24 and Object_30 are painted bodywork despite
@@ -1448,7 +1497,7 @@
     // These four hidden meshes are the same nodes deliberately omitted by
     // the donor's own web-asset build script. The custom cockpit replaces
     // the two dashboard details only during the exploded view.
-    if(hiddenSourceNodes.has(nd)||dashboardNodes.has(nd))return;
+    if((hiddenSourceNodes.has(nd)&&nd!=='Object_21')||dashboardNodes.has(nd))return;
     worldNormal.getNormalMatrix(node.matrixWorld);
     const verts=new Float32Array(attr.count*3),norms=new Float32Array(attr.count*3);
     for(let i=0;i<attr.count;i++){
@@ -1460,11 +1509,24 @@
     // vertices. When all groups are at their assembled positions, their
     // exterior is the original donor exterior, including the full rear.
     const batches=new Map();
+    const classified=new Map();
+    if(nd==='Object_21'||nd==='Object_33'){
+      for(const g of connectedComponents(verts,idx)){
+        const dest=mechanicalTarget(g,nd);
+        if(dest)for(const t of g.triangles)classified.set(t,dest);
+      }
+    }
     for(let i=0;i+2<count;i+=3){
       const indices=[idx?idx.getX(i):i,idx?idx.getX(i+1):i+1,idx?idx.getX(i+2):i+2];
       const p=[0,0,0];for(const k of indices)for(let j=0;j<3;j++)p[j]+=verts[k*3+j]/3;
-      const dest=target(p,name,nd);
-      if(!pending.has(dest))throw new Error('Unassigned source triangle');
+      // The engine-bay node was excluded previously. Import only its
+      // verified mechanical regions; leave every exterior triangle as before.
+      const assigned=classified.get(i);
+      if(nd==='Object_21'&&!assigned)continue;
+      const dest=assigned||target(p,name,nd);
+      if(!pending.has(dest)&&!mechanicalPending.has(dest))throw new Error('Unassigned source triangle');
+      if(assigned&&nd==='Object_33')rotorCounts[brakeParts.indexOf(dest)]++;
+      if(nd==='Object_21')mechanicalCounts[dest===engineCover?'cover':'cooling']++;
       if(!batches.has(dest))batches.set(dest,{p:[],n:[],uv:[],uv1:[]});
       const batch=batches.get(dest);
       for(const k of indices){
@@ -1483,11 +1545,23 @@
       if(batch.uv.length)geometry.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));
       if(batch.uv1.length)geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(batch.uv1,2));
       const m=new THREE.Mesh(geometry,material);m.castShadow=!/windows/.test(name);m.receiveShadow=true;
-      pending.get(dest).push(m);
+      (mechanicalPending.get(dest)||pending.get(dest)).push(m);
     }
   });
   if(!restoredNodes.has('Object_24')||!restoredNodes.has('Object_30')||!liveryTriangles||!rearTriangles||explodedTriangles<50000)throw new Error('Original M4 rear body surface verification failed');
   if(replacement.some(g=>!pending.get(g).length))throw new Error('Original model is missing an exploded assembly');
+  // All four rotors must be present before removing any procedural rotor.
+  // This check runs against the actual decoded GLB geometry at load time.
+  const allNativeRotors=rotorCounts.every(n=>n>=150);
+  const nativeMechanical=[];
+  for(const [g,meshes] of mechanicalPending){
+    const n=g===engineCover?mechanicalCounts.cover:mechanicalCounts.cooling;
+    if(!meshes.length||n<(g===engineCover?200:120))continue;
+    const base=g.position.clone();
+    g.clear();for(const m of meshes){m.position.sub(base);g.add(m);}
+    g.userData.nativeMechanical=true;
+    nativeMechanical.push({name:g.name,triangles:n});
+  }
   // Both closed and exploded representations use the same original asset
   // alignment. The closed version is never overlaid with the split version.
   assembledModel.rotation.y=Math.PI/2;
@@ -1498,21 +1572,28 @@
   for(const [group,meshes] of pending){
     const base=group.position.clone();
     if(brakeParts.includes(group)){
-      for(const ch of [...group.children])if(ch.geometry?.type==='ExtrudeGeometry')group.remove(ch);
+      // Native calipers and rotors are now separate from the imported wheel.
+      // Keep the original fallback disc only if the four source rotors were
+      // not all identified; otherwise remove the entire old mechanical brake.
+      if(allNativeRotors)group.clear();
+      else for(const ch of [...group.children])if(ch.geometry?.type==='ExtrudeGeometry')group.remove(ch);
     }else group.clear();
     for(const m of meshes){m.position.sub(base);group.add(m);}
   }
-  return {assembledModel,sourceTriangles,explodedTriangles,paintNodeTriangles,liveryTriangles,rearTriangles,restoredNodes:[...restoredNodes],source:'BMW M4 Competition M Package · CC BY 4.0'};
+  return {assembledModel,sourceTriangles,explodedTriangles,paintNodeTriangles,liveryTriangles,rearTriangles,restoredNodes:[...restoredNodes],nativeMechanical,rotorCounts,allNativeRotors,source:'BMW M4 Competition M Package · CC BY 4.0'};
 }
     // Load the locally hosted real mesh before measuring any assembly extents.
     let importedM4=false,assembledM4=null;
     try{
-      const imported=await importM4(THREE,{leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior},silver);
+      const imported=await importM4(THREE,{leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior,engineCover,cooling},silver);
       assembledM4=imported.assembledModel;scene.add(assembledM4);
-      importedM4=true;console.info('M4 original rear restored:',{sourceTriangles:imported.sourceTriangles,explodedTriangles:imported.explodedTriangles,paintNodeTriangles:imported.paintNodeTriangles,liveryTriangles:imported.liveryTriangles,rearTriangles:imported.rearTriangles,restoredNodes:imported.restoredNodes});
+      importedM4=true;console.info('M4 original rear restored:',{sourceTriangles:imported.sourceTriangles,explodedTriangles:imported.explodedTriangles,paintNodeTriangles:imported.paintNodeTriangles,liveryTriangles:imported.liveryTriangles,rearTriangles:imported.rearTriangles,restoredNodes:imported.restoredNodes,nativeMechanical:imported.nativeMechanical,rotorCounts:imported.rotorCounts});
       // The donor has different inner contours from the procedural car. Fit its
       // enclosed structures again instead of assuming both shells share the same envelope.
       function fitEnclosedPart(group,scaleZ,roofClearance){
+        // Native source meshes already have real vehicle coordinates.
+        // Never flatten or deform their original modeled surfaces.
+        if(group.userData.nativeMechanical)return;
         group.updateMatrixWorld(true);
         const p=new THREE.Vector3(),inverse=new THREE.Matrix4();
         group.traverse(m=>{
