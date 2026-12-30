@@ -82,7 +82,27 @@
     }
 
     // Sculpted lower body and separate upper greenhouse.
-    profile(body,[[-2.35,.66],[-2.18,1.02],[-1.55,1.18],[-.9,1.22],[.65,1.22],[1.55,1.12],[2.18,.94],[2.34,.72],[2.18,.55],[-2.18,.55]],1.86,silver,0,.07);
+    const shellShape=new THREE.Shape();
+    shellShape.moveTo(-2.35,.66);
+    shellShape.lineTo(-2.18,1.02);
+    shellShape.lineTo(-1.55,1.18);
+    shellShape.lineTo(-.9,1.22);
+    shellShape.lineTo(.65,1.22);
+    shellShape.lineTo(1.55,1.12);
+    shellShape.lineTo(2.18,.94);
+    shellShape.lineTo(2.34,.72);
+    shellShape.lineTo(2.20,.56);
+    shellShape.lineTo(1.92,.56);
+    shellShape.quadraticCurveTo(1.84,1.12,1.42,1.12);
+    shellShape.quadraticCurveTo(1.00,1.12,.92,.56);
+    shellShape.lineTo(-.96,.56);
+    shellShape.quadraticCurveTo(-1.04,1.12,-1.43,1.12);
+    shellShape.quadraticCurveTo(-1.83,1.12,-1.92,.56);
+    shellShape.lineTo(-2.20,.56);
+    shellShape.closePath();
+    const shellGeo=new THREE.ExtrudeGeometry(shellShape,{depth:1.86,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:24});
+    shellGeo.translate(0,0,-.93);
+    mesh(body,shellGeo,silver,[0,0,0]);
     // Front/rear fascia and hood/trunk surfacing.
     box(body,[1.28,.07,1.72],silver,[1.42,1.18,0]);
     box(body,[.72,.06,1.72],silver,[-1.83,1.12,0]);
