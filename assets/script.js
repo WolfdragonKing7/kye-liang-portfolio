@@ -82,6 +82,7 @@
     const frontSeats = makeGroup('front-seats');
     const rearSeats = makeGroup('rear-seats');
     const exhaust = makeGroup('exhaust');
+    const engineCover=makeGroup('engine-cover'), turboAssembly=makeGroup('twin-turbo'), timingDrive=makeGroup('timing-drive');
 
     function mesh(parent, geometry, material, pos, rot) {
       const m=new THREE.Mesh(geometry,material);
@@ -451,23 +452,302 @@
     box(chassis,[4.05,.16,1.45],darkPaint,[0,.48,0]);
     for(const z of [-.62,.62]) box(chassis,[3.95,.18,.13],engineMetal,[0,.40,z]);
     for(const x of [-1.55,-.25,1.35]) box(chassis,[.14,.12,1.35],alloy,[x,.39,0]);
-    // Sculpted leather bucket seats with independently modelled cushions, bolsters and headrests.
-    const leather=new THREE.MeshStandardMaterial({color:0x242628,roughness:.83});
-    const insert=new THREE.MeshStandardMaterial({color:0x35383a,roughness:.91});
-    const stitch=new THREE.MeshStandardMaterial({color:0x6c6e70,roughness:.92});
-    for(const z of [-.39,.39]){
-      box(frontSeats,[.47,.11,.39],leather,[-.15,1.22,z],.24);
-      oval(frontSeats,[.22,.061,.145],insert,[-.13,1.284,z]);
-      for(const side of [-1,1]){
-        oval(frontSeats,[.225,.064,.045],leather,[-.15,1.29,z+side*.161]);
-        const b=oval(frontSeats,[.074,.277,.048],leather,[-.43,1.50,z+side*.161],[0,0,.21]);
+    function detailTools(THREE,mesh){
+  const V=(a)=>new THREE.Vector3(...a);
+  function indexed(parent,positions,indices,uv,material){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(indices);g.computeVertexNormals();return mesh(parent,g,material);
+  }
+  const interp=(a,b,t)=>a+(b-a)*t;
+  function sample(stations,t){
+    const i=Math.min(stations.length-2,Math.floor(t*(stations.length-1)));
+    const u=t*(stations.length-1)-i,a=stations[i],b=stations[i+1],p=stations[Math.max(0,i-1)],q=stations[Math.min(stations.length-1,i+2)];
+    return a.map((x,j)=>{
+      if(j===0)return interp(x,b[j],u);
+      const m0=(b[j]-p[j])*.5,m1=(q[j]-x)*.5;
+      return (2*u*u*u-3*u*u+1)*x+(u*u*u-2*u*u+u)*m0+(-2*u*u*u+3*u*u)*b[j]+(u*u*u-u*u)*m1;
+    });
+  }
+  // A closed variable cross-section surface, not a sequence of scaled primitives.
+  // Each station is [axis position, centre A, centre B, radius A, radius B].
+  function loft(parent,axis,stations,material,{power=1,radial=40,length=64}={}){
+    const pts=[],uv=[],ix=[];
+    const transform=(t,a,b)=>axis==='x'?[t,a,b]:axis==='y'?[a,t,b]:[a,b,t];
+    for(let i=0;i<=length;i++){
+      const [t,a,b,ra,rb]=sample(stations,i/length);
+      for(let j=0;j<=radial;j++){
+        const ang=2*Math.PI*j/radial,c=Math.cos(ang),d=Math.sin(ang);
+        pts.push(...transform(t,a+Math.max(.0001,ra)*Math.sign(c)*Math.pow(Math.abs(c),power),b+Math.max(.0001,rb)*Math.sign(d)*Math.pow(Math.abs(d),power)));
+        uv.push(i/length,j/radial);
       }
-      const back=box(frontSeats,[.14,.55,.35],leather,[-.43,1.50,z],.22);back.rotation.z=.21;
-      oval(frontSeats,[.065,.21,.13],insert,[-.35,1.50,z],[0,0,.21]);
-      const head=box(frontSeats,[.145,.175,.245],leather,[-.495,1.807,z],.27);head.rotation.z=.21;
-      for(const side of [-1,1])beam(frontSeats,[-.45,1.35,z+side*.13],[-.51,1.72,z+side*.13],.003,stitch);
-      for(const side of [-1,1])box(frontSeats,[.42,.04,.036],engineMetal,[-.17,1.14,z+side*.12]);
     }
+    for(let i=0;i<length;i++)for(let j=0;j<radial;j++){
+      const a=i*(radial+1)+j,b=a+radial+1;
+      if(axis==='y')ix.push(a,a+1,b,b,a+1,b+1);else ix.push(a,b,a+1,b,b+1,a+1);
+    }
+    // Close both ends with a separate cap, so no open geometry is left behind.
+    for(const end of [0,1]){
+      const row=end?length:0,[t,a,b]=stations[end?stations.length-1:0],center=pts.length/3;
+      pts.push(...transform(t,a,b));uv.push(.5,.5);
+      for(let j=0;j<radial;j++){
+        const k=row*(radial+1)+j;
+        if(Boolean(end)===(axis==='y'))ix.push(center,k,k+1);else ix.push(center,k+1,k);
+      }
+    }
+    return indexed(parent,pts,ix,uv,material);
+  }
+  function tube(parent,points,r,mat,closed=false,segments=48){
+    const curve=new THREE.CatmullRomCurve3(points.map(V),closed,'centripetal');
+    return mesh(parent,new THREE.TubeGeometry(curve,segments,r,12,closed),mat);
+  }
+  function sweep(parent,points,radii,material,segments=72,radial=20){
+    const curve=new THREE.CatmullRomCurve3(points.map(V),false,'centripetal');
+    const frames=curve.computeFrenetFrames(segments,false),pos=[],uv=[],ix=[];
+    for(let i=0;i<=segments;i++){
+      const p=curve.getPointAt(i/segments),k=i/segments*(radii.length-1),j=Math.min(radii.length-2,Math.floor(k)),r=interp(radii[j],radii[j+1],k-j);
+      for(let q=0;q<=radial;q++){
+        const a=q*2*Math.PI/radial;
+        pos.push(...p.clone().addScaledVector(frames.normals[i],r*Math.cos(a)).addScaledVector(frames.binormals[i],r*Math.sin(a)).toArray());
+        uv.push(i/segments,q/radial);
+      }
+    }
+    for(let i=0;i<segments;i++)for(let j=0;j<radial;j++){const a=i*(radial+1)+j,b=a+radial+1;ix.push(a,b,a+1,a+1,b,b+1);}
+    return indexed(parent,pos,ix,uv,material);
+  }
+  // Map a planar contour with real holes to curved front and back faces, and bridge the edge walls.
+  function mould(parent,outline,holes,map,thickness,material){
+    const toV=p=>new THREE.Vector2(...p);
+    const c=outline.map(toV),hs=holes.map(h=>h.map(toV));
+    const triangles=THREE.ShapeUtils.triangulateShape(c,hs),points=c.concat(...hs);
+    const pos=[],uv=[],ix=[],cache=new Map();
+    function vert(z,h,side){
+      const key=[Math.round(z*100000),Math.round(h*100000),side].join(':');
+      if(cache.has(key))return cache.get(key);
+      const id=pos.length/3;pos.push(...map(z,h,side*thickness));uv.push(z*2.8+.5,h*1.5);cache.set(key,id);return id;
+    }
+    const n=6;
+    for(const [ia,ib,ic] of triangles){
+      const a=points[ia],b=points[ib],c=points[ic];
+      function pt(i,j,side){const u=i/n,v=j/n;return vert(a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,side);}
+      for(const side of [0,1])for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
+        const p=pt(i,j,side),q=pt(i+1,j,side),r=pt(i,j+1,side);
+        if(side)ix.push(p,r,q);else ix.push(p,q,r);
+        if(i+j<n-1){const t=pt(i+1,j+1,side);if(side)ix.push(q,r,t);else ix.push(q,t,r);}
+      }
+    }
+    for(const ring of [outline,...holes])for(let i=0;i<ring.length;i++){
+      const a=ring[i],b=ring[(i+1)%ring.length];
+      for(let k=0;k<n;k++){
+        const za=interp(a[0],b[0],k/n),ha=interp(a[1],b[1],k/n),zb=interp(a[0],b[0],(k+1)/n),hb=interp(a[1],b[1],(k+1)/n);
+        const p=vert(za,ha,0),q=vert(zb,hb,0),r=vert(za,ha,1),t=vert(zb,hb,1);
+        ix.push(p,r,q,q,r,t);
+      }
+    }
+    return indexed(parent,pos,ix,uv,material);
+  }
+  function contour(points,segments=60){
+    const curve=new THREE.CatmullRomCurve3(points.map(([z,h])=>new THREE.Vector3(z,h,0)),true,'centripetal');
+    return curve.getPoints(segments).slice(0,-1).map(p=>[p.x,p.y]);
+  }
+  function texture(kind){
+    const size=64,data=new Uint8Array(size*size*4);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const i=4*(y*size+x);let v;
+      if(kind==='carbon'){
+        const band=(Math.floor(x/4)+Math.floor(y/4))%4;
+        v=(band<2?145:95)+((band<2?x:y)%4)*11;
+      }else{
+        v=178+((x%4===0||y%4===0)?-18:10)+((x*13+y*7)%11)-5;
+      }
+      data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;
+    }
+    const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='carbon'?8:12,kind==='carbon'?8:12);
+    t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
+    t.colorSpace=THREE.SRGBColorSpace;return t;
+  }
+  return {loft,tube,sweep,mould,contour,texture};
+}
+    function modelSeats(THREE,tools,frontSeats,leather,insert,accent,carbon,stitch,alloy,mesh,beam){
+  const {loft,tube,mould,contour}=tools;
+  // Integrated head restraint and flared shoulder wings, with two through-holes.
+  const outline=contour([[0,-.015],[-.15,0],[-.197,.10],[-.186,.24],[-.213,.39],[-.222,.47],[-.177,.50],[-.122,.535],[-.109,.665],[-.079,.705],[.079,.705],[.109,.665],[.122,.535],[.177,.50],[.222,.47],[.213,.39],[.186,.24],[.197,.10],[.15,0]],96);
+  const holeBase=[[.072,.434],[.094,.477],[.155,.483],[.184,.462],[.16,.427],[.109,.419]];
+  const holes=[-1,1].map(s=>contour(holeBase.map(([z,h])=>[z*s,h]),30));
+  for(const z0 of [-.39,.39]){
+    const baseY=1.245;
+    const map=(z,h,depth=0)=>[-.36-.23*h+.075*Math.pow(Math.abs(z)/.22,2)+.019*Math.sin(Math.PI*h/.705)-depth,baseY+h,z0+z];
+    mould(frontSeats,outline,holes,map,.043,carbon);
+    // Rounded return edge and satin rings around genuine shoulder harness openings.
+    tube(frontSeats,outline.map(([z,h])=>map(z,h,.012)),.007,leather,true,112);
+    for(const hole of holes)tube(frontSeats,hole.map(([z,h])=>map(z,h,-.002)),.006,stitch,true,40);
+    // Textured lumbar panel, waist support and integrated headrest pad.
+    loft(frontSeats,'y',[
+      [1.265,-.323,z0,.009,.09],[1.292,-.326,z0,.034,.123],[1.38,-.347,z0,.045,.122],
+      [1.50,-.374,z0,.039,.108],[1.605,-.398,z0,.026,.09],[1.650,-.410,z0,.009,.065]
+    ],insert,{power:.58,length:52});
+    loft(frontSeats,'y',[
+      [1.752,-.465,z0,.006,.061],[1.785,-.468,z0,.028,.082],[1.874,-.487,z0,.030,.085],
+      [1.924,-.501,z0,.022,.067],[1.942,-.511,z0,.005,.034]
+    ],insert,{power:.64,length:38});
+    for(const side of [-1,1]){
+      // Deep curved shoulder/lumbar bolster: the red panel is an inset, not an applied stripe.
+      const b=[
+        [1.27,-.306,z0+side*.119,.018,.029],[1.32,-.277,z0+side*.142,.056,.045],
+        [1.43,-.299,z0+side*.150,.065,.044],[1.55,-.344,z0+side*.154,.055,.039],
+        [1.632,-.365,z0+side*.177,.041,.029],[1.66,-.392,z0+side*.185,.009,.017]
+      ];
+      loft(frontSeats,'y',b,leather,{power:.78,length:42});
+      loft(frontSeats,'y',[
+        [1.29,-.272,z0+side*.148,.007,.012],[1.35,-.232,z0+side*.151,.015,.027],
+        [1.44,-.245,z0+side*.159,.018,.025],[1.54,-.298,z0+side*.164,.014,.020],
+        [1.61,-.340,z0+side*.179,.005,.010]
+      ],accent,{power:.72,length:42});
+      tube(frontSeats,[
+        [-.302,1.28,z0+side*.167],[-.275,1.38,z0+side*.183],[-.31,1.50,z0+side*.185],
+        [-.35,1.59,z0+side*.196],[-.392,1.66,z0+side*.204]
+      ],.0025,stitch,false,40);
+      // Long raised thigh bolsters follow the cushion and rise at the knees.
+      loft(frontSeats,'x',[
+        [-.39,1.23,z0+side*.14,.016,.029],[-.32,1.28,z0+side*.151,.052,.046],
+        [-.17,1.298,z0+side*.164,.065,.041],[.005,1.315,z0+side*.164,.075,.038],
+        [.12,1.289,z0+side*.149,.048,.032],[.15,1.25,z0+side*.13,.012,.018]
+      ],leather,{power:.72,length:50});
+      loft(frontSeats,'x',[
+        [-.25,1.325,z0+side*.164,.009,.015],[-.17,1.348,z0+side*.165,.013,.024],
+        [-.02,1.374,z0+side*.163,.014,.024],[.07,1.346,z0+side*.152,.008,.014]
+      ],accent,{power:.7,length:32});
+      tube(frontSeats,[[-.33,1.302,z0+side*.181],[-.16,1.345,z0+side*.199],[.01,1.36,z0+side*.195],[.12,1.303,z0+side*.175]],.0025,stitch,false,36);
+      // Real mounting runners remain visible when the seat assembly is lifted away.
+      beam(frontSeats,[-.37,1.17,z0+side*.12],[.12,1.17,z0+side*.12],.014,alloy);
+      for(const x of [-.31,.07])beam(frontSeats,[x,1.17,z0+side*.12],[x,1.23,z0+side*.12],.013,carbon);
+    }
+    loft(frontSeats,'x',[
+      [-.405,1.245,z0,.016,.105],[-.35,1.25,z0,.049,.15],[-.21,1.252,z0,.059,.153],
+      [-.05,1.266,z0,.062,.149],[.10,1.26,z0,.055,.138],[.155,1.239,z0,.022,.097]
+    ],leather,{power:.64,length:54});
+    loft(frontSeats,'x',[
+      [-.335,1.293,z0,.005,.085],[-.25,1.307,z0,.020,.103],[-.06,1.320,z0,.020,.108],
+      [.085,1.310,z0,.015,.10],[.133,1.284,z0,.004,.071]
+    ],insert,{power:.62,length:48});
+  }
+}
+    function modelEngine(THREE,tools,parts,mats,mesh,cylinder,beam){
+  const {loft,tube,sweep}=tools;
+  const {engine,engineCover,turboAssembly,timingDrive,intake}=parts;
+  const {cast,machined,iron,polymer,rubber,red,brass}=mats;
+  // Dimensions are in the car's final coordinate system; do not flatten the engine during fitting.
+  const boltMat=machined;
+  function bolt(parent,p,axis='x',radius=.009){
+    const rot=axis==='x'?[0,0,Math.PI/2]:axis==='z'?[Math.PI/2,0,0]:[0,0,0];
+    cylinder(parent,radius*1.28,radius*1.28,.004,iron,p,rot,14);
+    cylinder(parent,radius,radius,.009,boltMat,p,rot,6);
+  }
+  function tor(parent,r,t,mat,p,axis='x'){
+    return mesh(parent,new THREE.TorusGeometry(r,t,12,48),mat,p,axis==='x'?[0,Math.PI/2,0]:axis==='y'?[Math.PI/2,0,0]:[0,0,0]);
+  }
+  // One long six-cylinder block, a cast lower crankcase and a scalloped oil pan.
+  loft(engine,'x',[[.56,.48,0,.095,.15],[.61,.48,0,.137,.225],[.70,.48,0,.145,.24],[1.43,.48,0,.145,.24],[1.53,.48,0,.13,.225],[1.56,.48,0,.094,.17]],cast,{power:.42,length:70});
+  loft(engine,'x',[[.61,.326,0,.025,.13],[.67,.31,0,.066,.196],[.89,.30,0,.078,.213],[1.38,.31,0,.06,.209],[1.51,.34,0,.022,.17]],iron,{power:.45,length:52});
+  loft(engine,'x',[[.59,.615,0,.023,.18],[.63,.63,0,.067,.246],[.72,.635,0,.073,.253],[1.44,.635,0,.073,.251],[1.54,.63,0,.059,.221],[1.58,.627,0,.018,.16]],machined,{power:.43,length:68});
+  loft(engine,'x',[[.61,.379,0,.011,.185],[.68,.379,0,.015,.244],[1.47,.379,0,.015,.243],[1.53,.379,0,.009,.18]],machined,{power:.35,length:48});
+  // Six repeating cast bays: curved cylinder bosses, webs and flange fasteners.
+  for(let i=0;i<6;i++){
+    const x=.68+i*.151;
+    for(const side of [-1,1]){
+      const z=side*.205;
+      loft(engine,'y',[[.383,x,z,.014,.013],[.42,x,z,.035,.041],[.49,x,z+side*.012,.043,.034],[.56,x,z,.030,.029],[.608,x,z,.012,.009]],cast,{power:.73,length:20,radial:20});
+      const rib=[[x-.033,.392,z],[x-.03,.447,z+side*.038],[x,.522,z+side*.043],[x+.035,.596,z]];
+      tube(engine,rib,.009,cast,false,24);
+      bolt(engine,[x,.399,side*.242],'z',.009);bolt(engine,[x,.641,side*.249],'z',.009);
+      // Machined circular ports, flanges and mounting bosses on both sides of the head.
+      const p=[x,.644,side*.252];
+      cylinder(engine,.036,.042,.025,machined,p,[Math.PI/2,0,0],24);
+      tor(engine,.022,.004,iron,[x,.644,side*.267],'z');
+      cylinder(engine,.020,.020,.006,iron,[x,.644,side*.268],[Math.PI/2,0,0],20);
+      for(const dx of [-.037,.037])bolt(engine,[x+dx,.643,side*.264],'z',.006);
+    }
+    bolt(engine,[x,.706,.19],'y',.010);bolt(engine,[x,.706,-.19],'y',.010);
+  }
+  // Sculpted black valve cover, gasket line, ignition coil wells and oil filler.
+  loft(engineCover,'x',[[.59,.722,0,.014,.135],[.63,.741,0,.041,.197],[.75,.754,0,.052,.205],[1.38,.754,0,.05,.204],[1.51,.738,0,.036,.185],[1.55,.723,0,.011,.134]],polymer,{power:.45,length:66});
+  for(const side of [-1,1]){
+    tube(engineCover,[[.63,.727,side*.17],[.75,.72,side*.195],[1.39,.72,side*.195],[1.51,.727,side*.165]],.006,iron,false,40);
+    for(let i=0;i<7;i++)bolt(engineCover,[.66+i*.135,.762,side*.177],'y',.008);
+  }
+  for(let i=0;i<6;i++){
+    const x=.70+i*.145;
+    loft(engineCover,'x',[[x-.042,.793,0,.006,.038],[x-.03,.803,0,.016,.052],[x+.026,.803,0,.017,.051],[x+.039,.793,0,.005,.038]],polymer,{power:.43,length:16,radial:20});
+    cylinder(engineCover,.014,.014,.021,machined,[x,.807,.044],[0,0,0],14);
+    tube(engineCover,[[x,.800,-.036],[x,.807,-.070],[x-.02,.789,-.105]],.005,rubber,false,12);
+  }
+  cylinder(engineCover,.049,.049,.019,polymer,[1.36,.815,.118],[0,0,0],36);
+  for(let i=0;i<18;i++){const a=i*Math.PI*2/18;bolt(engineCover,[1.36+.045*Math.cos(a),.823,.118+.045*Math.sin(a)],'y',.003);}
+  // Curved intake manifold with individual equal-looking runners and a shaped plenum.
+  loft(intake,'x',[[.60,.69,.375,.018,.052],[.66,.69,.391,.054,.083],[.77,.69,.400,.071,.086],[1.44,.69,.40,.071,.086],[1.52,.69,.379,.035,.071]],polymer,{power:.57,length:55});
+  for(let i=0;i<6;i++){
+    const x=.68+i*.151;
+    sweep(intake,[[x,.644,.269],[x,.665,.299],[x,.735,.311],[x,.775,.36],[x,.743,.41]],[.024,.031,.037,.034,.030],polymer,36,16);
+    tor(intake,.026,.005,machined,[x,.645,.274],'z');
+    bolt(intake,[x+.034,.66,.281],'z',.006);
+  }
+  cylinder(intake,.055,.055,.050,machined,[1.548,.69,.379],[0,0,Math.PI/2],40);
+  tor(intake,.044,.006,iron,[1.577,.69,.379]);
+  const plate=mesh(intake,new THREE.CircleGeometry(.042,32),brass,[1.580,.69,.379],[0,Math.PI/2,0]);plate.material.side=THREE.DoubleSide;
+  beam(intake,[1.581,.649,.379],[1.581,.731,.379],.003,iron);
+  // Two individual snail-shaped compressor/turbine housings with proper curved exhaust runners.
+  for(let i=0;i<2;i++){
+    const x=.83+i*.47,y=.498,z=-.352;
+    const volute=[],radii=[];
+    for(let j=0;j<=24;j++){
+      const t=j/24,a=.22+Math.PI*1.87*t,r=.041+.043*t;
+      volute.push([x+.033,y+Math.cos(a)*r,z+Math.sin(a)*r]);radii.push(.016+.023*t);
+    }
+    sweep(turboAssembly,volute,radii,machined,72,20);
+    const housing=new THREE.LatheGeometry([
+      [.028,-.031],[.044,-.031],[.058,-.015],[.062,.015],[.054,.036],[.039,.052],[.029,.052],[.029,-.031]
+    ].map(a=>new THREE.Vector2(...a)),48);
+    housing.rotateZ(-Math.PI/2);
+    mesh(turboAssembly,housing,machined,[x+.055,y,z]);
+    tor(turboAssembly,.035,.005,iron,[x+.109,y,z]);
+    for(let j=0;j<9;j++){
+      const a=j*Math.PI*2/9;
+      tube(turboAssembly,[[x+.109,y+.008*Math.cos(a),z+.008*Math.sin(a)],[x+.106,y+.023*Math.cos(a+.25),z+.023*Math.sin(a+.25)],[x+.103,y+.028*Math.cos(a+.5),z+.028*Math.sin(a+.5)]],.0026,machined,false,10);
+    }
+    cylinder(turboAssembly,.009,.009,.010,iron,[x+.109,y,z],[0,0,Math.PI/2],16);
+    tor(turboAssembly,.061,.015,cast,[x-.032,y,z]);
+    for(let j=0;j<3;j++){
+      const port=.68+(i*3+j)*.151;
+      sweep(turboAssembly,[[port,.645,-.268],[port,.627,-.31],[port,.58,-.36],[x-.05,.542,-.363]],[.021,.024,.027,.028],iron,36,16);
+    }
+    const last=volute[volute.length-1];
+    sweep(turboAssembly,[last,[x+.04,.58,-.44],[x+.10,.62,-.47],[x+.14,.66,-.45]],[.032,.031,.031,.029],machined,38,16);
+    tube(turboAssembly,[[x-.025,y+.036,z],[x-.048,y+.104,z+.02],[x+.04,y+.145,z+.04]],.008,red,false,24);
+    for(let j=0;j<6;j++){const a=j*Math.PI/3;bolt(turboAssembly,[x-.04,y+.061*Math.cos(a),z+.061*Math.sin(a)],'x',.006);}
+  }
+  // Front cast timing cover, accessory pulleys and continuous ribbed belt.
+  loft(timingDrive,'x',[[1.51,.495,0,.11,.145],[1.55,.497,0,.155,.208],[1.59,.499,0,.157,.202],[1.62,.496,0,.125,.155]],cast,{power:.53,length:32});
+  const pulleys=[{y:.36,z:0,r:.064},{y:.55,z:-.121,r:.042},{y:.64,z:.016,r:.039},{y:.53,z:.132,r:.047}];
+  for(const p of pulleys){
+    cylinder(timingDrive,p.r*.94,p.r*.94,.027,iron,[1.638,p.y,p.z],[0,0,Math.PI/2],44);
+    for(let j=0;j<3;j++)tor(timingDrive,p.r*.93,.0026,machined,[1.631+j*.008,p.y,p.z]);
+    cylinder(timingDrive,p.r*.37,p.r*.37,.010,machined,[1.657,p.y,p.z],[0,0,Math.PI/2],20);
+    bolt(timingDrive,[1.665,p.y,p.z],'x',.011);
+  }
+  const belt=[[1.647,.296,0],[1.647,.34,-.054],[1.647,.53,-.16],[1.647,.58,-.15],[1.647,.678,.016],[1.647,.655,.05],[1.647,.568,.16],[1.647,.51,.178],[1.647,.34,.064]];
+  for(let j=0;j<3;j++)tube(timingDrive,belt.map(p=>[p[0]-.006+j*.006,p[1],p[2]]),.0033,rubber,true,100);
+  for(const p of [[.50,-.18],[.50,.18],[.62,-.13],[.62,.13],[.385,-.12],[.385,.12]])bolt(timingDrive,[1.622,p[0],p[1]],'x',.009);
+}
+    const detail=detailTools(THREE,mesh);
+    // Sculpted leather bucket seats with independently modelled cushions, bolsters and headrests.
+    const leather=new THREE.MeshPhysicalMaterial({color:0x292b2d,roughness:.81,clearcoat:.10,side:THREE.DoubleSide});
+    const insert=new THREE.MeshStandardMaterial({color:0x44474b,map:detail.texture('fabric'),roughness:.94,side:THREE.DoubleSide});
+    const seatCarbon=new THREE.MeshPhysicalMaterial({color:0x2b2e32,map:detail.texture('carbon'),metalness:.28,roughness:.43,clearcoat:.4,side:THREE.DoubleSide});
+    const seatAccent=new THREE.MeshPhysicalMaterial({color:0x9a2229,roughness:.66,clearcoat:.13,side:THREE.DoubleSide});
+    const stitch=new THREE.MeshStandardMaterial({color:0x6f8495,roughness:.9,side:THREE.DoubleSide});
+    modelSeats(THREE,detail,frontSeats,leather,insert,seatAccent,seatCarbon,stitch,alloy,mesh,beam);
     box(rearSeats,[.43,.12,1.05],leather,[-.98,1.21,0],.22);
     const rearBack=box(rearSeats,[.13,.39,1.03],leather,[-1.20,1.40,0],.21);rearBack.rotation.z=.20;
     for(const z of [-.29,.29])oval(rearSeats,[.075,.08,.13],leather,[-1.24,1.64,z]);
@@ -483,41 +763,34 @@
     for(const a of [-Math.PI/4,Math.PI/4,Math.PI]){
       beam(interior,hub,[hub[0],hub[1]+Math.sin(a)*.129,hub[2]+Math.cos(a)*.129],.011,alloy);
     }
-    // Engine block with intake plenum, head, six coil details.
-    box(engine,[1.30,.43,.72],engineMetal,[.72,.91,0]);
-    // Casting ribs and fasteners break up flat faces of the inline-six.
-    for(let i=0;i<6;i++)for(const z of [-.362,.362]){
-      box(engine,[.026,.28,.031],alloy,[.24+i*.18,.93,z],.17);
-      cylinder(engine,.019,.019,.016,black,[.24+i*.18,1.095,z],[Math.PI/2,0,0],10);
+    // Engine is modelled after a cast-metal assembly rather than solid cuboids.
+    const cast=new THREE.MeshStandardMaterial({color:0x81878b,metalness:.66,roughness:.52,side:THREE.DoubleSide});
+    const machined=new THREE.MeshStandardMaterial({color:0xb7bec1,metalness:.84,roughness:.34,side:THREE.DoubleSide});
+    const iron=new THREE.MeshStandardMaterial({color:0x41464b,metalness:.61,roughness:.56,side:THREE.DoubleSide});
+    const polymer=new THREE.MeshPhysicalMaterial({color:0x202326,metalness:.05,roughness:.53,clearcoat:.12,side:THREE.DoubleSide});
+    const brass=new THREE.MeshStandardMaterial({color:0xa08a53,metalness:.73,roughness:.38,side:THREE.DoubleSide});
+    // Tapered bell housing, ribbed transmission casing and flanged output shaft.
+    detail.loft(gearbox,'x',[
+      [-.66,.83,0,.11,.11],[-.59,.83,0,.145,.15],[-.50,.83,0,.155,.17],[-.41,.83,0,.19,.19],
+      [-.19,.83,0,.205,.235],[.025,.83,0,.22,.245],[.12,.83,0,.27,.285],[.30,.83,0,.29,.302],[.34,.83,0,.26,.275]
+    ],engineMetal,{power:.67,length:62});
+    for(let i=0;i<7;i++){
+      const a=i*Math.PI*2/7;
+      detail.tube(gearbox,[[.25,.83+.28*Math.cos(a),.29*Math.sin(a)],[.08,.83+.22*Math.cos(a),.245*Math.sin(a)],[-.20,.83+.205*Math.cos(a),.23*Math.sin(a)],[-.48,.83+.15*Math.cos(a),.16*Math.sin(a)]],.014,alloy,false,28);
+      cylinder(gearbox,.012,.012,.026,alloy,[.345,.83+.25*Math.cos(a),.26*Math.sin(a)],[0,0,Math.PI/2],6);
     }
-    // Separate cylinder head, valve cover, front timing case and oil pan.
-    box(engine,[1.25,.15,.68],darkPaint,[.72,1.205,0]);
-    box(engine,[.78,.13,.59],alloy,[.72,1.335,0]);
-    box(engine,[.36,.42,.73],black,[1.36,.91,0]);
-    box(engine,[1.08,.16,.62],black,[.72,.66,0]);
-    // Six individual coil packs, plug wells and intake runners.
-    for(let i=0;i<6;i++){
-      const x=.27+i*.18;
-      box(engine,[.10,.075,.14],black,[x,1.43,0]);
-      cylinder(engine,.027,.027,.10,red,[x,1.40,.34],[Math.PI/2,0,0],12);
-      beam(engine,[x,1.31,-.18],[x+.025,1.19,-.29],.025,alloy);
+    cylinder(gearbox,.125,.125,.05,alloy,[-.675,.83,0],[0,0,Math.PI/2],28);
+    beam(shaft,[-.65,.78,0],[-1.39,.72,0],.043,alloy);
+    for(const x of [-.68,-1.38]){
+      cylinder(shaft,.085,.085,.06,engineMetal,[x,.75,0],[0,0,Math.PI/2],28);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2;cylinder(shaft,.012,.012,.065,alloy,[x,.75+.06*Math.cos(a),.06*Math.sin(a)],[0,0,Math.PI/2],8);}
     }
-    // Turbo housings and intake pipes.
-    for(const z of [-.34,.34]){
-      cylinder(engine,.15,.15,.13,alloy,[1.18,.88,z],[Math.PI/2,0,0],24);
-      beam(engine,[.35,1.28,z],[.2,1.52,z],.045,black);
+    detail.loft(differential,'x',[[-2.0,.72,0,.06,.09],[-1.92,.73,0,.16,.19],[-1.76,.73,0,.20,.235],[-1.60,.73,0,.17,.215],[-1.49,.73,0,.085,.105],[-1.40,.73,0,.069,.08]],engineMetal,{power:.72,length:52});
+    for(const side of [-1,1]){
+      cylinder(differential,.112,.12,.07,alloy,[-1.73,.72,side*.235],[Math.PI/2,0,0],28);
+      detail.sweep(differential,[[-1.73,.72,side*.24],[-1.68,.68,side*.42],[-1.46,.59,side*.82]],[.052,.036,.038],alloy,32,16);
+      for(let j=0;j<4;j++)cylinder(differential,.057-.004*j,.057-.004*j,.025,black,[-1.68+.048*j,.68-.022*j,side*(.37+.035*j)],[Math.PI/2,0,0],20);
     }
-    // Transmission, prop shaft, differential and axle shafts.
-    box(gearbox,[.72,.38,.55],engineMetal,[ -.18,.83,0]);
-    cylinder(gearbox,.16,.16,.20,alloy,[-.56,.83,0],[0,0,Math.PI/2],24);
-    cylinder(gearbox,.245,.165,.21,engineMetal,[.25,.83,0],[0,0,Math.PI/2],32);
-    for(let i=0;i<6;i++)box(gearbox,[.025,.30,.53],alloy,[-.47+i*.10,.83,0],.10);
-    beam(shaft,[-.56,.78,0],[-1.45,.72,0],.055,alloy);
-    box(differential,[.52,.36,.48],engineMetal,[-1.72,.73,0]);
-    cylinder(differential,.21,.21,.12,alloy,[-1.72,.73,0],[Math.PI/2,0,0],24);
-    for(const z of [-.88,.88]) beam(differential,[-1.72,.72,0],[-1.38,.58,z],.045,alloy);
-
-
     // M xDrive hardware: transfer case, front differential and front half-shafts.
     const transferCase=makeGroup('transfer-case');
     const frontDiff=makeGroup('front-differential');
@@ -591,14 +864,7 @@
     beam(electrical,[-.35,.87,.59],[.18,.96,.38],.018,black);
     beam(electrical,[-.08,.86,-.58],[.30,1.02,-.32],.018,alloy);
 
-    // Intake tract, air filter housing, throttle body and intake runners.
-    box(intake,[.48,.32,.40],black,[1.22,1.38,-.49]);
-    cylinder(intake,.13,.13,.26,alloy,[.88,1.30,-.49],[0,0,Math.PI/2],24);
-    beam(intake,[1.02,1.34,-.49],[.88,1.14,-.34],.055,black);
-    for(let i=0;i<6;i++){
-      beam(intake,[.35+i*.14,1.36,-.22],[.46+i*.12,1.24,-.15],.025,alloy);
-    }
-
+    modelEngine(THREE,detail,{engine,engineCover,turboAssembly,timingDrive,intake},{cast,machined,iron,polymer,rubber,red,brass},mesh,cylinder,beam);
     // Alternator, A/C compressor, pulleys and serpentine belt.
     cylinder(accessories,.13,.13,.18,alloy,[.30,.79,.48],[Math.PI/2,0,0],24);
     cylinder(accessories,.10,.10,.16,engineMetal,[.70,.70,.47],[Math.PI/2,0,0],24);
@@ -658,7 +924,7 @@
       inner.scale.set(sx,sy,sz);inner.position.y=dy;g.add(inner);
     }
     fit(chassis,.48,.025,.94);
-    fit(engine,.46,.055,.89);
+    // Detailed engine, cover, turbos, timing drive and intake already use final vehicle coordinates.
     fit(gearbox,.50,.035,.9);
     fit(shaft,.51,.025);
     fit(differential,.50,.025,.86);
@@ -669,7 +935,7 @@
     fit(frontSeats,.60,.085,.91);
     fit(rearSeats,.60,.085,.91);
     fit(exhaust,.48,.025,.94);
-    for(const part of [cooling,coolant,electrical,intake,accessories,fuel,steeringRack,brakeHydraulics,hvac])fit(part,.48,.045,.85);
+    for(const part of [cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac])fit(part,.48,.045,.85);
     // Technical exploded plate. Modelled assemblies retain scale and orientation.
     // Orthographic projection means the measured screen-plane bounds do not change with zoom.
     const normal=new THREE.Vector3(5.5,3.25,-7.4).normalize();
@@ -680,7 +946,7 @@
     const part=(object,name)=>{const e={object,name,id:String(entries.length+1).padStart(2,'0')};entries.push(e);return e;};
     const exteriorRow=[part(body,'Body shell'),part(hoodPanel,'Hood'),part(cabin,'Glazing & roof'),part(deckLid,'Deck lid')];
     const frameRow=[part(rearBumper,'Rear bumper'),part(chassis,'Chassis'),part(frontBumper,'Front fascia'),part(exhaust,'Exhaust')];
-    const powerRow=[part(rearSeats,'Rear bench'),part(frontSeats,'Front seats'),part(interior,'Dashboard'),part(engine,'Inline-six'),part(gearbox,'Transmission'),part(transferCase,'Transfer case'),part(shaft,'Prop shaft'),part(differential,'Rear differential'),part(frontDiff,'Front differential')];
+    const powerRow=[part(rearSeats,'Rear bench'),part(frontSeats,'Front seats'),part(interior,'Dashboard'),part(engine,'Inline-six block & head'),part(engineCover,'Valve cover & ignition'),part(turboAssembly,'Twin turbochargers'),part(timingDrive,'Timing cover & belt'),part(gearbox,'Transmission'),part(transferCase,'Transfer case'),part(shaft,'Prop shaft'),part(differential,'Rear differential'),part(frontDiff,'Front differential')];
     const runningRow=[];
     wheelParts.forEach((w,i)=>{runningRow.push(part(w,'Wheel · '+cornerNames[i]),part(brakeParts[i],'Brake · '+cornerNames[i]),part(suspensionParts[i],'Suspension · '+cornerNames[i]));});
     const systemsRow=[part(cooling,'Radiator'),part(coolant,'Coolant circuit'),part(electrical,'Electrical'),part(intake,'Air intake'),part(accessories,'Accessories'),part(fuel,'Fuel system'),part(steeringRack,'Steering rack'),part(brakeHydraulics,'Brake lines'),part(hvac,'HVAC')];
