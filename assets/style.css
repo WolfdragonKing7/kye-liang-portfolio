@@ -44,3 +44,19 @@ footer .brand{color:#202a30}
 .project-detail-photo figcaption{padding:12px 16px}
 .media-note{font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#77858d!important;border-left:2px solid #aab6bc;padding:8px 12px;margin:18px 0}
 @media(max-width:760px){nav{background:#f3f4f2}.project-photo img,.project-card.wide .project-photo img,.project-data-plate{height:245px}.project-detail-photo{margin:18px 0}}
+
+/* Scroll-driven 3D automotive viewer */
+.machine-stage{height:190vh;min-height:1250px;position:relative;overflow:visible;background:#e6eaeb}
+.machine-stage:before{display:none}
+.machine-caption{top:26px;left:max(28px,calc((100vw - 1180px)/2));right:auto}
+.machine-render{position:sticky;top:8vh;width:100%;height:min(78vh,760px);min-height:480px;overflow:hidden}
+.machine-render canvas{display:block;width:100%;height:100%;outline:none}
+.machine-footer{bottom:28px;z-index:3;color:#4d5d66}
+.machine-footer{pointer-events:none}
+.render-fallback{padding:40px;text-align:center;color:#34444d}
+@media(max-width:760px){
+ .machine-stage{height:150vh;min-height:980px}
+ .machine-render{top:12vh;height:65vh;min-height:390px}
+ .machine-caption{left:20px;right:auto}
+ .machine-footer{left:20px;right:20px}
+}
