@@ -6,14 +6,21 @@
   if (!stage || !mount) return;
 
   (async () => {
-    const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+    const THREE = await new Promise((resolve,reject)=>{
+      if(window.THREE){resolve(window.THREE);return;}
+      const script=document.createElement('script');
+      script.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js';
+      script.onload=()=>window.THREE?resolve(window.THREE):reject(new Error('Three.js did not initialize'));
+      script.onerror=()=>reject(new Error('Could not load the 3D library'));
+      document.head.appendChild(script);
+    });
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe6eaeb);
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(6.7, 4.0, 7.6);
-    camera.lookAt(0, 0.85, 0);
+    scene.background = new THREE.Color(0x17232d);
+    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
+    camera.position.set(6.1, 3.5, 7.2);
+    camera.lookAt(0, 0.95, 0);
     const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -29,9 +36,9 @@
     const fill = new THREE.DirectionalLight(0xc9dce8, 1.8); fill.position.set(-5,4,-5); scene.add(fill);
     const rim = new THREE.DirectionalLight(0xffffff, 2.1); rim.position.set(-2,5,7); scene.add(rim);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0xe6eaeb, roughness:.92}));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200,200), new THREE.MeshStandardMaterial({color:0x1b2a35, roughness:.92}));
     floor.rotation.x=-Math.PI/2; floor.position.y=-.03; floor.receiveShadow=true; scene.add(floor);
-    const grid = new THREE.GridHelper(30,60,0xc7d0d4,0xd7dddf); grid.position.y=-.018; scene.add(grid);
+    const grid = new THREE.GridHelper(30,60,0x415564,0x2a3c48); grid.position.y=-.018; scene.add(grid);
 
     const silver = new THREE.MeshPhysicalMaterial({color:0xb9c3c8, metalness:.82, roughness:.23, clearcoat:1, clearcoatRoughness:.12});
     const darkPaint = new THREE.MeshPhysicalMaterial({color:0x202a30, metalness:.55, roughness:.32});
@@ -206,10 +213,11 @@
 
     // Understated callouts are anchored to the viewport, not the model.
     const resize=()=>{
-      const w=mount.clientWidth||window.innerWidth, h=mount.clientHeight||520;
+      const w=Math.max(320,mount.clientWidth||window.innerWidth), h=Math.max(360,mount.clientHeight||520);
       renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); render();
     };
     const render=()=>renderer.render(scene,camera);
+    const baseWheelPositions=wheelParts.map(w=>({x:w.position.x,z:w.position.z,y:w.position.y}));
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const ease=v=>v*v*(3-2*v);
     let progress=0;
@@ -227,7 +235,7 @@
       shaft.position.y=-p*1.7; shaft.position.z=p*.55;
       differential.position.y=-p*1.35; differential.position.x=-1.72-p*.45;
       suspension.position.y=-p*.9;
-      wheelParts.forEach((w,i)=>{const s=i%2===0?-1:1; w.position.z=s*(1+p*1.05); w.position.y=.57-p*.55; w.position.x+=0;});
+      wheelParts.forEach((w,i)=>{const q=baseWheelPositions[i]; w.position.x=q.x+(q.x<0?-1:1)*p*.22; w.position.z=q.z+(q.z<0?-1:1)*p*.92; w.position.y=q.y-p*.45;});
       el('progress').textContent=progress<.02?'ASSEMBLED':progress>.97?'FULL EXPLODED VIEW':Math.round(progress*100)+'% DISASSEMBLED';
       el('step').textContent=progress<.16?'01 — ASSEMBLED':progress<.45?'02 — BODY & CABIN':progress<.78?'03 — POWERTRAIN & CHASSIS':'04 — COMPONENT BREAKDOWN';
       render();
@@ -237,7 +245,7 @@
     let pending=false;
     addEventListener('scroll',()=>{if(!pending){requestAnimationFrame(()=>{draw();pending=false});pending=true}},{passive:true});
     addEventListener('resize',resize);
-    const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)draw()},{threshold:.01});
+    const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){resize();draw()}},{threshold:.01});
     observer.observe(stage);
   })().catch(err=>{
     console.error('3D car scene failed to load:',err);
