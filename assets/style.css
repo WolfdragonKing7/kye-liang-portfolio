@@ -67,3 +67,77 @@ footer{color:#91a6b4;border-top:1px solid #ffffff24}
 .post-entry p{font-size:14px;color:#aebdc6;line-height:1.8;margin:0 0 15px}
 .post-entry a{font:10px "IBM Plex Mono",monospace;letter-spacing:.1em;color:#a8c2d1;text-transform:uppercase;border-bottom:1px solid #718795;padding-bottom:6px}
 @media(max-width:760px){.about-layout{grid-template-columns:1fr}.about-photo{max-width:320px}.post-entry{grid-template-columns:1fr;gap:8px;padding:27px 0}.post-date{padding:0}}
+
+/* Motorsport Industrial — visual theme only.
+   Existing geometry, dimensions, responsive layout and scroll behavior are untouched. */
+:root {
+  color-scheme: dark;
+  --carbon: #0b0d10;
+  --graphite: #14171b;
+  --panel: #1b1f24;
+  --metal: #30343a;
+  --line: #ffffff1f;
+  --line-strong: #ffffff36;
+  --text: #f4f4f4;
+  --secondary: #b8bbc0;
+  --muted-metal: #a1a5ab;
+  --racing-red: #cf3038;
+  --red-text: #ff646b;
+}
+body, header { background: var(--carbon); color: var(--text); }
+header { border-bottom-color: var(--line); }
+.topline { background: var(--racing-red); }
+.brand, footer .brand { color: var(--text); }
+.brand span { color: var(--red-text); }
+nav a { color: var(--muted-metal); }
+nav a:hover, nav .active { color: var(--red-text); }
+.menu-toggle { color: var(--text); }
+.eyebrow, .project-list .num { color: var(--red-text); }
+.hero h1, .page-title, .inner, .project-info h3, .project-list h2,
+.post-entry h2, .about-copy .large, .render-fallback { color: var(--text); }
+.outline { color: transparent; -webkit-text-stroke-color: #b5b7bb; }
+.muted { color: var(--muted-metal); }
+.hero-bottom p, .machine-intro p, .lede, .project-info p,
+.project-list p, .about-copy p, .post-entry p, .machine-end p { color: var(--secondary); }
+.hero-meta, .machine-caption, .machine-footer, footer, small,
+.project-list article>div>span, .post-date { color: var(--muted-metal); }
+.hero-meta, footer, .project-list, .project-list article, .posts-list, .post-entry {
+  border-color: var(--line);
+}
+.round-link { color: var(--text); border-color: var(--racing-red); }
+.round-link:hover { background: var(--racing-red); border-color: var(--racing-red); color: #fff; }
+.text-link, .project-list article>a, .post-entry a {
+  color: var(--text); border-color: var(--racing-red);
+}
+.text-link:hover, .project-list article>a:hover, .post-entry a:hover { color: var(--red-text); }
+.machine-stage { background: #10141a; }
+.machine-stage:before {
+  background-image: linear-gradient(#ffffff09 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+}
+.machine-caption, #progress { color: var(--red-text); }
+.machine-footer { border-color: var(--line-strong); }
+.project-card { background: var(--graphite); border-color: var(--line); }
+.project-card:hover, .project-card:hover .art { border-color: var(--racing-red); }
+.project-photo, .project-detail-photo, .project-detail-photo img, .about-photo, .art {
+  background: var(--panel); border-color: var(--line);
+}
+.project-photo figcaption, .project-detail-photo figcaption {
+  background: var(--graphite); color: var(--muted-metal);
+}
+.project-info>span { color: var(--red-text); }
+.project-data-plate {
+  background: linear-gradient(135deg, #25282d, #14171b 72%);
+  color: var(--text); border-color: var(--line);
+}
+.project-data-plate span { color: var(--muted-metal); }
+.about-strip { background: var(--graphite); color: var(--text); }
+.strip-inner .eyebrow { color: var(--red-text); }
+.strip-inner p { color: var(--secondary); }
+.light { color: var(--text); border-color: var(--racing-red); }
+.media-note { color: var(--muted-metal)!important; border-left-color: var(--racing-red); }
+.cta { background: var(--racing-red); color: #fff; }
+.cta:hover { background: #ad242b; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--red-text); outline-offset: 3px; }
+::selection { background: var(--racing-red); color: #fff; }
+@media(max-width:760px) { nav { background: var(--carbon); } }
