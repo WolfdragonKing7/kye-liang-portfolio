@@ -274,10 +274,6 @@
       cylinder(engine,.027,.027,.10,red,[x,1.40,.34],[Math.PI/2,0,0],12);
       beam(engine,[x,1.31,-.18],[x+.025,1.19,-.29],.025,alloy);
     }
-    for(let i=0;i<6;i++){
-      box(engine,[.11,.08,.12],black,[.28+i*.17,1.45,0]);
-      cylinder(engine,.035,.035,.12,red,[.28+i*.17,1.43,.33],[Math.PI/2,0,0],12);
-    }
     // Turbo housings and intake pipes.
     for(const z of [-.34,.34]){
       cylinder(engine,.15,.15,.13,alloy,[1.18,.88,z],[Math.PI/2,0,0],24);
