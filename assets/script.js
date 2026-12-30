@@ -144,7 +144,89 @@
     box(body,[.08,.11,1.15],black,[2.37,.57,0]);
     // Rear diffuser and exhaust outlets.
     box(body,[.16,.13,1.34],black,[-2.34,.57,0]);
-    for(const z of [-.58,.58]) cylinder(body,.075,.075,.12,alloy,[-2.42,.66,z],[Math.PI/2,0,0],24);
+
+
+
+    // G82 M4 Competition xDrive exterior details: twin kidney grille, sculpted hood,
+    // bumper intakes, fender arches, side gills, rear lamps and diffuser.
+    const grilleMat = new THREE.MeshStandardMaterial({color:0x080d11,metalness:.35,roughness:.42});
+    const carbon = new THREE.MeshStandardMaterial({color:0x10171b,metalness:.62,roughness:.31});
+    const trim = new THREE.MeshStandardMaterial({color:0x65747c,metalness:.88,roughness:.2});
+    function kidney(zc){
+      const sh=new THREE.Shape();
+      sh.moveTo(-.13,-.24); sh.quadraticCurveTo(-.22,-.20,-.20,-.08);
+      sh.lineTo(-.17,.17); sh.quadraticCurveTo(-.15,.27,-.05,.28);
+      sh.lineTo(.05,.28); sh.quadraticCurveTo(.15,.27,.17,.17);
+      sh.lineTo(.20,-.08); sh.quadraticCurveTo(.22,-.20,.13,-.24); sh.closePath();
+      const m=mesh(body,new THREE.ShapeGeometry(sh,24),grilleMat,[2.455,.80,zc],[0,Math.PI/2,0]);
+      m.scale.set(1.02,1.02,1);
+      for(let i=0;i<5;i++) beam(body,[2.47,.62+i*.085,zc-.15],[2.47,.62+i*.085,zc+.15],.009,trim);
+    }
+    kidney(-.225); kidney(.225);
+    // Deep front air curtains and broad lower intake.
+    for(const z of [-.72,.72]){
+      box(body,[.11,.31,.36],grilleMat,[2.39,.69,z]);
+      for(let i=0;i<4;i++) beam(body,[2.45,.57+i*.07,z-.13],[2.45,.57+i*.07,z+.13],.008,trim);
+      box(body,[.12,.23,.045],carbon,[2.40,.84,z*1.17]);
+    }
+    box(body,[.16,.09,1.60],carbon,[2.43,.48,0]);
+    box(body,[.10,.045,1.78],carbon,[2.47,.43,0]);
+    // Hood power dome, outer creases and functional-looking heat-extractor vents.
+    box(body,[1.05,.055,.66],silver,[1.58,1.245,0]);
+    for(const z of [-.53,.53]){
+      beam(body,[2.16,1.22,z],[.88,1.27,z*.82],.018,alloy);
+      box(body,[.36,.025,.12],carbon,[1.05,1.29,z*.72]);
+      for(let j=0;j<3;j++) box(body,[.23,.012,.012],trim,[1.05,1.307,z*.72-.035+j*.035]);
+    }
+    // Headlamp housings with twin LED signatures.
+    for(const z of [-.69,.69]){
+      const lamp=box(body,[.09,.16,.43],black,[2.40,1.03,z]);
+      lamp.rotation.x=z<0?-.12:.12;
+      for(let j=0;j<2;j++){
+        const led=box(body,[.025,.035,.31],lightMat,[2.455,1.045,z-.075+j*.15]);
+        led.rotation.x=z<0?-.12:.12;
+      }
+    }
+    // Front wheel-arch lips and muscular rear-quarter flares.
+    function arch(parent,x,z,r,material){
+      const pts=[];
+      for(let i=0;i<=24;i++){
+        const a=Math.PI*i/24;
+        pts.push(new THREE.Vector3(x+Math.cos(a)*r,.57+Math.sin(a)*r,z));
+      }
+      const curve=new THREE.CatmullRomCurve3(pts);
+      return mesh(parent,new THREE.TubeGeometry(curve,48,.035,8,false),material);
+    }
+    for(const x of [-1.42,1.42]) for(const z of [-.96,.96]){
+      arch(body,x,z,.57,darkPaint);
+      arch(body,x,z*1.015,.535,silver);
+    }
+    // M side gills, door shut-lines and flush handles.
+    for(const z of [-.96,.96]){
+      box(body,[.40,.30,.045],carbon,[.94,.98,z]);
+      for(let j=0;j<3;j++) box(body,[.25,.018,.05],trim,[.94,.91+j*.065,z*1.025]);
+      beam(body,[.18,.62,z*1.015],[-.72,.62,z*1.015],.009,trim);
+      box(body,[.18,.025,.025],alloy,[-.34,1.08,z*1.015]);
+      box(body,[2.15,.07,.10],carbon,[.05,.52,z*1.01]);
+    }
+    // Rear LED light bars, trunk lip spoiler and sculpted bumper details.
+    for(const z of [-.68,.68]){
+      box(body,[.10,.13,.40],red,[-2.36,1.00,z]);
+      box(body,[.035,.035,.34],lightMat,[-2.42,1.04,z]);
+    }
+    box(body,[.28,.055,1.22],silver,[-1.94,1.16,0]);
+    box(body,[.12,.07,1.58],carbon,[-2.35,.52,0]);
+    for(let i=0;i<7;i++) box(body,[.20,.13,.035],carbon,[-2.28,.48,-.50+i*.167]);
+    // Quad exhaust outlets (two per side), finished in dark stainless steel.
+    for(const z of [-.57,-.39,.39,.57]){
+      cylinder(body,.068,.068,.14,trim,[-2.45,.66,z],[Math.PI/2,0,0],28);
+      cylinder(body,.050,.050,.145,black,[-2.46,.66,z],[Math.PI/2,0,0],28);
+    }
+    // Carbon-fibre roof panel, mirror caps and rear-view glass.
+    box(cabin,[1.02,.045,1.36],carbon,[-.12,1.96,0]);
+    for(const z of [-1.02,1.02]){
+      box(body,[.30,.10,.18],carbon,[-.70,1.43,z]);
+    }
 
     // Chassis floor, rails, crossmembers.
     box(chassis,[4.05,.16,1.45],darkPaint,[0,.48,0]);
@@ -179,21 +261,37 @@
     cylinder(differential,.21,.21,.12,alloy,[-1.72,.73,0],[Math.PI/2,0,0],24);
     for(const z of [-.88,.88]) beam(differential,[-1.72,.72,0],[-1.38,.58,z],.045,alloy);
 
+
+    // M xDrive hardware: transfer case, front differential and front half-shafts.
+    const transferCase=makeGroup('transfer-case');
+    const frontDiff=makeGroup('front-differential');
+    box(transferCase,[.38,.30,.34],engineMetal,[.02,.72,0]);
+    cylinder(transferCase,.13,.13,.22,alloy,[.18,.72,0],[0,0,Math.PI/2],24);
+    beam(transferCase,[.18,.72,0],[.72,.69,0],.045,alloy);
+    box(frontDiff,[.42,.30,.42],engineMetal,[1.72,.57,0]);
+    cylinder(frontDiff,.18,.18,.12,alloy,[1.72,.57,0],[Math.PI/2,0,0],24);
+    for(const z of [-.92,.92]){
+      beam(frontDiff,[1.72,.57,0],[1.48,.55,z],.042,alloy);
+      cylinder(frontDiff,.06,.06,.10,black,[1.47,.55,z],[Math.PI/2,0,0],16);
+    }
+
     // Four detailed wheel/brake assemblies with tire sidewalls, rotors, calipers and spokes.
     function wheel(x,z,side){
       const w=new THREE.Group(); wheels.add(w); w.position.set(x,.57,z);
       const rot=side===-1?Math.PI/2:-Math.PI/2;
-      cylinder(w,.49,.49,.30,rubber,[0,0,0],[rot,0,0],48);
-      cylinder(w,.355,.355,.315,alloy,[0,0,0],[rot,0,0],48);
-      cylinder(w,.30,.30,.325,black,[0,0,0],[rot,0,0],48);
+      const rear=x<0, tireR=rear?.515:.495, rimR=rear?.365:.35;
+      cylinder(w,tireR,tireR,.30,rubber,[0,0,0],[rot,0,0],56);
+      cylinder(w,rimR,rimR,.315,alloy,[0,0,0],[rot,0,0],56);
+      cylinder(w,rimR*.84,rimR*.84,.325,black,[0,0,0],[rot,0,0],48);
       cylinder(w,.105,.105,.34,alloy,[0,0,0],[rot,0,0],32);
       for(let i=0;i<10;i++){
         const a=i*Math.PI/5;
         const spoke=box(w,[.045,.54,.035],alloy,[Math.cos(a)*.17,Math.sin(a)*.17,side*.17]);
         spoke.rotation.z=a;
       }
-      cylinder(w,.33,.33,.025,engineMetal,[0,0,side*.17],[Math.PI/2,0,0],48);
-      box(w,[.09,.25,.07],red,[.31,.05,side*.20]);
+      cylinder(w,rimR*.92,rimR*.92,.025,engineMetal,[0,0,side*.17],[Math.PI/2,0,0],48);
+      box(w,[.09,.25,.07],red,[rimR*.88,.05,side*.20]);
+      for(let k=0;k<5;k++) cylinder(w,.018,.018,.035,black,[Math.cos(k*Math.PI*2/5)*.13,Math.sin(k*Math.PI*2/5)*.13,side*.20],[Math.PI/2,0,0],10);
       return w;
     }
     const wheelParts=[];
@@ -325,6 +423,8 @@
       gearbox.position.y=-p*1.42; gearbox.position.x=-.18-p*.22;
       shaft.position.y=-p*1.7; shaft.position.z=p*.55;
       differential.position.y=-p*1.35; differential.position.x=-1.72-p*.45;
+      transferCase.position.y=-p*1.48; transferCase.position.x=p*.18;
+      frontDiff.position.y=-p*1.32; frontDiff.position.x=p*.34;
       suspension.position.y=-p*.9;
       wheelParts.forEach((w,i)=>{const q=baseWheelPositions[i]; w.position.x=q.x+(q.x<0?-1:1)*p*.22; w.position.z=q.z+(q.z<0?-1:1)*p*.92; w.position.y=q.y-p*.45;});
       el('progress').textContent=progress<.02?'ASSEMBLED':progress>.97?'FULL EXPLODED VIEW':Math.round(progress*100)+'% DISASSEMBLED';
