@@ -61,6 +61,7 @@
     const wheels = makeGroup('wheels');
     const suspension = makeGroup('suspension');
     const interior = makeGroup('interior');
+    const hoodPanel = makeGroup('hood-panel');
 
     function mesh(parent, geometry, material, pos, rot) {
       const m=new THREE.Mesh(geometry,material);
@@ -119,7 +120,18 @@
     const hoodShape=new THREE.Shape();
     hoodShape.moveTo(.62,1.16); hoodShape.quadraticCurveTo(1.55,1.20,2.30,.94);
     hoodShape.lineTo(2.23,.99); hoodShape.quadraticCurveTo(1.50,1.25,.62,1.23); hoodShape.closePath();
-    mesh(body,new THREE.ExtrudeGeometry(hoodShape,{depth:1.72,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.025}),silver,[0,0,0]);
+    mesh(hoodPanel,new THREE.ExtrudeGeometry(hoodShape,{depth:1.72,bevelEnabled:true,bevelSegments:5,bevelSize:.045,bevelThickness:.035,curveSegments:20}),silver,[0,0,0]);
+    // Raised M hood power dome and two crisp pressed character lines.
+    const hoodDome=new THREE.Shape();
+    hoodDome.moveTo(.92,1.19); hoodDome.quadraticCurveTo(1.52,1.31,2.22,.98);
+    hoodDome.lineTo(2.17,1.015); hoodDome.quadraticCurveTo(1.52,1.345,.92,1.225); hoodDome.closePath();
+    mesh(hoodPanel,new THREE.ExtrudeGeometry(hoodDome,{depth:.72,bevelEnabled:true,bevelSegments:4,bevelSize:.025,bevelThickness:.02}),silver,[0,0,0]);
+    for(const z of [-.58,.58]) beam(hoodPanel,[2.16,1.035,z],[1.00,1.235,z*.88],.009,trim);
+    // Low-profile heat extraction slots near the rear of the hood.
+    for(const z of [-.38,.38]){
+      box(hoodPanel,[.32,.018,.10],carbon,[1.02,1.245,z]);
+      for(let i=0;i<3;i++) box(hoodPanel,[.22,.008,.012],trim,[1.02,1.258,z-.025+i*.025]);
+    }
     const deckShape=new THREE.Shape();
     deckShape.moveTo(-2.30,.93); deckShape.quadraticCurveTo(-1.92,1.13,-1.25,1.15);
     deckShape.lineTo(-1.28,1.19); deckShape.quadraticCurveTo(-2.0,1.18,-2.30,.99); deckShape.closePath();
@@ -194,6 +206,48 @@
       box(body,[.035,.025,.32],lightMat,[-2.39,1.02,z]);
     }
 
+    // Refined exterior details: M4 fender gills, door shut lines, mirror caps and rear lighting.
+    for(const z of [-.982,.982]){
+      // Front-quarter M gill and its dark recessed backing.
+      box(body,[.34,.25,.035],carbon,[1.10,.91,z*1.012]);
+      for(let i=0;i<3;i++){
+        const fin=box(body,[.20,.018,.018],trim,[1.10,.86+i*.055,z*1.035]);
+        fin.rotation.z=-.12;
+      }
+      // Door perimeter and lower rocker sculpting.
+      beam(body,[-.60,1.04,z*1.008],[-.53,.60,z*1.008],.009,trim);
+      beam(body,[-.53,.60,z*1.008],[.72,.60,z*1.008],.009,trim);
+      beam(body,[.72,.60,z*1.008],[.80,1.02,z*1.008],.009,trim);
+      // Mirror stem and aerodynamic M mirror housing.
+      beam(body,[.80,1.27,z*.88],[.94,1.35,z*1.08],.035,carbon);
+      const mirror=mesh(body,new THREE.SphereGeometry(.105,24,16),silver,[.99,1.37,z*1.11]);
+      mirror.scale.set(1.35,.58,.82);
+      box(body,[.12,.018,.13],black,[1.00,1.32,z*1.12]);
+      // Rear LED lamp signature and smoked lens.
+      box(body,[.045,.13,.48],red,[-2.34,1.00,z*.70]);
+      for(let i=0;i<3;i++) box(body,[.018,.018,.36],lightMat,[-2.37,1.02+i*.035,z*.70]);
+    }
+    // Front kidney grille surrounds and lower central intake detailing.
+    for(const zc of [-.205,.205]){
+      const corners=[[-.19,.50,zc-.17],[-.19,1.06,zc-.17],[-.19,1.06,zc+.17],[-.19,.50,zc+.17]];
+      for(let i=0;i<4;i++){
+        const a=corners[i], b=corners[(i+1)%4];
+        beam(body,[2.405,a[1],a[2]],[2.405,b[1],b[2]],.018,trim);
+      }
+    }
+    box(body,[.045,.12,.92],carbon,[2.385,.48,0]);
+    for(let i=0;i<13;i++) box(body,[.018,.07,.012],trim,[2.412,.48,-.42+i*.07]);
+    // Sculpted side air curtains and rear diffuser strakes.
+    for(const z of [-.73,.73]){
+      box(body,[.09,.30,.22],black,[2.31,.69,z]);
+      for(let i=0;i<3;i++) box(body,[.025,.018,.17],trim,[2.36,.61+i*.075,z]);
+    }
+    for(let i=0;i<7;i++) box(body,[.20,.12,.025],carbon,[-2.27,.45,-.60+i*.20]);
+    // Fuel filler door and subtle rear deck shut line.
+    const fuelDoor=mesh(body,new THREE.CircleGeometry(.095,32),carbon,[-1.60,1.03,.986],[Math.PI/2,0,0]);
+    fuelDoor.scale.set(1.0,.78,1.0);
+    beam(body,[-2.12,1.07,-.70],[-2.12,1.07,.70],.008,trim);
+
     // Chassis floor, rails, crossmembers.
     box(chassis,[4.05,.16,1.45],darkPaint,[0,.48,0]);
     for(const z of [-.62,.62]) box(chassis,[3.95,.18,.13],engineMetal,[0,.40,z]);
@@ -207,9 +261,19 @@
     box(interior,[.36,.24,1.12],black,[.82,1.43,0]);
     const steering=cylinder(interior,.16,.16,.035,black,[.45,1.48,-.38],[Math.PI/2,0,0],32);
     // Engine block with intake plenum, head, six coil details.
-    box(engine,[1.25,.48,.72],engineMetal,[.72,.94,0]);
-    box(engine,[1.12,.15,.65],darkPaint,[.72,1.25,0]);
-    box(engine,[.68,.12,.56],alloy,[.72,1.36,0]);
+    box(engine,[1.30,.43,.72],engineMetal,[.72,.91,0]);
+    // Separate cylinder head, valve cover, front timing case and oil pan.
+    box(engine,[1.25,.15,.68],darkPaint,[.72,1.205,0]);
+    box(engine,[.78,.13,.59],alloy,[.72,1.335,0]);
+    box(engine,[.36,.42,.73],black,[1.36,.91,0]);
+    box(engine,[1.08,.16,.62],black,[.72,.66,0]);
+    // Six individual coil packs, plug wells and intake runners.
+    for(let i=0;i<6;i++){
+      const x=.27+i*.18;
+      box(engine,[.10,.075,.14],black,[x,1.43,0]);
+      cylinder(engine,.027,.027,.10,red,[x,1.40,.34],[Math.PI/2,0,0],12);
+      beam(engine,[x,1.31,-.18],[x+.025,1.19,-.29],.025,alloy);
+    }
     for(let i=0;i<6;i++){
       box(engine,[.11,.08,.12],black,[.28+i*.17,1.45,0]);
       cylinder(engine,.035,.035,.12,red,[.28+i*.17,1.43,.33],[Math.PI/2,0,0],12);
@@ -255,7 +319,21 @@
         const spoke=box(w,[.045,.54,.035],alloy,[Math.cos(a)*.17,Math.sin(a)*.17,side*.17]);
         spoke.rotation.z=a;
       }
-      cylinder(w,rimR*.92,rimR*.92,.025,engineMetal,[0,0,side*.17],[Math.PI/2,0,0],48);
+      cylinder(w,rimR*.92,rimR*.92,.025,engineMetal,[0,0,side*.17],[Math.PI/2,0,0],64);
+      // Floating brake rotor, vented edge and drilled rotor face.
+      cylinder(w,rimR*.77,rimR*.77,.035,alloy,[0,0,side*.205],[Math.PI/2,0,0],64);
+      cylinder(w,rimR*.66,rimR*.66,.038,black,[0,0,side*.226],[Math.PI/2,0,0],64);
+      for(let h=0;h<18;h++){
+        const a=h*Math.PI/9, rr=rimR*.70;
+        cylinder(w,.009,.009,.012,black,[Math.cos(a)*rr,Math.sin(a)*rr,side*.25],[Math.PI/2,0,0],8);
+      }
+      // Ten paired forged spokes with a machined outer lip.
+      cylinder(w,rimR*.98,rimR*.98,.022,alloy,[0,0,side*.18],[Math.PI/2,0,0],64);
+      for(let i=0;i<10;i++){
+        const a=i*Math.PI/5;
+        const spoke=box(w,[.026,.39,.026],alloy,[Math.cos(a)*.17,Math.sin(a)*.17,side*.205]);
+        spoke.rotation.z=a;
+      }
       box(w,[.09,.25,.07],red,[rimR*.88,.05,side*.20]);
       for(let k=0;k<5;k++) cylinder(w,.018,.018,.035,black,[Math.cos(k*Math.PI*2/5)*.13,Math.sin(k*Math.PI*2/5)*.13,side*.20],[Math.PI/2,0,0],10);
       return w;
@@ -386,6 +464,7 @@
       systems.position.y=-.30-p*.82;
       systems.position.x=p*.10;
       engine.position.y=-.30-p*1.25; engine.position.x=.72*p;
+      hoodPanel.position.y=p*1.42; hoodPanel.position.z=0;
       gearbox.position.y=-p*1.42; gearbox.position.x=-.18-p*.22;
       shaft.position.y=-p*1.7; shaft.position.z=p*.55;
       differential.position.y=-p*1.35; differential.position.x=-1.72-p*.45;
