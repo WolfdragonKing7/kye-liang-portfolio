@@ -1373,82 +1373,37 @@
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf=await new Promise((resolve,reject)=>loader.parse(all.buffer,'',resolve,reject));
   gltf.scene.updateMatrixWorld(true);
-  // Asset axes: +Z is the nose, +Y is up. Align the real exterior to the existing X-forward drivetrain.
-  const b=new THREE.Box3().setFromObject(gltf.scene);
-  const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),factor=4.804/size.z;
+  const bounds=new THREE.Box3().setFromObject(gltf.scene);
+  const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),factor=4.804/size.z;
   if(!Number.isFinite(factor)||factor<.01||factor>10)throw new Error('Unexpected M4 asset dimensions');
-  const {leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior}=parts;
+  const {leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts}=parts;
   const replacement=[leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,...wheelParts,...brakeParts];
   const pending=new Map(replacement.map(p=>[p,[]]));
   const point=new THREE.Vector3(),normal=new THREE.Vector3(),worldNormal=new THREE.Matrix3();
-  const importedPaint=new THREE.MeshPhysicalMaterial({color:0x35383d,metalness:.58,roughness:.28,clearcoat:.82,clearcoatRoughness:.19,side:THREE.DoubleSide});
-  const importedRoof=new THREE.MeshPhysicalMaterial({color:0x17191c,metalness:.28,roughness:.32,clearcoat:.52,side:THREE.DoubleSide});
-  const rearTrim=new THREE.MeshPhysicalMaterial({color:0x141619,metalness:.35,roughness:.32,clearcoat:.48,side:THREE.DoubleSide});
-  const rearUndertray=new THREE.MeshStandardMaterial({color:0x141719,metalness:.18,roughness:.64,side:THREE.DoubleSide});
-  const exhaustMetal=new THREE.MeshPhysicalMaterial({color:0x777b80,metalness:.88,roughness:.24,clearcoat:.2,side:THREE.DoubleSide});
-  // Read actual donor surface and wheel coordinates before replacing the incomplete rear shell.
-  const shellSamples=[],glassSamples=[];
-  const rearWheelBounds=[new THREE.Box3(),new THREE.Box3()];
-  let removedWingTriangles=0,removedRearTriangles=0;
-  const isBodyPaint=name=>/body151|zx1|livery/.test(name);
-  const xform=p=>[(p.z-c.z)*factor,(p.y-b.min.y)*factor,-(p.x-c.x)*factor];
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const mix=(a,b,t)=>a+(b-a)*t;
-  const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+  // Material mapping verified against the donor repository's catalog.ts and
+  // CarConfigurator.tsx. Object_24 and Object_30 are painted bodywork despite
+  // their grille material name. The livery is itself a body surface, not a
+  // removable decal. Removing these meshes caused the holes in the rear.
+  const paintNodes=new Set(['Object_24','Object_30']);
+  const hiddenSourceNodes=new Set(['Object_10','Object_18','Object_19','Object_21']);
+  const dashboardNodes=new Set(['Object_15','Object_16']);
+  const importedPaint=new THREE.MeshPhysicalMaterial({name:'M4 graphite',color:0x35383d,metalness:.58,roughness:.28,clearcoat:.82,clearcoatRoughness:.19,side:THREE.DoubleSide});
+  const caliperPaint=new THREE.MeshStandardMaterial({color:0xc8a32c,metalness:.32,roughness:.34});
+  const xform=p=>[(p.z-center.z)*factor,(p.y-bounds.min.y)*factor,-(p.x-center.x)*factor];
+  const isPaint=(name,nd)=>paintNodes.has(nd)||/body151|zx1|livery/.test(name);
   const matName=m=>String(m?.name||'').toLowerCase();
-  // Geometry-level measurement. The source uses arbitrary units and quantized vertices;
-  // all measurements below are in the final metre-scale vehicle coordinates.
-  gltf.scene.traverse(node=>{
-    if(!node.isMesh||!node.geometry)return;
-    const a=node.geometry.getAttribute('position');
-    if(!a)return;
-    const material=Array.isArray(node.material)?node.material[0]:node.material;
-    const name=matName(material);
-    if(!isBodyPaint(name)&&!/windows|rim/.test(name))return;
-    for(let i=0;i<a.count;i++){
-      point.fromBufferAttribute(a,i).applyMatrix4(node.matrixWorld);
-      const p=xform(point);
-      if(!p.every(Number.isFinite))continue;
-      if(/rim/.test(name)&&p[0]<-.55)rearWheelBounds[p[2]>=0?1:0].expandByPoint(new THREE.Vector3(...p));
-      else if(/windows/.test(name))glassSamples.push(p);
-      else if(isBodyPaint(name)&&p[1]>.14&&p[1]<1.11&&Math.abs(p[2])>.44)shellSamples.push(p);
-    }
-  });
-  const validWheels=rearWheelBounds.filter(a=>!a.isEmpty());
-  const mean=(a,f)=>a.length?a.reduce((n,x)=>n+x,0)/a.length:f;
-  const axleX=clamp(mean(validWheels.map(a=>(a.min.x+a.max.x)/2),-1.43),-1.58,-1.17);
-  const axleY=clamp(mean(validWheels.map(a=>(a.min.y+a.max.y)/2),.34),.30,.40);
-  const tyreRadiusX=clamp(mean(validWheels.map(a=>(a.max.x-a.min.x)/2),.34),.30,.40);
-  const tyreRadiusY=clamp(mean(validWheels.map(a=>(a.max.y-a.min.y)/2),.34),.30,.40);
-  const archRadiusX=tyreRadiusX+.032,archRadiusY=tyreRadiusY+.036;
-  const wheelOuter=clamp(Math.max(.88,...validWheels.map(a=>Math.max(Math.abs(a.min.z),Math.abs(a.max.z)))),.88,1.015);
-  const quarterSeam=clamp(axleX+archRadiusX+.075,-1.02,-.70);
-  const rearNose=-2.392;
-  // Use the base of the actual rear windshield, not the wing, to define the front of the deck.
-  const glassRear=glassSamples.filter(p=>p[0]<-1.05&&Math.abs(p[2])<.38);
-  const deckFront=clamp(glassRear.length?Math.min(...glassRear.map(p=>p[0])):-1.63,-1.89,-1.42);
-  const glassBase=glassRear.filter(p=>Math.abs(p[0]-deckFront)<.075);
-  const deckFrontY=clamp(mean(glassBase.map(p=>p[1]),.99),.87,1.06);
-  // Preserve original glazing, headlamps, taillamps, badges and rolling gear;
-  // all rear paint/trim below the beltline is rebuilt as a continuous quarter shell.
-  const keepRearDetail=name=>/windows|redlight|headlight|rim|caliper|logo11|led111/.test(name);
-  function replaceRearShell(x,y,z,name){
-    if(keepRearDetail(name)||x>=quarterSeam+.002)return false;
-    if(x<deckFront-.035)return true; // trunk and rear apron, including wing/posts
-    return y<1.035&&Math.abs(z)>.40; // rear quarter below the rear window
-  }
-  // Keep original triangle topology, normals, UVs, and materials. A connected-region split
-  // is used first; only material-wide connected panels need spatial separation.
-  const componentIndex=(x,z)=> (x>=0?2:0)+(z>=0?1:0);
-  function target(p,name,nodeName){
+  const componentIndex=(x,z)=>(x>=0?2:0)+(z>=0?1:0);
+  function target(p,name,nd){
     const [x,y,z]=p,az=Math.abs(z),side=z<0?leftSkin:rightSkin,door=z<0?leftDoor:rightDoor;
     if(/caliper/.test(name))return brakeParts[componentIndex(x,z)];
     if(/rim/.test(name))return wheelParts[componentIndex(x,z)];
     if(/windows/.test(name))return cabin;
     if(/redlight/.test(name))return rearBumper;
-    if(/headlight|led/.test(name))return x>=0?frontBumper:rearBumper;
-    if(/piggrill/.test(name)&&x>1.57)return frontBumper;
-    if(/piggrill/.test(name)&&x< -1.76)return rearBumper;
+    if(/headlight|led111/.test(name))return x>=0?frontBumper:rearBumper;
+    if(!isPaint(name,nd)&&/piggrill/.test(name)){
+      if(x>1.57)return frontBumper;
+      if(x< -1.76)return rearBumper;
+    }
     if(x>1.94||(x>1.60&&y<.61))return frontBumper;
     if(x< -2.00||(x< -1.73&&y<.59))return rearBumper;
     if(y>1.17&&x>-.95&&x<.29&&az<.69)return roofPanel;
@@ -1458,278 +1413,103 @@
     if(x> -1.00&&x<.76&&az>.57&&y<1.10&&y>.24)return door;
     return side;
   }
-  // Skip original interior, engine and underside materials: the independently modelled
-  // mechanical parts already exist and must not be duplicated by the donor asset.
-  // Keep the donor paint, trim, glazing, badges, lights, grilles, calipers and rims.
-  const allowed=/body151|livery|black161|pillars|piggrill|headlight|redlight|led111|logo11|white41|zx1|chrome51|windows|caliper|rim/;
-  let triangles=0;
+  const matCache=new Map();
+  function finish(original,nd){
+    const name=matName(original);
+    if(isPaint(name,nd))return importedPaint;
+    if(/caliper/.test(name))return caliperPaint;
+    if(matCache.has(original))return matCache.get(original);
+    const mat=original.clone();
+    if(/windows/.test(name)){mat.transparent=true;mat.depthWrite=false;mat.opacity=Math.min(.87,mat.opacity??1);}
+    matCache.set(original,mat);return mat;
+  }
+  // Keep an intact, single-source assembled model. No custom rear mesh,
+  // replacement shell, or internal assembly is rendered over this model.
+  // All original source nodes, including the rear aero and interior, remain
+  // at their native transforms. The exterior geometry is never cropped.
+  const assembledModel=new THREE.Group();
+  assembledModel.name='Original M4 complete exterior';
+  let sourceTriangles=0,explodedTriangles=0,paintNodeTriangles=0,liveryTriangles=0,rearTriangles=0;
+  const restoredNodes=new Set();
   gltf.scene.traverse(node=>{
     if(!node.isMesh||!node.geometry)return;
     const geo=node.geometry,attr=geo.getAttribute('position'),norm=geo.getAttribute('normal'),uv=geo.getAttribute('uv'),uv1=geo.getAttribute('uv1'),idx=geo.index;
-    const original=Array.isArray(node.material)?node.material[0]:node.material,name=matName(original);
-    if(!allowed.test(name)||!attr)return;
-    // Exclude material meshes known from source metadata to be interior-only or duplicate decals.
-    const nd=node.name||'';
-    if(['Object_8','Object_10','Object_12','Object_15','Object_16','Object_18','Object_19','Object_21','Object_22','Object_28'].includes(nd))return;
-    // Object_24 includes original rear fascia/trim. Recover the rear portion only;
-    // the donor interior and front underbonnet meshes remain excluded.
-    worldNormal.getNormalMatrix(node.matrixWorld);
+    if(!attr)return;
+    const original=Array.isArray(node.material)?node.material[0]:node.material;
+    if(!original)return;
+    const name=matName(original),nd=node.name||'';
+    const material=finish(original,nd);
+    node.material=Array.isArray(node.material)?node.material.map(m=>finish(m,nd)):material;
+    node.castShadow=!/windows/.test(name);node.receiveShadow=true;
     const count=idx?idx.count:attr.count;
+    sourceTriangles+=Math.floor(count/3);
+    if(paintNodes.has(nd)){restoredNodes.add(nd);paintNodeTriangles+=Math.floor(count/3);}
+    if(/livery/.test(name)){restoredNodes.add(nd);liveryTriangles+=Math.floor(count/3);}
+    // These four hidden meshes are the same nodes deliberately omitted by
+    // the donor's own web-asset build script. The custom cockpit replaces
+    // the two dashboard details only during the exploded view.
+    if(hiddenSourceNodes.has(nd)||dashboardNodes.has(nd))return;
+    worldNormal.getNormalMatrix(node.matrixWorld);
     const verts=new Float32Array(attr.count*3),norms=new Float32Array(attr.count*3);
     for(let i=0;i<attr.count;i++){
       point.fromBufferAttribute(attr,i).applyMatrix4(node.matrixWorld);
       verts.set(xform(point),i*3);
       if(norm){normal.fromBufferAttribute(norm,i).applyMatrix3(worldNormal).normalize();norms.set([normal.z,normal.y,-normal.x],i*3);}
     }
+    // Partition original triangles without cutting, duplicating or moving
+    // vertices. When all groups are at their assembled positions, their
+    // exterior is the original donor exterior, including the full rear.
     const batches=new Map();
     for(let i=0;i+2<count;i+=3){
       const indices=[idx?idx.getX(i):i,idx?idx.getX(i+1):i+1,idx?idx.getX(i+2):i+2];
-      const center=[0,0,0];for(const k of indices)for(let a=0;a<3;a++)center[a]+=verts[3*k+a]/3;
-      const [x,y,z]=center;
-      if(nd==='Object_24'&&(x> -1.22||y>1.01))continue;
-      if(replaceRearShell(x,y,z,name)){
-        removedRearTriangles++;
-        if(x<deckFront-.035&&y>deckFrontY+.02)removedWingTriangles++;
-        continue;
-      }
-      // Exclude donor seats, floor and engine bay trim which would otherwise obscure
-      // the independent structural/mechanical models. Keep exposed shell trim.
-      if(!/rim|caliper|body151|zx1|windows|headlight|redlight|led111|logo11|piggrill/.test(name)){
-        if(Math.abs(z)<.57&&y<.76&&x> -1.56&&x<1.82)continue;
-      }
-      const dest=target(center,name,nd);
-      if(!pending.has(dest))continue;
+      const p=[0,0,0];for(const k of indices)for(let j=0;j<3;j++)p[j]+=verts[k*3+j]/3;
+      const dest=target(p,name,nd);
+      if(!pending.has(dest))throw new Error('Unassigned source triangle');
       if(!batches.has(dest))batches.set(dest,{p:[],n:[],uv:[],uv1:[]});
-      const a=batches.get(dest);
+      const batch=batches.get(dest);
       for(const k of indices){
-        a.p.push(verts[k*3],verts[k*3+1],verts[k*3+2]);
-        if(norm)a.n.push(norms[k*3],norms[k*3+1],norms[k*3+2]);
-        if(uv)a.uv.push(uv.getX(k),uv.getY(k));
-        if(uv1)a.uv1.push(uv1.getX(k),uv1.getY(k));
+        batch.p.push(verts[k*3],verts[k*3+1],verts[k*3+2]);
+        if(norm)batch.n.push(norms[k*3],norms[k*3+1],norms[k*3+2]);
+        if(uv)batch.uv.push(uv.getX(k),uv.getY(k));
+        if(uv1)batch.uv1.push(uv1.getX(k),uv1.getY(k));
       }
-      triangles++;
+      explodedTriangles++;if(p[0]<-.85)rearTriangles++;
     }
-    for(const [dest,a] of batches){
-      if(!a.p.length)continue;
-      const geom=new THREE.BufferGeometry();
-      geom.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));
-      if(a.n.length)geom.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));else geom.computeVertexNormals();
-      if(a.uv.length)geom.setAttribute('uv',new THREE.Float32BufferAttribute(a.uv,2));
-      if(a.uv1.length)geom.setAttribute('uv1',new THREE.Float32BufferAttribute(a.uv1,2));
-      let mat=original;
-      if(isBodyPaint(name))mat=dest===roofPanel?importedRoof:importedPaint;
-      else if(nd==='Object_29')mat=rearTrim;
-      else if(/windows/.test(name)){mat=original.clone();mat.transparent=true;mat.opacity=Math.min(.87,mat.opacity??1);mat.depthWrite=false;}
-      else if(/caliper/.test(name)){mat=new THREE.MeshStandardMaterial({color:0xc8a32c,metalness:.32,roughness:.34});}
-      const m=new THREE.Mesh(geom,mat);m.castShadow=!/windows/.test(name);m.receiveShadow=true;
+    for(const [dest,batch] of batches){
+      if(!batch.p.length)continue;
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(batch.p,3));
+      if(batch.n.length)geometry.setAttribute('normal',new THREE.Float32BufferAttribute(batch.n,3));else geometry.computeVertexNormals();
+      if(batch.uv.length)geometry.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));
+      if(batch.uv1.length)geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(batch.uv1,2));
+      const m=new THREE.Mesh(geometry,material);m.castShadow=!/windows/.test(name);m.receiveShadow=true;
       pending.get(dest).push(m);
     }
   });
-  // Continuous rear-quarter, deck and bumper assembly. Shared boundary curves avoid
-  // the large open gap in the former model between the wheel arch and rear fascia.
-  function addSurface(group,nu,nv,fn,mat){
-    const p=[],ix=[],uv=[];
-    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
-      const q=fn(i/nu,j/nv);if(!q.every(Number.isFinite))throw new Error('Invalid rear panel vertex');
-      p.push(...q);uv.push(i/nu,j/nv);
-    }
-    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
-      const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1);
-    }
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-    const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;pending.get(group).push(m);return m;
-  }
-  function quantile(values,p,fallback){
-    if(!values.length)return fallback;
-    values.sort((a,b)=>a-b);return values[Math.floor((values.length-1)*p)];
-  }
-  // The rebuilt panel meets the original rear edge of each door. Sample its
-  // vertical profile at multiple heights instead of guessing a single width.
-  const seamProfiles=[];
-  for(const side of [-1,1]){
-    const pts=shellSamples.filter(p=>Math.abs(p[0]-quarterSeam)<.15&&p[2]*side>.49);
-    const profile=[];
-    for(let i=0;i<=12;i++){
-      const y=.205+i*.065;
-      const vals=pts.filter(p=>Math.abs(p[1]-y)<.060).map(p=>Math.abs(p[2]));
-      const fallback=.80+.055*Math.sin(Math.PI*clamp((y-.20)/.82,0,1));
-      profile.push([y,clamp(quantile(vals,.86,fallback),.69,.98)]);
-    }
-    seamProfiles.push(profile);
-  }
-  function seamWidth(y,side){
-    const profile=seamProfiles[side>0?1:0],t=clamp((y-profile[0][0])/.065,0,12);
-    const i=Math.min(11,Math.floor(t));return mix(profile[i][1],profile[i+1][1],smooth(t-i));
-  }
-  const rearEdgeWidth=clamp(wheelOuter-.105,.755,.865);
-  const rearShoulderWidth=rearEdgeWidth-.013;
-  const rearCorner=rearNose+.205;
-  const rearTop=clamp(deckFrontY-.065,.835,.955);
-  const seamTop=clamp(deckFrontY+.015,.93,1.035);
-  // Wheel opening uses measured centre and radius. The curved arch leaves a
-  // consistent physical clearance around both actual imported rear tires.
-  function archBottom(x){
-    const dx=Math.abs(x-axleX),sill=.203;
-    if(dx<=archRadiusX)return axleY+archRadiusY*Math.sqrt(Math.max(0,1-(dx/archRadiusX)**2));
-    if(dx<archRadiusX+.047)return mix(axleY,sill,smooth((dx-archRadiusX)/.047));
-    return sill;
-  }
-  function beltY(x){
-    const t=clamp((x-rearCorner)/(quarterSeam-rearCorner),0,1);
-    return mix(rearTop,seamTop,smooth(t))+.021*Math.sin(Math.PI*t);
-  }
-  function sectionWidth(x,y,side){
-    const t=clamp((x-rearCorner)/(quarterSeam-rearCorner),0,1);
-    const h=clamp((y-.20)/Math.max(.12,beltY(x)-.20),0,1);
-    const atAxle=Math.exp(-Math.pow((x-axleX)/.49,4));
-    const flank=rearEdgeWidth+(wheelOuter+.018-rearEdgeWidth)*atAxle;
-    const form=flank-.058*Math.pow(1-h,2)-.037*Math.pow(h,5)+.011*Math.sin(Math.PI*h);
-    const blend=smooth((t-.67)/.33);
-    return mix(form,seamWidth(y,side),blend);
-  }
-  function rearX(z,y){
-    const h=clamp((y-.20)/(rearTop-.20),0,1);
-    const corner=.205*Math.pow(Math.abs(z)/rearEdgeWidth,2.35);
-    return rearNose+corner+.025*Math.pow(1-h,2);
-  }
-  // Identical at u=0 to the edge of the rear face. At u=1 the new panel
-  // follows the sampled original door contour, with an intentional fine shut line.
-  function quarterPoint(u,v,side){
-    const nominal=mix(rearCorner,quarterSeam-.002,u);
-    const y=mix(archBottom(nominal),beltY(nominal),v);
-    const z=sectionWidth(nominal,y,side);
-    const cornerBlend=1-smooth(u/.20);
-    const x=nominal+cornerBlend*(rearX(z,y)-rearCorner);
-    return [x,y,side*z];
-  }
-  for(const side of [-1,1]){
-    const qgroup=side<0?leftSkin:rightSkin;
-    // Main painted rear quarter: from the back corner to the door and over the wheel.
-    addSurface(qgroup,128,46,(u,v)=>quarterPoint(u,v,side),importedPaint);
-    // Thin folded wheel-arch return and black inner wheel-house liner.
-    const archStart=clamp((axleX-archRadiusX-.047-rearCorner)/(quarterSeam-rearCorner),0,1);
-    const archEnd=clamp((axleX+archRadiusX+.047-rearCorner)/(quarterSeam-rearCorner),0,1);
-    addSurface(qgroup,112,8,(u,v)=>{
-      const p=quarterPoint(mix(archStart,archEnd,u),0,side);
-      p[2]-=side*.050*v;p[1]-=.010*v;return p;
-    },rearTrim);
-    addSurface(qgroup,92,12,(u,v)=>{
-      const p=quarterPoint(mix(archStart,archEnd,u),0,side);
-      p[2]-=side*(.050+.115*v);p[1]-=.012*v;return p;
-    },rearUndertray);
-    // Door-side edge is a closed return, not an exposed paper-thin mesh.
-    addSurface(qgroup,40,5,(u,v)=>{
-      const p=quarterPoint(1,u,side);p[0]-=.009*v;p[2]-=side*.028*v;return p;
-    },importedPaint);
-    // Upper shoulder seamlessly links quarter and trunk/glazing. The shoulder's
-    // outermost edge is precisely the same set of coordinates as the side skin.
-    addSurface(qgroup,108,20,(u,v)=>{
-      const p=quarterPoint(u,1,side),x=p[0],y=p[1],z=Math.abs(p[2]);
-      const inboard=Math.min(z-.004,x<=deckFront?.705:.688+.028*smooth((x-deckFront)/Math.max(.1,quarterSeam-deckFront)));
-      return [x,y+.016*Math.sin(Math.PI*v),side*mix(z,inboard,v)];
-    },importedPaint);
-    // At the lower door, a fitted inner skin fills donor mesh holes without
-    // replacing the imported outer door or its sculpted character lines.
-    const door=side<0?leftDoor:rightDoor;
-    const doorProfiles=[];
-    for(let j=0;j<=16;j++){
-      const x=mix(quarterSeam+.013,.73,j/16),samples=shellSamples.filter(p=>Math.abs(p[0]-x)<.12&&p[2]*side>.52);
-      const row=[];
-      for(let k=0;k<=10;k++){
-        const y=.21+.071*k,values=samples.filter(p=>Math.abs(p[1]-y)<.065).map(p=>Math.abs(p[2]));
-        row.push(clamp(quantile(values,.64,seamWidth(y,side)),.66,.92)-.021);
-      }
-      doorProfiles.push(row);
-    }
-    addSurface(door,76,30,(u,v)=>{
-      const x=mix(quarterSeam+.013,.73,u),y=.213+.708*v;
-      const a=u*16,i=Math.min(15,Math.floor(a)),b=v*10,j=Math.min(9,Math.floor(b));
-      const z=mix(mix(doorProfiles[i][j],doorProfiles[i+1][j],a-i),mix(doorProfiles[i][j+1],doorProfiles[i+1][j+1],a-i),b-j);
-      return [x,y,side*z];
-    },importedPaint);
-  }
-  // Rear face is continuous from its bottom edge to the trunk lid. For each
-  // height, its lateral edge is sampled directly from the adjoining quarter.
-  addSurface(rearBumper,112,55,(u,v)=>{
-    const p=quarterPoint(0,v,1),y=p[1],z=(2*u-1)*p[2];
-    return [rearX(z,y),y,z];
-  },importedPaint);
-  // Wheel-side lower return and underside, connecting the rear shell across its full width.
-  addSurface(rearBumper,70,40,(u,v)=>{
-    const x=mix(rearCorner,axleX-.05,u),w=mix(rearEdgeWidth-.055,wheelOuter-.18,u),z=(2*v-1)*w;
-    return [x,.195+.015*Math.sin(Math.PI*u),z];
-  },rearUndertray);
-  addSurface(rearBumper,90,14,(u,v)=>{
-    const p=quarterPoint(0,0,1),z=(2*u-1)*p[2],y=p[1]-.011*v;
-    return [rearX(z,p[1])+.12*v,y,z];
-  },rearUndertray);
-  // Full trunk surface, with a smooth crown. Its trailing edge touches the rear face,
-  // and both outer boundaries meet the matching quarter shoulder strips.
-  const deckBackX=rearNose+.205*Math.pow(.705/rearEdgeWidth,2.35);
-  addSurface(deckLid,86,62,(u,v)=>{
-    const z=.705*(2*v-1),a=Math.abs(z)/.705;
-    const x0=rearX(z,rearTop),x=mix(x0,deckFront+.005,u);
-    const y=mix(rearTop,deckFrontY,smooth(u))+.020*(1-a*a)*Math.sin(Math.PI*u);
-    return [x,y,z];
-  },importedPaint);
-  // Lower black diffuser panel with a low, OEM-style contoured lip.
-  const diffuserWidth=Math.min(.735,rearEdgeWidth-.033);
-  addSurface(rearBumper,100,32,(u,v)=>{
-    const z=(2*u-1)*diffuserWidth,a=Math.abs(z)/diffuserWidth;
-    const y=mix(.190+.022*Math.pow(a,3),.341+.059*Math.pow(a,1.8),v);
-    return [rearX(z,y)-.016-.008*Math.sin(Math.PI*v),y,z];
-  },rearTrim);
-  for(const z0 of [-.30,-.15,0,.15,.30])for(const side of [-1,1]){
-    addSurface(rearBumper,22,12,(u,v)=>{
-      const x=mix(rearNose+.19,rearNose-.032,u),y=.201-.032*Math.sin(Math.PI*u)*v;
-      return [x,y,z0+side*(.005+.006*v)];
-    },rearTrim);
-  }
-  // Factory-style paired hollow exhaust tips recessed into the lower diffuser.
-  for(const z of [-.625,-.492,.492,.625]){
-    const tip=new THREE.LatheGeometry([[.040,-.060],[.047,-.060],[.049,-.044],[.049,.045],[.045,.054],[.041,.053],[.040,-.060]].map(p=>new THREE.Vector2(...p)),48);
-    tip.rotateZ(Math.PI/2);
-    const x=rearX(z,.265)-.026,m=new THREE.Mesh(tip,exhaustMetal);
-    m.position.set(x,.265,z);m.castShadow=true;pending.get(rearBumper).push(m);
-    const inside=new THREE.Mesh(new THREE.CircleGeometry(.039,36),rearUndertray);
-    inside.rotation.y=-Math.PI/2;inside.position.set(x+.051,.265,z);pending.get(rearBumper).push(inside);
-  }
-  // Compact trunk-lip spoiler; no raised wing, wing supports or uncovered mounting holes.
-  addSurface(deckLid,90,15,(u,v)=>{
-    const z=.698*(2*u-1),a=Math.abs(z)/.698;
-    const x=rearX(z,rearTop)+.044+.067*v;
-    const y=rearTop+.008+.018*(1-a*a)*Math.sin(Math.PI*v)+.007*(1-v);
-    return [x,y,z];
-  },rearTrim);
-  // Check the critical seam and arch coverage before changing any live mesh.
-  let maxSeamError=0,minArchClearance=Infinity;
-  for(const side of [-1,1]){
-    for(let i=0;i<=40;i++){
-      const p=quarterPoint(0,i/40,side);maxSeamError=Math.max(maxSeamError,Math.abs(p[0]-rearX(p[2],p[1])));
-    }
-    const u=clamp((axleX-rearCorner)/(quarterSeam-rearCorner),0,1),p=quarterPoint(u,0,side);
-    minArchClearance=Math.min(minArchClearance,p[1]-axleY-tyreRadiusY);
-  }
-  if(maxSeamError>.00001||minArchClearance<.025)throw new Error('Rear quarter fit validation failed');
-  if(triangles<50000||pending.get(frontBumper).length===0||pending.get(hoodPanel).length===0||wheelParts.some(p=>!pending.get(p).length))throw new Error('Imported mesh did not contain expected exterior and wheels');
-  // Atomic replacement: do not remove the functional procedural fallback until the full asset is ready.
+  if(!restoredNodes.has('Object_24')||!restoredNodes.has('Object_30')||!liveryTriangles||!rearTriangles||explodedTriangles<50000)throw new Error('Original M4 rear body surface verification failed');
+  if(replacement.some(g=>!pending.get(g).length))throw new Error('Original model is missing an exploded assembly');
+  // Both closed and exploded representations use the same original asset
+  // alignment. The closed version is never overlaid with the split version.
+  assembledModel.rotation.y=Math.PI/2;
+  assembledModel.scale.setScalar(factor);
+  assembledModel.position.set(-center.z*factor,-bounds.min.y*factor,center.x*factor);
+  assembledModel.add(gltf.scene);
+  assembledModel.visible=false;
   for(const [group,meshes] of pending){
-    if(!meshes.length)continue;
-    // Wheel/brake groups originally use their hub as a local pivot. Imported geometry uses world axes.
     const base=group.position.clone();
     if(brakeParts.includes(group)){
-      // Keep the independently modelled brake disc and replace only the caliper exterior.
       for(const ch of [...group.children])if(ch.geometry?.type==='ExtrudeGeometry')group.remove(ch);
     }else group.clear();
     for(const m of meshes){m.position.sub(base);group.add(m);}
   }
-  return {triangles,removedWingTriangles,removedRearTriangles,stockRearApron:true,rearQuarterPanels:true,maxSeamError,minArchClearance,quarterSeam,axleX,wheelOuter,source:'BMW M4 Competition M Package · CC BY 4.0'};
+  return {assembledModel,sourceTriangles,explodedTriangles,paintNodeTriangles,liveryTriangles,rearTriangles,restoredNodes:[...restoredNodes],source:'BMW M4 Competition M Package · CC BY 4.0'};
 }
     // Load the locally hosted real mesh before measuring any assembly extents.
-    let importedM4=false;
+    let importedM4=false,assembledM4=null;
     try{
       const imported=await importM4(THREE,{leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior},silver);
-      importedM4=true;console.info('M4 exterior:',imported);
+      assembledM4=imported.assembledModel;scene.add(assembledM4);
+      importedM4=true;console.info('M4 original rear restored:',{sourceTriangles:imported.sourceTriangles,explodedTriangles:imported.explodedTriangles,paintNodeTriangles:imported.paintNodeTriangles,liveryTriangles:imported.liveryTriangles,rearTriangles:imported.rearTriangles,restoredNodes:imported.restoredNodes});
       // The donor has different inner contours from the procedural car. Fit its
       // enclosed structures again instead of assuming both shells share the same envelope.
       function fitEnclosedPart(group,scaleZ,roofClearance){
@@ -1796,6 +1576,7 @@
       if(!Number.isFinite(x0))throw new Error('Empty component: '+object.name);
       return {x0,x1,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};
     }
+    const intactBounds=assembledM4?projectedBounds(assembledM4):null;
     // Plain, restrained CAD-style part identifiers, visible only in the clear exploded view.
     const overlay=document.createElement('div');
     Object.assign(overlay.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'hidden',fontFamily:'"IBM Plex Mono",monospace'});
@@ -1884,19 +1665,24 @@
       progress=clamp(-rect.top/travel,0,1);
       // Resolve the initial attached state into nonintersecting bays early in the scroll.
       // Once separated, all components stay in disjoint measured rectangles as clearance grows.
-      const spread=ease(progress/.70),gap=.12+.10*ease((progress-.70)/.30);
+      const closed=!!assembledM4&&progress<=.025;
+      const spread=ease(assembledM4?(progress-.025)/.675:progress/.70),gap=.12+.10*ease((progress-.70)/.30);
       if(lastLayoutAspect!==aspect){makeLayout(.085);lastLayoutAspect=aspect;}
       for(const e of entries){
         const b=e.bounds;
         const dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
         e.object.position.copy(e.base).addScaledVector(right,dx).addScaledVector(up,dy);
+        e.object.visible=!closed;
       }
       // Fully enclosed mechanisms cannot be seen on the closed real vehicle.
       // Reveal them after the first small panel separation, retaining every
       // complete assembly throughout the exploded animation.
-      if(importedM4){
+      if(assembledM4){
+        // Exclusive visibility: the original car and all split assemblies
+        // must never be visible simultaneously.
+        assembledM4.visible=closed;
         const enclosed=[body,chassis,frontSubframe,rearSubframe,engine,engineCover,turboAssembly,timingDrive,intake,gearbox,shaft,differential,transferCase,frontDiff,exhaust,cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac,...suspensionParts];
-        for(const g of enclosed)g.visible=spread>.045;
+        for(const g of enclosed)g.visible=!closed&&spread>.045;
       }
       // Fit every assembly throughout the transition, rather than allowing outer pieces to clip.
       let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
@@ -1906,6 +1692,7 @@
         y0=Math.min(y0,b.y0+dy,e.labelY*spread+(b.cy-b.h/2)*(1-spread));
         y1=Math.max(y1,b.y1+dy);
       }
+      if(closed&&intactBounds){({x0,x1,y0,y1}=intactBounds);}
       const cx=(x0+x1)/2,cy=(y0+y1)/2;
       const viewH=Math.max((y1-y0)*1.15,(x1-x0)*1.15/aspect)+.22;
       const viewW=viewH*aspect;
