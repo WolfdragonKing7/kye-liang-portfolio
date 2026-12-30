@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introduction to Arduino — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html" class="active" aria-current="page">Posts</a><details class="nav-projects"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html">Penny Hockey Project</a><a href="../projects/lego.html">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
+<main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../blog.html">← Posts</a><span>/</span><span>Introduction to Arduino</span></div><div class="entry-heading"><div class="eyebrow"><time datetime="2024-10-07">OCT 7, 2024</time></div><h1>Introduction to Arduino</h1></div><div class="original-content" data-source-id="42">
+<p class="wp-block-paragraph">This unit was all about the basics of Arduino. We learned how to use wires, LEDs, RGB LEDs, sensors, piezo buzzers, and more to create amazing projects with the Arduino board. My favorite project was the LCD Monitor Screen to project coded words to show up on the screen. Below is a picture and video of the setup created by hand.</p>
+
+
+
+<p class="wp-block-paragraph">Below is a 3-Way Venn Diagram that compares all three types of sensors.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-attachment-id="95" data-permalink="https://kyeliang.wordpress.com/2024/10/07/introduction-to-arduino/three-set-venn-diagram/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png" data-orig-size="3460,2677" data-comments-opened="1" data-image-title="Three-set Venn diagram" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=1024" loading="lazy" width="1024" height="792" src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=1024" alt="" class="wp-image-95" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=2048 2048w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=1440 1440w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Below is a picture of the setup using Tinkercad as my simulator.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-attachment-id="91" data-permalink="https://kyeliang.wordpress.com/2024/10/07/introduction-to-arduino/screenshot-2024-11-01-2-36-22-pm/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png" data-orig-size="912,489" data-comments-opened="1" data-image-title="Screenshot 2024-11-01 2.36.22 PM" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=912" loading="lazy" width="912" height="489" src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=912" alt="" class="wp-image-91" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png 912w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=768 768w" sizes="auto, (max-width: 912px) 100vw, 912px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Below is the code I used to program the LCD Monitor.</p>
+
+
+
+<p class="wp-block-paragraph">void setup() {<br>// Initiate the LCD:<br>lcd.init();<br>lcd.backlight();<br>}</p>
+
+
+
+<p class="wp-block-paragraph">void loop() {<br>// Print &#8216;Hello World!&#8217; on the first line of the LCD:<br>lcd.setCursor(2, 0); // Set the cursor on the third column and first row.<br>lcd.print(&#8220;Hello World!&#8221;); // Print the string &#8220;Hello World!&#8221;<br>lcd.setCursor(2, 1); //Set the cursor on the third column and the second row (counting starts at 0!).<br>lcd.print(&#8220;LCD tutorial&#8221;);<br>}</p>
+
+
+
+<p class="wp-block-paragraph"><em>Character I2C LCD with Arduino Tutorial (8 Examples)</em>. (2019, February 3). Makerguides.com. <a href="https://www.makerguides.com/character-i2c-lcd-arduino-tutorial/" rel="nofollow">https://www.makerguides.com/character-i2c-lcd-arduino-tutorial/</a></p>
+
+
+
+<p class="wp-block-paragraph">‌</p>
+
+
+
+<p class="wp-block-paragraph"><em>SparkFun Electronics</em>. (2019). Sparkfun.com. <a href="https://www.sparkfun.com/" rel="nofollow">https://www.sparkfun.com/</a></p>
+
+
+
+<p class="wp-block-paragraph">‌</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+</div><div class="entry-bottom"><a href="../posts/hispanic-heritage-month.html"><small>← Previous</small>Hispanic Heritage Month</a><a href="../posts/smart-goals.html"><small>Next →</small>SMART Goals</a></div></article></main>
+<footer class="wrap"><a class="brand" href="../index.html">K<span>.</span> LIANG</a><span>ENGINEERING / PROJECTS / SELC</span><span>© <span class="year"></span> KYE LIANG</span></footer><script src="../assets/script.js"></script><script src="../assets/content.js"></script>
+</body></html>

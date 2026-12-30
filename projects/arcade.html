@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Arcade Project &#8211; Space&nbsp;Invaders — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html">Posts</a><details class="nav-projects" data-active="true"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html" aria-current="page">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html">Penny Hockey Project</a><a href="../projects/lego.html">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
+<main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../projects.html">← Maker Projects</a><span>/</span><span>Pixel Arcade Project &#8211; Space&nbsp;Invaders</span></div><div class="entry-heading"><div class="eyebrow">ARDUINO C++ / ELECTRONICS</div><h1>Pixel Arcade Project &#8211; Space&nbsp;Invaders</h1></div><div class="original-content" data-source-id="307">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
+
+
+<h1 class="wp-block-heading">Project Introduction</h1>
+
+
+
+<p class="wp-block-paragraph">The Custom LED Matrix Arcade is an interactive, Arduino-powered gaming system built around a 16×16 LED matrix display and a joystick. The project combines custom soldering, breadboarding/circuiting , microcontroller programming, and laser-cutting.</p>
+
+
+
+<p class="wp-block-paragraph">The arcade brings together electronics and physical engineering to create an awesome game. Players control on-screen movement using a physical thumbstick while the glowing 256-LED grid renders real-time gameplay. The finished product houses all internal wiring and microcontrollers inside a sleek wood and 3d printed game powered by USB.</p>
+
+
+
+<h1 class="wp-block-heading">Implementation</h1>
+
+
+
+<h4 class="wp-block-heading">Hardware and Electronics</h4>
+
+
+
+<p class="wp-block-paragraph">The electronic system is built around a to a 16×16 LED matrix. The LED matrix receives data through digital PWM pin 6 and acts as the main display for the arcade, lighting up individual pixels to show game elements and player movement.</p>
+
+
+
+<p class="wp-block-paragraph">To protect the LEDs and ensure clean power delivery, the circuit has a current-limiting resistor on the data line alongside dedicated 5V and ground rails. During assembly, we stripped and tinned wires, soldered power and data leads directly onto the back pads of the LED matrix, and reinforced spliced connections using heat-shrink tubing.</p>
+
+
+
+<h4 class="wp-block-heading">Inputs and Outputs</h4>
+
+
+
+<p class="wp-block-paragraph">The primary input for the arcade is an analog joystick. Connected to the microcontroller’s analog input pins (A0 and A1), the joystick detects smooth directional movement along the X axis to control the player on screen.</p>
+
+
+
+<p class="wp-block-paragraph">The main output is the 16×16 LED matrix, which displays all graphics and gameplay across a grid of 256 individual LEDs. As the player moves the joystick, the microcontroller processes the analog coordinates and updates the corresponding LEDs on the grid in real time.</p>
+
+
+
+<h4 class="wp-block-heading">Software and Programming</h4>
+
+
+
+<p class="wp-block-paragraph">The arcade software was programmed in Arduino C++. The code continuously reads analog voltage values from the joystick’s X pins, maps those readings to the 16×16 coordinate grid, and translates player movement into updates on the LED matrix.</p>
+
+
+
+<h4 class="wp-block-heading">Physical Construction</h4>
+
+
+
+<p class="wp-block-paragraph">The physical arcade housing was made from laser-cut wood panels paired with black 3d printed game controller.</p>
+
+
+
+<p class="wp-block-paragraph">During construction, we cut a dedicated access port into the rear wall of the cabinet so the USB cable could plug directly into the internal microcontroller. After mounting the 16×16 LED matrix to the front and securing the joystick assembly, we seated the breadboard inside the base of the wooden enclosure and tucked all power and data wires neatly behind the display.</p>
+
+
+
+<h3 class="wp-block-heading">Project Reflection</h3>
+
+
+
+<p class="wp-block-paragraph">Building the Custom LED Matrix Arcade required bringing together circuit design, soldering, and programming into one machine. Starting from a digital wiring diagram and a bare LED panel, every stage of the build required careful testing from checking solder joints and breadboard connections to troubleshooting a good game.</p>
+
+
+
+<p class="wp-block-paragraph">One of the key challenges during construction was managing the wiring between the breadboard, microcontroller, joystick, and rear matrix pads so everything fit cleanly inside the wooden box without loose connections.</p>
+
+
+
+<h1 class="wp-block-heading">Project Documentation</h1>
+
+
+
+<p class="wp-block-paragraph">Below is the Daily Log</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vSZPO5ulLWObkHi9F06MHi3u4XFTam8zB5TJKKoHUp3X4H7f1fUtogE00uuumY9dDtOv2K1o5eOuUUn/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below is a video overview of our project</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<span class="embed-youtube" style="text-align:center; display: block;"><iframe loading="lazy" class="youtube-player" title="YouTube video player" width="640" height="360" src="https://www.youtube.com/embed/AO_oaIkI5Os?version=3&#038;rel=1&#038;showsearch=0&#038;showinfo=1&#038;iv_load_policy=1&#038;fs=1&#038;hl=en&#038;autohide=2&#038;wmode=transparent" allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">Below is our code along with what it tells the Arduino to do</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vRjgOx3r-jLKe_nGtk2PWuWHcrOZK86FEfrHdUt5nN4vDEWthLIx6_Kz9rx8rRm-FsAZsAeyTB-2gza/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Made by Kye Liang and Jacob Hartzler</p>
+</div><div class="entry-bottom"><a href="../projects.html"><small>← Back to</small>Maker Projects</a><a href="../projects/penny-hockey.html"><small>Next →</small>Penny Hockey Project</a></div></article></main>
+<footer class="wrap"><a class="brand" href="../index.html">K<span>.</span> LIANG</a><span>ENGINEERING / PROJECTS / SELC</span><span>© <span class="year"></span> KYE LIANG</span></footer><script src="../assets/script.js"></script><script src="../assets/content.js"></script>
+</body></html>
