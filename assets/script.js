@@ -1386,25 +1386,60 @@
   const rearTrim=new THREE.MeshPhysicalMaterial({color:0x141619,metalness:.35,roughness:.32,clearcoat:.48,side:THREE.DoubleSide});
   const rearUndertray=new THREE.MeshStandardMaterial({color:0x141719,metalness:.18,roughness:.64,side:THREE.DoubleSide});
   const exhaustMetal=new THREE.MeshPhysicalMaterial({color:0x777b80,metalness:.88,roughness:.24,clearcoat:.2,side:THREE.DoubleSide});
-  // Measure donor rear-quarter sections while importing, to fit the new fascia to the real model.
-  const rearSamples=[];
-  let removedWingTriangles=0;
-  const isBodyPaint=name=>/body151|zx1/.test(name);
-  function rearDeckLimit(x){
-    // Smooth descending rear glass ends ahead of the trunk; the factory deck has no elevated wing.
-    return .902+.12*Math.max(0,Math.min(1,(x+1.90)/.48));
+  // Read actual donor surface and wheel coordinates before replacing the incomplete rear shell.
+  const shellSamples=[],glassSamples=[];
+  const rearWheelBounds=[new THREE.Box3(),new THREE.Box3()];
+  let removedWingTriangles=0,removedRearTriangles=0;
+  const isBodyPaint=name=>/body151|zx1|livery/.test(name);
+  const xform=p=>[(p.z-c.z)*factor,(p.y-b.min.y)*factor,-(p.x-c.x)*factor];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+  const matName=m=>String(m?.name||'').toLowerCase();
+  // Geometry-level measurement. The source uses arbitrary units and quantized vertices;
+  // all measurements below are in the final metre-scale vehicle coordinates.
+  gltf.scene.traverse(node=>{
+    if(!node.isMesh||!node.geometry)return;
+    const a=node.geometry.getAttribute('position');
+    if(!a)return;
+    const material=Array.isArray(node.material)?node.material[0]:node.material;
+    const name=matName(material);
+    if(!isBodyPaint(name)&&!/windows|rim/.test(name))return;
+    for(let i=0;i<a.count;i++){
+      point.fromBufferAttribute(a,i).applyMatrix4(node.matrixWorld);
+      const p=xform(point);
+      if(!p.every(Number.isFinite))continue;
+      if(/rim/.test(name)&&p[0]<-.55)rearWheelBounds[p[2]>=0?1:0].expandByPoint(new THREE.Vector3(...p));
+      else if(/windows/.test(name))glassSamples.push(p);
+      else if(isBodyPaint(name)&&p[1]>.14&&p[1]<1.11&&Math.abs(p[2])>.44)shellSamples.push(p);
+    }
+  });
+  const validWheels=rearWheelBounds.filter(a=>!a.isEmpty());
+  const mean=(a,f)=>a.length?a.reduce((n,x)=>n+x,0)/a.length:f;
+  const axleX=clamp(mean(validWheels.map(a=>(a.min.x+a.max.x)/2),-1.43),-1.58,-1.17);
+  const axleY=clamp(mean(validWheels.map(a=>(a.min.y+a.max.y)/2),.34),.30,.40);
+  const tyreRadiusX=clamp(mean(validWheels.map(a=>(a.max.x-a.min.x)/2),.34),.30,.40);
+  const tyreRadiusY=clamp(mean(validWheels.map(a=>(a.max.y-a.min.y)/2),.34),.30,.40);
+  const archRadiusX=tyreRadiusX+.032,archRadiusY=tyreRadiusY+.036;
+  const wheelOuter=clamp(Math.max(.88,...validWheels.map(a=>Math.max(Math.abs(a.min.z),Math.abs(a.max.z)))),.88,1.015);
+  const quarterSeam=clamp(axleX+archRadiusX+.075,-1.02,-.70);
+  const rearNose=-2.392;
+  // Use the base of the actual rear windshield, not the wing, to define the front of the deck.
+  const glassRear=glassSamples.filter(p=>p[0]<-1.05&&Math.abs(p[2])<.38);
+  const deckFront=clamp(glassRear.length?Math.min(...glassRear.map(p=>p[0])):-1.63,-1.89,-1.42);
+  const glassBase=glassRear.filter(p=>Math.abs(p[0]-deckFront)<.075);
+  const deckFrontY=clamp(mean(glassBase.map(p=>p[1]),.99),.87,1.06);
+  // Preserve original glazing, headlamps, taillamps, badges and rolling gear;
+  // all rear paint/trim below the beltline is rebuilt as a continuous quarter shell.
+  const keepRearDetail=name=>/windows|redlight|headlight|rim|caliper|logo11|led111/.test(name);
+  function replaceRearShell(x,y,z,name){
+    if(keepRearDetail(name)||x>=quarterSeam+.002)return false;
+    if(x<deckFront-.035)return true; // trunk and rear apron, including wing/posts
+    return y<1.035&&Math.abs(z)>.40; // rear quarter below the rear window
   }
-  function isRearWing(x,y,z,name){
-    if(x> -1.43||/windows|redlight|headlight|rim|caliper/.test(name))return false;
-    if(x< -1.70&&y>rearDeckLimit(x)+.047)return true;
-    // Mounting posts and risers of the tall wing also extend down to the deck.
-    return x< -1.94&&y>.910&&Math.abs(z)<.91;
-  }
-  const xform=p=>[ (p.z-c.z)*factor,(p.y-b.min.y)*factor,-(p.x-c.x)*factor ];
   // Keep original triangle topology, normals, UVs, and materials. A connected-region split
   // is used first; only material-wide connected panels need spatial separation.
   const componentIndex=(x,z)=> (x>=0?2:0)+(z>=0?1:0);
-  const matName=m=>String(m?.name||'').toLowerCase();
   function target(p,name,nodeName){
     const [x,y,z]=p,az=Math.abs(z),side=z<0?leftSkin:rightSkin,door=z<0?leftDoor:rightDoor;
     if(/caliper/.test(name))return brakeParts[componentIndex(x,z)];
@@ -1452,16 +1487,14 @@
       const center=[0,0,0];for(const k of indices)for(let a=0;a<3;a++)center[a]+=verts[3*k+a]/3;
       const [x,y,z]=center;
       if(nd==='Object_24'&&(x> -1.22||y>1.01))continue;
-      if(isRearWing(x,y,z,name)){removedWingTriangles++;continue;}
-      if(isBodyPaint(name)&&x< -1.35&&y>.36&&y<.99){
-        for(const k of indices)rearSamples.push([verts[k*3],verts[k*3+1],verts[k*3+2]]);
+      if(replaceRearShell(x,y,z,name)){
+        removedRearTriangles++;
+        if(x<deckFront-.035&&y>deckFrontY+.02)removedWingTriangles++;
+        continue;
       }
-      // The aftermarket rear apron/diffuser is replaced below by a complete continuous shell.
-      // Keep factory tail lights, badges and upper quarter surfaces; no cut along the wheel.
-      if(x< -1.79&&y<.70&&!/rim|caliper|redlight|logo11/.test(name))continue;
       // Exclude donor seats, floor and engine bay trim which would otherwise obscure
       // the independent structural/mechanical models. Keep exposed shell trim.
-      if(!/rim|caliper|body151|windows|headlight|redlight|led111|logo11|piggrill/.test(name)){
+      if(!/rim|caliper|body151|zx1|windows|headlight|redlight|led111|logo11|piggrill/.test(name)){
         if(Math.abs(z)<.57&&y<.76&&x> -1.56&&x<1.82)continue;
       }
       const dest=target(center,name,nd);
@@ -1492,99 +1525,192 @@
       pending.get(dest).push(m);
     }
   });
-  // Build a complete rear apron and rear floor from smooth measured cross-sections.
-  // The custom lower panel replaces the donor's open aftermarket lower bumper rather than
-  // merely placing a flat plate behind the opening.
+  // Continuous rear-quarter, deck and bumper assembly. Shared boundary curves avoid
+  // the large open gap in the former model between the wheel arch and rear fascia.
   function addSurface(group,nu,nv,fn,mat){
     const p=[],ix=[],uv=[];
-    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){p.push(...fn(i/nu,j/nv));uv.push(i/nu,j/nv);}
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+      const q=fn(i/nu,j/nv);if(!q.every(Number.isFinite))throw new Error('Invalid rear panel vertex');
+      p.push(...q);uv.push(i/nu,j/nv);
+    }
     for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
       const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1);
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;pending.get(group).push(m);return m;
   }
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const mix=(a,b,t)=>a+(b-a)*t;
-  const smooth=t=>t*t*(3-2*t);
-  function widthAt(x,fallback){
-    const vals=rearSamples.filter(p=>Math.abs(p[0]-x)<.055&&p[1]>.40&&p[1]<.72).map(p=>Math.abs(p[2])).sort((a,b)=>a-b);
-    return vals.length?clamp(vals[Math.floor((vals.length-1)*.94)],fallback-.07,fallback+.055):fallback;
+  function quantile(values,p,fallback){
+    if(!values.length)return fallback;
+    values.sort((a,b)=>a-b);return values[Math.floor((values.length-1)*p)];
   }
-  // The rear tail-light and quarter geometry stays original. Match its lower edge.
-  const joinX=-1.79,joinY=.702;
-  const joinWidth=widthAt(joinX,.89),midWidth=widthAt(-2.01,.87),endWidth=widthAt(-2.25,.78);
-  const rearNose=-2.385;
+  // The rebuilt panel meets the original rear edge of each door. Sample its
+  // vertical profile at multiple heights instead of guessing a single width.
+  const seamProfiles=[];
+  for(const side of [-1,1]){
+    const pts=shellSamples.filter(p=>Math.abs(p[0]-quarterSeam)<.15&&p[2]*side>.49);
+    const profile=[];
+    for(let i=0;i<=12;i++){
+      const y=.205+i*.065;
+      const vals=pts.filter(p=>Math.abs(p[1]-y)<.060).map(p=>Math.abs(p[2]));
+      const fallback=.80+.055*Math.sin(Math.PI*clamp((y-.20)/.82,0,1));
+      profile.push([y,clamp(quantile(vals,.86,fallback),.69,.98)]);
+    }
+    seamProfiles.push(profile);
+  }
+  function seamWidth(y,side){
+    const profile=seamProfiles[side>0?1:0],t=clamp((y-profile[0][0])/.065,0,12);
+    const i=Math.min(11,Math.floor(t));return mix(profile[i][1],profile[i+1][1],smooth(t-i));
+  }
+  const rearEdgeWidth=clamp(wheelOuter-.105,.755,.865);
+  const rearShoulderWidth=rearEdgeWidth-.013;
+  const rearCorner=rearNose+.205;
+  const rearTop=clamp(deckFrontY-.065,.835,.955);
+  const seamTop=clamp(deckFrontY+.015,.93,1.035);
+  // Wheel opening uses measured centre and radius. The curved arch leaves a
+  // consistent physical clearance around both actual imported rear tires.
+  function archBottom(x){
+    const dx=Math.abs(x-axleX),sill=.203;
+    if(dx<=archRadiusX)return axleY+archRadiusY*Math.sqrt(Math.max(0,1-(dx/archRadiusX)**2));
+    if(dx<archRadiusX+.047)return mix(axleY,sill,smooth((dx-archRadiusX)/.047));
+    return sill;
+  }
+  function beltY(x){
+    const t=clamp((x-rearCorner)/(quarterSeam-rearCorner),0,1);
+    return mix(rearTop,seamTop,smooth(t))+.021*Math.sin(Math.PI*t);
+  }
+  function sectionWidth(x,y,side){
+    const t=clamp((x-rearCorner)/(quarterSeam-rearCorner),0,1);
+    const h=clamp((y-.20)/Math.max(.12,beltY(x)-.20),0,1);
+    const atAxle=Math.exp(-Math.pow((x-axleX)/.49,4));
+    const flank=rearEdgeWidth+(wheelOuter+.018-rearEdgeWidth)*atAxle;
+    const form=flank-.058*Math.pow(1-h,2)-.037*Math.pow(h,5)+.011*Math.sin(Math.PI*h);
+    const blend=smooth((t-.67)/.33);
+    return mix(form,seamWidth(y,side),blend);
+  }
   function rearX(z,y){
-    const a=Math.abs(z),low=clamp((joinY-y)/.50,0,1);
-    return rearNose+.205*Math.pow(a/Math.max(.1,endWidth),2.5)+.034*low*low;
+    const h=clamp((y-.20)/(rearTop-.20),0,1);
+    const corner=.205*Math.pow(Math.abs(z)/rearEdgeWidth,2.35);
+    return rearNose+corner+.025*Math.pow(1-h,2);
   }
-  function sideWidth(t){
-    if(t<.42)return mix(joinWidth,midWidth,smooth(t/.42));
-    return mix(midWidth,endWidth,smooth((t-.42)/.58));
-  }
-  function bumperPoint(t,v,side){
-    const x=mix(joinX,rearX(endWidth,mix(.215,joinY,v)),t);
-    const z=side*(sideWidth(t)-.037*Math.pow(1-v,2)+.012*Math.sin(Math.PI*v));
-    const y=mix(.215+.021*(1-t),joinY,v);
-    return [x,y,z];
+  // Identical at u=0 to the edge of the rear face. At u=1 the new panel
+  // follows the sampled original door contour, with an intentional fine shut line.
+  function quarterPoint(u,v,side){
+    const nominal=mix(rearCorner,quarterSeam-.002,u);
+    const y=mix(archBottom(nominal),beltY(nominal),v);
+    const z=sectionWidth(nominal,y,side);
+    const cornerBlend=1-smooth(u/.20);
+    const x=nominal+cornerBlend*(rearX(z,y)-rearCorner);
+    return [x,y,side*z];
   }
   for(const side of [-1,1]){
-    addSurface(rearBumper,54,35,(u,v)=>bumperPoint(u,v,side),importedPaint);
-    // Closed wheel-side return from the bumper edge to the original inner wheel house.
-    addSurface(rearBumper,35,7,(u,v)=>{
-      const p=bumperPoint(0,u,side);p[0]+=.017*v;p[2]-=side*.072*v;return p;
+    const qgroup=side<0?leftSkin:rightSkin;
+    // Main painted rear quarter: from the back corner to the door and over the wheel.
+    addSurface(qgroup,128,46,(u,v)=>quarterPoint(u,v,side),importedPaint);
+    // Thin folded wheel-arch return and black inner wheel-house liner.
+    const archStart=clamp((axleX-archRadiusX-.047-rearCorner)/(quarterSeam-rearCorner),0,1);
+    const archEnd=clamp((axleX+archRadiusX+.047-rearCorner)/(quarterSeam-rearCorner),0,1);
+    addSurface(qgroup,112,8,(u,v)=>{
+      const p=quarterPoint(mix(archStart,archEnd,u),0,side);
+      p[2]-=side*.050*v;p[1]-=.010*v;return p;
+    },rearTrim);
+    addSurface(qgroup,92,12,(u,v)=>{
+      const p=quarterPoint(mix(archStart,archEnd,u),0,side);
+      p[2]-=side*(.050+.115*v);p[1]-=.012*v;return p;
     },rearUndertray);
+    // Door-side edge is a closed return, not an exposed paper-thin mesh.
+    addSurface(qgroup,40,5,(u,v)=>{
+      const p=quarterPoint(1,u,side);p[0]-=.009*v;p[2]-=side*.028*v;return p;
+    },importedPaint);
+    // Upper shoulder seamlessly links quarter and trunk/glazing. The shoulder's
+    // outermost edge is precisely the same set of coordinates as the side skin.
+    addSurface(qgroup,108,20,(u,v)=>{
+      const p=quarterPoint(u,1,side),x=p[0],y=p[1],z=Math.abs(p[2]);
+      const inboard=Math.min(z-.004,x<=deckFront?.705:.688+.028*smooth((x-deckFront)/Math.max(.1,quarterSeam-deckFront)));
+      return [x,y+.016*Math.sin(Math.PI*v),side*mix(z,inboard,v)];
+    },importedPaint);
+    // At the lower door, a fitted inner skin fills donor mesh holes without
+    // replacing the imported outer door or its sculpted character lines.
+    const door=side<0?leftDoor:rightDoor;
+    const doorProfiles=[];
+    for(let j=0;j<=16;j++){
+      const x=mix(quarterSeam+.013,.73,j/16),samples=shellSamples.filter(p=>Math.abs(p[0]-x)<.12&&p[2]*side>.52);
+      const row=[];
+      for(let k=0;k<=10;k++){
+        const y=.21+.071*k,values=samples.filter(p=>Math.abs(p[1]-y)<.065).map(p=>Math.abs(p[2]));
+        row.push(clamp(quantile(values,.64,seamWidth(y,side)),.66,.92)-.021);
+      }
+      doorProfiles.push(row);
+    }
+    addSurface(door,76,30,(u,v)=>{
+      const x=mix(quarterSeam+.013,.73,u),y=.213+.708*v;
+      const a=u*16,i=Math.min(15,Math.floor(a)),b=v*10,j=Math.min(9,Math.floor(b));
+      const z=mix(mix(doorProfiles[i][j],doorProfiles[i+1][j],a-i),mix(doorProfiles[i][j+1],doorProfiles[i+1][j+1],a-i),b-j);
+      return [x,y,side*z];
+    },importedPaint);
   }
-  // Wide curved painted rear face; its rounded corners join the two side returns.
-  addSurface(rearBumper,100,46,(u,v)=>{
-    const y=mix(.226,joinY,v),edgeWidth=endWidth-.037*Math.pow(1-v,2)+.012*Math.sin(Math.PI*v),z=mix(-edgeWidth,edgeWidth,u);
+  // Rear face is continuous from its bottom edge to the trunk lid. For each
+  // height, its lateral edge is sampled directly from the adjoining quarter.
+  addSurface(rearBumper,112,55,(u,v)=>{
+    const p=quarterPoint(0,v,1),y=p[1],z=(2*u-1)*p[2];
     return [rearX(z,y),y,z];
   },importedPaint);
-  // Closed belly-pan makes the rear solid from low and side viewing angles.
-  addSurface(rearBumper,65,28,(u,v)=>{
-    const x=mix(-1.76,rearNose+.045,u),w=sideWidth(u)-.055;
-    return [x,.219+.012*Math.sin(Math.PI*u),mix(-w,w,v)];
+  // Wheel-side lower return and underside, connecting the rear shell across its full width.
+  addSurface(rearBumper,70,40,(u,v)=>{
+    const x=mix(rearCorner,axleX-.05,u),w=mix(rearEdgeWidth-.055,wheelOuter-.18,u),z=(2*v-1)*w;
+    return [x,.195+.015*Math.sin(Math.PI*u),z];
   },rearUndertray);
-  // OEM-inspired black insert with raised shoulders framing the paired exhaust outlets.
-  const diffuserWidth=.73;
-  addSurface(rearBumper,88,28,(u,v)=>{
-    const z=mix(-diffuserWidth,diffuserWidth,u),a=Math.abs(z)/diffuserWidth;
-    const upper=.345+.052*Math.pow(a,1.8),lower=.201+.020*Math.pow(a,3);
-    const y=mix(lower,upper,v);
-    return [rearX(z,y)-.014-.010*Math.sin(Math.PI*v),y,z];
+  addSurface(rearBumper,90,14,(u,v)=>{
+    const p=quarterPoint(0,0,1),z=(2*u-1)*p[2],y=p[1]-.011*v;
+    return [rearX(z,p[1])+.12*v,y,z];
+  },rearUndertray);
+  // Full trunk surface, with a smooth crown. Its trailing edge touches the rear face,
+  // and both outer boundaries meet the matching quarter shoulder strips.
+  const deckBackX=rearNose+.205*Math.pow(.705/rearEdgeWidth,2.35);
+  addSurface(deckLid,86,62,(u,v)=>{
+    const z=.705*(2*v-1),a=Math.abs(z)/.705;
+    const x0=rearX(z,rearTop),x=mix(x0,deckFront+.005,u);
+    const y=mix(rearTop,deckFrontY,smooth(u))+.020*(1-a*a)*Math.sin(Math.PI*u);
+    return [x,y,z];
+  },importedPaint);
+  // Lower black diffuser panel with a low, OEM-style contoured lip.
+  const diffuserWidth=Math.min(.735,rearEdgeWidth-.033);
+  addSurface(rearBumper,100,32,(u,v)=>{
+    const z=(2*u-1)*diffuserWidth,a=Math.abs(z)/diffuserWidth;
+    const y=mix(.190+.022*Math.pow(a,3),.341+.059*Math.pow(a,1.8),v);
+    return [rearX(z,y)-.016-.008*Math.sin(Math.PI*v),y,z];
   },rearTrim);
-  // Downward-curved diffuser fins, with surface thickness and a swept trailing edge.
-  for(const z0 of [-.29,-.145,0,.145,.29]){
-    for(const side of [-1,1])addSurface(rearBumper,18,10,(u,v)=>{
-      const x=mix(-2.18,-2.41,u),y=.205-.043*Math.sin(Math.PI*u)*v;
-      return [x,y,z0+side*(.006+.005*v)];
+  for(const z0 of [-.30,-.15,0,.15,.30])for(const side of [-1,1]){
+    addSurface(rearBumper,22,12,(u,v)=>{
+      const x=mix(rearNose+.19,rearNose-.032,u),y=.201-.032*Math.sin(Math.PI*u)*v;
+      return [x,y,z0+side*(.005+.006*v)];
     },rearTrim);
   }
-  // Four hollow, double-wall exhaust tips; each pair sits in the shaped diffuser.
+  // Factory-style paired hollow exhaust tips recessed into the lower diffuser.
   for(const z of [-.625,-.492,.492,.625]){
-    const tip=new THREE.LatheGeometry([[.040,-.065],[.047,-.065],[.050,-.050],[.050,.047],[.046,.058],[.041,.055],[.040,-.065]].map(p=>new THREE.Vector2(...p)),56);
+    const tip=new THREE.LatheGeometry([[.040,-.060],[.047,-.060],[.049,-.044],[.049,.045],[.045,.054],[.041,.053],[.040,-.060]].map(p=>new THREE.Vector2(...p)),48);
     tip.rotateZ(Math.PI/2);
-    const x=rearX(z,.266)-.027,m=new THREE.Mesh(tip,exhaustMetal);
-    m.position.set(x,.266,z);m.castShadow=true;pending.get(rearBumper).push(m);
-    const inside=new THREE.Mesh(new THREE.CircleGeometry(.039,40),rearUndertray);
-    inside.rotation.y=-Math.PI/2;inside.position.set(x+.056,.266,z);pending.get(rearBumper).push(inside);
+    const x=rearX(z,.265)-.026,m=new THREE.Mesh(tip,exhaustMetal);
+    m.position.set(x,.265,z);m.castShadow=true;pending.get(rearBumper).push(m);
+    const inside=new THREE.Mesh(new THREE.CircleGeometry(.039,36),rearUndertray);
+    inside.rotation.y=-Math.PI/2;inside.position.set(x+.051,.265,z);pending.get(rearBumper).push(inside);
   }
-  // Replace the elevated wing with a low, integrated trunk-lid lip.
-  // Fit a slim painted deck insert just beneath the retained donor trunk skin.
-  const deckFront=-1.56,deckRear=-2.32;
-  addSurface(deckLid,58,52,(u,v)=>{
-    const x=mix(deckFront,deckRear,u),k=2*v-1;
-    const w=mix(.70,.735,smooth(u));
-    const y=.921-.060*u+.015*(1-k*k);
-    return [x+.055*u*Math.pow(Math.abs(k),3),y,w*k];
-  },importedPaint);
-  addSurface(deckLid,78,14,(u,v)=>{
-    const k=2*u-1,z=.727*k;
-    const x=-2.286+.078*Math.pow(Math.abs(k),2)+.084*v;
-    const y=.867+.018*(1-Math.abs(k))+.025*Math.sin(Math.PI*v)+.011*(1-v);
+  // Compact trunk-lip spoiler; no raised wing, wing supports or uncovered mounting holes.
+  addSurface(deckLid,90,15,(u,v)=>{
+    const z=.698*(2*u-1),a=Math.abs(z)/.698;
+    const x=rearX(z,rearTop)+.044+.067*v;
+    const y=rearTop+.008+.018*(1-a*a)*Math.sin(Math.PI*v)+.007*(1-v);
     return [x,y,z];
   },rearTrim);
+  // Check the critical seam and arch coverage before changing any live mesh.
+  let maxSeamError=0,minArchClearance=Infinity;
+  for(const side of [-1,1]){
+    for(let i=0;i<=40;i++){
+      const p=quarterPoint(0,i/40,side);maxSeamError=Math.max(maxSeamError,Math.abs(p[0]-rearX(p[2],p[1])));
+    }
+    const u=clamp((axleX-rearCorner)/(quarterSeam-rearCorner),0,1),p=quarterPoint(u,0,side);
+    minArchClearance=Math.min(minArchClearance,p[1]-axleY-tyreRadiusY);
+  }
+  if(maxSeamError>.00001||minArchClearance<.025)throw new Error('Rear quarter fit validation failed');
   if(triangles<50000||pending.get(frontBumper).length===0||pending.get(hoodPanel).length===0||wheelParts.some(p=>!pending.get(p).length))throw new Error('Imported mesh did not contain expected exterior and wheels');
   // Atomic replacement: do not remove the functional procedural fallback until the full asset is ready.
   for(const [group,meshes] of pending){
@@ -1597,13 +1723,41 @@
     }else group.clear();
     for(const m of meshes){m.position.sub(base);group.add(m);}
   }
-  return {triangles,removedWingTriangles,stockRearApron:true,source:'BMW M4 Competition M Package · CC BY 4.0'};
+  return {triangles,removedWingTriangles,removedRearTriangles,stockRearApron:true,rearQuarterPanels:true,maxSeamError,minArchClearance,quarterSeam,axleX,wheelOuter,source:'BMW M4 Competition M Package · CC BY 4.0'};
 }
     // Load the locally hosted real mesh before measuring any assembly extents.
     let importedM4=false;
     try{
       const imported=await importM4(THREE,{leftSkin,rightSkin,leftDoor,rightDoor,roofPanel,cabin,hoodPanel,frontBumper,rearBumper,deckLid,wheelParts,brakeParts,frontSeats,rearSeats,interior},silver);
       importedM4=true;console.info('M4 exterior:',imported);
+      // The donor has different inner contours from the procedural car. Fit its
+      // enclosed structures again instead of assuming both shells share the same envelope.
+      function fitEnclosedPart(group,scaleZ,roofClearance){
+        group.updateMatrixWorld(true);
+        const p=new THREE.Vector3(),inverse=new THREE.Matrix4();
+        group.traverse(m=>{
+          if(!m.isMesh||!m.geometry)return;
+          m.geometry=m.geometry.clone();inverse.copy(m.matrixWorld).invert();
+          const a=m.geometry.attributes.position;
+          for(let i=0;i<a.count;i++){
+            p.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);
+            const x=Math.max(-2.13,Math.min(2.13,p.x));
+            let y=p.y;
+            if(x>.69)y=Math.min(y,.850-.075*Math.max(0,(x-.9)/1.23));
+            if(x< -1.43)y=Math.min(y,.79);
+            if(y>.98&&roofClearance)y-=roofClearance*Math.min(1,(y-.98)/.23);
+            // The actual donor has inset sills and narrow upper pillars.
+            const width=y<.37?.64:y<.87?.67:y<1.03?.62:.51;
+            const z=Math.sign(p.z)*Math.min(Math.abs(p.z)*scaleZ,width);
+            p.set(x,y,z).applyMatrix4(inverse);a.setXYZ(i,p.x,p.y,p.z);
+          }
+          a.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere();
+        });
+      }
+      for(const g of [body,chassis,frontSubframe,rearSubframe])fitEnclosedPart(g,.86,.045);
+      for(const g of [engine,engineCover,turboAssembly,timingDrive,intake,gearbox,shaft,differential,transferCase,frontDiff,exhaust,cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac])fitEnclosedPart(g,.93,0);
+      // Preserve the cockpit through the windows and the donor wheels/calipers.
+      // The structural and powertrain meshes remain present and independently animated.
     }catch(error){console.warn('Imported M4 unavailable; preserving original working model.',error);}
     // Technical exploded plate. Modelled assemblies retain scale and orientation.
     // Orthographic projection means the measured screen-plane bounds do not change with zoom.
@@ -1736,6 +1890,13 @@
         const b=e.bounds;
         const dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
         e.object.position.copy(e.base).addScaledVector(right,dx).addScaledVector(up,dy);
+      }
+      // Fully enclosed mechanisms cannot be seen on the closed real vehicle.
+      // Reveal them after the first small panel separation, retaining every
+      // complete assembly throughout the exploded animation.
+      if(importedM4){
+        const enclosed=[body,chassis,frontSubframe,rearSubframe,engine,engineCover,turboAssembly,timingDrive,intake,gearbox,shaft,differential,transferCase,frontDiff,exhaust,cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac,...suspensionParts];
+        for(const g of enclosed)g.visible=spread>.045;
       }
       // Fit every assembly throughout the transition, rather than allowing outer pieces to clip.
       let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
