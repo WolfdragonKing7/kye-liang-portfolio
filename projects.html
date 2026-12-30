@@ -1,1 +1,687 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects — Kye Liang</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css"></head><body><div class="topline"></div><header><a class="brand" href="index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html">Posts</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></header><main class="wrap inner"><div class="eyebrow">PORTFOLIO / 01</div><h1 class="page-title">Selected<br><span class="outline">projects.</span></h1><p class="lede">A record of builds, experiments, and engineering coursework. Some projects were completed with a team.</p><div class="project-list"><article id="wind-tunnel"><div class="num">01</div><div><small>AERODYNAMICS / MAKER FAIRE 2025</small><h2>Portable Wind Tunnel</h2><figure class="project-detail-photo"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png" alt="CAD model of the portable wind tunnel assembly" loading="lazy"><figcaption>3D CAD model of the complete wind tunnel assembly.</figcaption></figure><p>Our team designed a compact wind tunnel to make studying aerodynamics more portable and accessible. The structure used foam board for the shell, plexiglass for the viewing window, and straws to help straighten airflow. A fan circulated air, while a smoke generator made airflow patterns visible.</p><p>One construction challenge was keeping the airflow-straightening straws in place. After they fell out, we glued each straw individually to create a more stable assembly. The project provided experience with the Engineering Design Process and showed how small construction decisions affect system performance.</p><a href="https://kyeliang.wordpress.com/maker-faire-project-wind-tunnel/" target="_blank" rel="noreferrer">ORIGINAL PROJECT PAGE ↗</a> <span>· Team project</span></div></article><article id="air-purifier"><div class="num">02</div><div><small>MECHANICAL / ELECTRICAL / MAKER FAIRE 2026</small><h2>Desk Air Purifier</h2><p class="media-note">Project photography has not been added yet.</p><p>A small, portable air-purifier concept developed with a group. The build used 3D-printed components, an air filter, and an Arduino. The project introduced additional work with circuitry and 3D modeling, while budget and component availability created practical design constraints.</p><a href="https://kyeliang.wordpress.com/maker-faire-project-2026-air-purifier-for-desk/" target="_blank" rel="noreferrer">ORIGINAL PROJECT PAGE ↗</a> <span>· Team project</span></div></article><article id="arcade"><div class="num">03</div><div><small>ARDUINO C++ / ELECTRONICS</small><h2>Pixel Arcade — Space Invaders</h2><p class="media-note">Project photography has not been added yet.</p><p>An interactive arcade system built around a 16 × 16 LED matrix and a joystick. The project combined Arduino C++ programming, soldering, breadboarding, and laser-cutting. The joystick provides directional input, while the 256-LED display renders the game. The physical enclosure uses laser-cut wood panels and a 3D-printed controller housing.</p><a href="https://kyeliang.wordpress.com/pixel-arcade-project-space-invaders/" target="_blank" rel="noreferrer">ORIGINAL PROJECT PAGE ↗</a></div></article><article id="penny-hockey"><div class="num">04</div><div><small>FABRICATION / ARDUINO</small><h2>Penny Hockey</h2><figure class="project-detail-photo"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201704.jpg" alt="Penny Hockey project documentation" loading="lazy"><figcaption>Project build documentation.</figcaption></figure><p>A tabletop hockey game combining hands-on fabrication with Arduino programming. The build involved makerspace tools such as a miter saw, band saw, drill press, and cordless drill, along with soldering and a custom electronic scoreboard made from an Arduino, breadboard, and buttons. The player layout was adapted to create a 1–3–1 zone-defense arrangement inspired by basketball.</p><a href="https://kyeliang.wordpress.com/penny-hockey-project/" target="_blank" rel="noreferrer">ORIGINAL PROJECT PAGE ↗</a></div></article><article id="lego"><div class="num">05</div><div><small>FUSION 360 / CAD</small><h2>LEGO Project</h2><figure class="project-detail-photo"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png" alt="LEGO CAD project screenshot" loading="lazy"><figcaption>CAD work from the LEGO modeling project.</figcaption></figure><p>An introductory CAD project focused on modeling LEGO-style components and developing a football-field build. The work emphasized accurate measurements and the relationship between dimensions and successful 3D prints.</p><a href="https://kyeliang.wordpress.com/lego-project/" target="_blank" rel="noreferrer">ORIGINAL PROJECT PAGE ↗</a></div></article></div></main><footer class="wrap"><a class="brand" href="index.html">K<span>.</span> LIANG</a><span>ENGINEERING / PROJECTS / SELC</span><span>© <span class="year"></span> KYE LIANG</span></footer><script src="assets/script.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects — Kye Liang</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css">
+<style>
+/* Imported original project and post content; site theme and layout remain intact. */
+.original-content{color:var(--secondary,#b8bbc0);line-height:1.85;min-width:0;overflow-wrap:anywhere}
+.original-content p{margin:0 0 18px;color:inherit}
+.original-content h1,.original-content h2,.original-content h3,.original-content h4{font-size:clamp(18px,2.3vw,27px);line-height:1.3;margin:34px 0 14px;color:var(--text,#f4f4f4);letter-spacing:-.035em}
+.original-content h4{font-size:18px}
+.original-content ul,.original-content ol{padding-left:24px;margin:16px 0 22px}
+.original-content li{margin-bottom:6px}
+.original-content figure{margin:22px 0;max-width:100%}
+.original-content img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line,#ffffff1f)}
+.original-content figcaption{font:10px "IBM Plex Mono",monospace;color:var(--muted-metal,#a1a5ab);text-transform:none;letter-spacing:.025em;line-height:1.6;margin-top:9px;padding:0}
+.original-content a{font:inherit;letter-spacing:normal;text-transform:none;color:var(--text,#f4f4f4);text-decoration:underline;text-underline-offset:3px;border:0;padding:0}
+.original-content a:hover{color:var(--red-text,#ff646b)}
+.original-content a:has(>img){display:block;text-decoration:none}
+.original-content iframe,.original-content object{display:block;max-width:100%;width:100%;border:1px solid var(--line-strong,#ffffff36);background:#fff;margin:18px 0 28px}
+.original-content .wp-block-embed-youtube iframe{height:auto;aspect-ratio:16/9;background:#0b0d10}
+.original-content .wp-block-jetpack-slideshow_swiper-wrapper{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.original-content .wp-block-jetpack-slideshow_slide{min-width:0;margin:0;padding:0}
+.original-content .wp-block-jetpack-slideshow_slide figure{margin:0}
+.original-content .wp-block-jetpack-slideshow_slide img{margin:0;max-width:100%;height:auto}
+.original-content .wp-block-jetpack-rating-star{margin:0 0 20px;color:var(--muted-metal,#a1a5ab)}
+.original-content .wp-block-jetpack-rating-star p{margin:0 0 5px}
+.original-content .wp-block-jetpack-rating-star .screen-reader-text{font:11px "IBM Plex Mono",monospace}
+.original-content .wp-block-file a{display:inline-block;margin-right:18px}
+.original-content .has-large-font-size{font-size:21px;font-weight:600;color:var(--text,#f4f4f4)}
+.original-content .wp-block-jetpack-related-posts{margin-top:30px;border-top:1px solid var(--line,#ffffff1f)}
+@media(max-width:760px){.original-content .wp-block-jetpack-slideshow_swiper-wrapper{grid-template-columns:1fr}}
+</style>
+</head><body><div class="topline"></div><header><a class="brand" href="index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html">Posts</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></header><main class="wrap inner"><div class="eyebrow">PORTFOLIO / 01</div><h1 class="page-title">Selected<br><span class="outline">projects.</span></h1><p class="lede">A record of builds, experiments, and engineering coursework. Some projects were completed with a team.</p><div class="project-list">
+<article id="wind-tunnel"><div class="num">01</div><div><small>AERODYNAMICS / MAKER FAIRE 2025</small><h2>Maker Faire Project 2025: Wind&nbsp;Tunnel</h2><div class="original-content" data-source-id="218">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
+
+
+<p class="wp-block-paragraph">     For our Maker Faire project, we decided to create a wind tunnel. We wanted to solve the problem of kids not having a portable, more easy way to study aerodynamics. So, we shrunk a wind tunnel to make it easily portable and fairly simple. This project may have seemed simple but we chose it because the components weren&#8217;t complicated and they were all easy to find. Even more, all components were able to fit in our budget. We were also required for our project to have a connection to one of our 4 main physics themes. Since wind tunnels are able to track aerodynamics, it is connected to motion as an object experiences the force of friction while moving. </p>
+
+
+
+<p class="wp-block-paragraph">     To construct the wind tunnel, we used foam board as our shell and plexiglass for our window. We also used straws to straighten out our airflow. For our wind generator, we used a fan to circulate the air through our tunnel and a smoke generator to show how aerodynamic our object is. Throughout our project, we encountered many challenges ranging from small to large. For example, we thought that our straws would stay by jamming them through the ends but the straws fell out a day later. To fix this, we had to glue each individual straw to create a sturdy base. Instead of using straws, we should have used a honeycomb grate to steady airflow. But since the straws were longer, we decided the straws were a better option. Overall, it was a fun experience which required us to learn many new things and get practice with using the Engineering Design Process.</p>
+
+
+
+<p class="wp-block-paragraph">Below is our Project Proposal with all the information needed to get a simple understanding of our project:</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vRe7fA0ZGf_ty0XG_gh96pSXzKrQJGe92tx-sjfuBc9z68GTFYSuqe3KMFiLea4sfp8w6wBrcd9WOOE/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below is our budget for the project:</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vT-glcq7bKmy-9AkKgCuUQBpq0rWlXGB5gYYL2ekwoJLCFAXFxT46j6jy74n18SSjE-MlkJu9mn44hI/pubhtml?widget=true&#038;headers=false" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below is our Daily Log which has accounted what we have done everyday to make our Windmill.</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vSGw2yi7sChjvjG2loJxZCY8sUeYMAXFgMUzfUqK-Z9sTLhJNcg4Zj-k8Y-8c9jMAMgP_qzP8eu917h/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below are pictures of our 3D models of the components of our Wind Tunnel</p>
+
+
+
+<div class="wp-block-jetpack-slideshow aligncenter" data-effect="slide"><div class="wp-block-jetpack-slideshow_container swiper"><ul class="wp-block-jetpack-slideshow_swiper-wrapper swiper-wrapper"><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="669" height="626" alt="" class="wp-block-jetpack-slideshow_image wp-image-234" data-id="234" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-145858.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-145858.png 669w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-145858.png?w=150&amp;h=140 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-145858.png?w=300&amp;h=281 300w" sizes="(max-width: 669px) 100vw, 669px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">The fan that will pull air and smoke.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="569" height="571" alt="" class="wp-block-jetpack-slideshow_image wp-image-236" data-id="236" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150045.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150045.png 569w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150045.png?w=150&amp;h=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150045.png?w=300&amp;h=300 300w" sizes="(max-width: 569px) 100vw, 569px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Our Servo Motor that will be used to rotate our object.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="285" height="735" alt="" class="wp-block-jetpack-slideshow_image wp-image-237" data-id="237" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150103.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150103.png 285w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150103.png?w=58&amp;h=150 58w" sizes="(max-width: 285px) 100vw, 285px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Smoke Generator that will be used to produce smoke to show how aerodynamic an object is.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="780" height="567" alt="" class="wp-block-jetpack-slideshow_image wp-image-238" data-id="238" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=780" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=780 780w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150146.png 1044w" sizes="(max-width: 780px) 100vw, 780px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Arduino that will be used to power our Servo Motors.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="518" height="748" alt="" class="wp-block-jetpack-slideshow_image wp-image-239" data-id="239" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150159.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150159.png 518w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150159.png?w=104&amp;h=150 104w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150159.png?w=208&amp;h=300 208w" sizes="(max-width: 518px) 100vw, 518px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Load Cells that will be used to track pressure that will be applied to the object.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="780" height="478" alt="" class="wp-block-jetpack-slideshow_image wp-image-240" data-id="240" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=780" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=780 780w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150222.png 1124w" sizes="(max-width: 780px) 100vw, 780px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Our first test object.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="780" height="530" alt="" class="wp-block-jetpack-slideshow_image wp-image-241" data-id="241" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png?w=780" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png?w=780 780w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150233.png 941w" sizes="(max-width: 780px) 100vw, 780px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">HX711 that will be used for the Load Cells.</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="780" height="733" alt="" class="wp-block-jetpack-slideshow_image wp-image-242" data-id="242" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png?w=780" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png?w=780 780w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-13-150251.png 809w" sizes="(max-width: 780px) 100vw, 780px" /></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="780" height="404" alt="" class="wp-block-jetpack-slideshow_image wp-image-246" data-id="246" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=780" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=780 780w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-081605.png 1133w" sizes="(max-width: 780px) 100vw, 780px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">A Boeing X-48 that will be used as our second object for testing.</figcaption></figure></li></ul></div></div>
+
+
+
+<p class="wp-block-paragraph">Below is a 3D model of our entire project.</p>
+
+
+
+<figure class="wp-block-image size-large"><a href="https://a360.co/3YvrCkQ"><img data-attachment-id="250" data-permalink="https://kyeliang.wordpress.com/maker-faire-project-wind-tunnel/screenshot-2025-05-14-082224-2/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png" data-orig-size="1193,670" data-comments-opened="1" data-image-title="Screenshot 2025-05-14 082224" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=1024" loading="lazy" width="1024" height="575" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=1024" alt="" class="wp-image-250" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png 1193w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></a></figure>
+
+
+
+<p class="wp-block-paragraph">Below is a video about our project.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<span class="embed-youtube" style="text-align:center; display: block;"><iframe loading="lazy" class="youtube-player" title="YouTube video player" width="640" height="360" src="https://www.youtube.com/embed/CyA2bT-weZY?version=3&#038;rel=1&#038;showsearch=0&#038;showinfo=1&#038;iv_load_policy=1&#038;fs=1&#038;hl=en&#038;autohide=2&#038;wmode=transparent" allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>
+</div></figure>
+</div></div></article>
+<article id="air-purifier"><div class="num">02</div><div><small>MECHANICAL / ELECTRICAL / MAKER FAIRE 2026</small><h2>Maker Faire Project 2026: Air Purifier for&nbsp;Desk</h2><div class="original-content" data-source-id="261">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="is-rating-unfilled" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="4.5">Rating: 4.5 out of 5.</span></div>
+
+
+<h3 class="wp-block-heading">Overview:</h3>
+
+
+
+<p class="wp-block-paragraph">For our Maker Faire project, we decided to create a wind tunnel. We wanted to solve the problem of dust particles and other unhealthy air molecules going into the lungs of our bodies. So, to fix this, we designed a small, portable fan in order to help create a way to cleanse the air around a house or condominium. This project seems fairly simple but it incorporated many small details that were difficult to fix. Even more, some of the components of our build also did not work or needed extra supplies that we were not able to buy in our budget. Since an air purifier traps unclean air molecules, our project connects heavily to chemistry as one of the main principles is recognized as part of our problems.</p>
+
+
+
+<p class="wp-block-paragraph">To construct our air purifier, we used 3D printed parts, an air filter, and an Arduino to create the basis of our project. To help purify the air, we used UV LEDs which is scientifically proven to clean dirty things from surfaces. Throughout our project, we encountered many obstacles that impacted the outcome of our project greatly. For example, we weren&#8217;t able to buy some of our parts because of the limits to our budget. But overall, it was an amazing experience that taught me and my group about new things such as circuitry and 3D modeling.</p>
+
+
+
+<h3 class="wp-block-heading">Define/Identify the Problem:</h3>
+
+
+
+<p class="wp-block-paragraph">&nbsp;&nbsp;&nbsp;&nbsp;Around the world, the usage of cars, trains, and factories produces pollution. All this contamination of the air slowly breaks down our ozone layer (The layer that prevents UV rays from entering our planet) and destroys the environment around us. Moreover, twenty million Americans have dust allergies with tens of millions having the same issue worldwide, especially in certain countries where the air quality isn’t safe. Additionally, this contamination significantly lowers life expectancy over time. With the growth of our economy, the amount of carbon in our world is rapidly increasing at an alarming rate. Last year, the Global Carbon Budget predicted an amount of 38.1 billion tonnes at the end of 2025. By making an air purifier, we would be able to create a cheap source filter to help combat the rising problem of pollution to prolong global warming, at least on a more personal level.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">&nbsp;&nbsp;&nbsp;&nbsp;We also decided to create this project because of our interest in pollution and lung health. These days, many companies and factories mass-produce products without any significant regard to the effects of their fabrication. With all the smoke and pollutants in our atmosphere, our Earth is slowly deteriorating. However, we will start small in homes where we can apply our solution. In our homes, there are a variety of everyday objects around us that can affect our breathing, such as mold, paint fumes, and even dust. In order to help prevent this, we can create a filter to trap the unhealthy air particles that allows for reduced chances of hypersensitivity pneumonitis.</p>
+
+
+
+<p class="wp-block-paragraph">The goals of our design are:</p>
+
+
+
+<ul class="wp-block-list">
+<li>To function as any other air purifier on the market</li>
+
+
+
+<li>Make the air around a certain space cleaner through air quality measurements.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">The functions of this design are:</p>
+
+
+
+<ul class="wp-block-list">
+<li>To provide clean air in the standard household home</li>
+
+
+
+<li>Be a cheap source of filtration for the consumer</li>
+
+
+
+<li>Help protect pollution and contamination of everday items in the household</li>
+
+
+
+<li>Use UV light in order to clean the air being filtered through by the fan</li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Brainstorm Solutions:</h3>
+
+
+
+<p class="wp-block-paragraph"><strong>Below is our decision matrix:</strong></p>
+
+
+
+<div class="wp-block-file"><object class="wp-block-file__embed" data="https://kyeliang.wordpress.com/wp-content/uploads/2026/05/decision_matrix.pdf" type="application/pdf" style="width:100%;height:600px" aria-label="Embed of decision_matrix."></object><a id="wp-block-file--media-51cba24e-5b75-4bfb-b070-d3a5491f7cb6" href="https://kyeliang.wordpress.com/wp-content/uploads/2026/05/decision_matrix.pdf">decision_matrix</a><a href="https://kyeliang.wordpress.com/wp-content/uploads/2026/05/decision_matrix.pdf" class="wp-block-file__button wp-element-button" download aria-describedby="wp-block-file--media-51cba24e-5b75-4bfb-b070-d3a5491f7cb6">Download</a></div>
+
+
+
+<p class="wp-block-paragraph"><strong>Below is our project proposal about the air purifier:</strong></p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vTfqCH8mAvDWNNpBc20VuxQQk6sAer_4jv5A8YmqE88xa2o7wCOKVE5UTH-fhSDm0F9ZgqQZ7_zxe1A/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph"><strong>Below is our budget for the project:</strong></p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTOlTwNvVduxgTVVPA7_NlPd0GqaYOOyckYINSnPsW32IbEe4YcFKibowlBWxOC40mHsHpMItUXg7_5/pubhtml?widget=true&#038;headers=false" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<h3 class="wp-block-heading">Construct and Test:</h3>
+
+
+
+<p class="wp-block-paragraph">Throughout the Maker Faire time period, our group encountered many obstacles that prevented us from finishing a task. For example, our connector 3D print failed twice due to measurement errors and printer errors. But, we were able to get past those challenges and were able to come out with a finished project. Another obstacle we encountered was the budget limit for our project. Since we had a set budget of $125, we weren&#8217;t able to buy one more piece that we needed in order to incorporate the dust sensor into our final design. Overall, most challenges were easy to overcome but some others required more time to think about and fix.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Below is our daily log for the project:</strong></p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vQMQGl4mOLoaL-Wd04cGOd4TI39V63itNvOhVmDfklHZozDzBK1QTvQb2nr4t9xxEF6x7HNQk4zhrcW/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<h3 class="wp-block-heading">Evaluate and Present our Solution:</h3>
+
+
+
+<p class="wp-block-paragraph">In conclusion, our project was made to be a small, portable, affordable prototype to help clean the air molecules floating around your home or workspace. With many diseases, like the Hantavirus, going around, people want to caution themselves and keep themselves safe. However, dirty air is one of the most prominent ways of contracting sickness or disease. With our air purifier, users will be able to clean air spaces for less money than others cost. And with more affordable ways to prevent sickness, the world will be able to be a little safer from now on.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Below is our video about our overall project:</strong></p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<span class="embed-youtube" style="text-align:center; display: block;"><iframe loading="lazy" class="youtube-player" title="YouTube video player" width="640" height="360" src="https://www.youtube.com/embed/0MTxDqDtZy8?version=3&#038;rel=1&#038;showsearch=0&#038;showinfo=1&#038;iv_load_policy=1&#038;fs=1&#038;hl=en&#038;autohide=2&#038;wmode=transparent" allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>
+</div></figure>
+</div></div></article>
+<article id="arcade"><div class="num">03</div><div><small>ARDUINO C++ / ELECTRONICS</small><h2>Pixel Arcade Project &#8211; Space&nbsp;Invaders</h2><div class="original-content" data-source-id="307">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
+
+
+<h1 class="wp-block-heading">Project Introduction</h1>
+
+
+
+<p class="wp-block-paragraph">The Custom LED Matrix Arcade is an interactive, Arduino-powered gaming system built around a 16×16 LED matrix display and a joystick. The project combines custom soldering, breadboarding/circuiting , microcontroller programming, and laser-cutting.</p>
+
+
+
+<p class="wp-block-paragraph">The arcade brings together electronics and physical engineering to create an awesome game. Players control on-screen movement using a physical thumbstick while the glowing 256-LED grid renders real-time gameplay. The finished product houses all internal wiring and microcontrollers inside a sleek wood and 3d printed game powered by USB.</p>
+
+
+
+<h1 class="wp-block-heading">Implementation</h1>
+
+
+
+<h4 class="wp-block-heading">Hardware and Electronics</h4>
+
+
+
+<p class="wp-block-paragraph">The electronic system is built around a to a 16×16 LED matrix. The LED matrix receives data through digital PWM pin 6 and acts as the main display for the arcade, lighting up individual pixels to show game elements and player movement.</p>
+
+
+
+<p class="wp-block-paragraph">To protect the LEDs and ensure clean power delivery, the circuit has a current-limiting resistor on the data line alongside dedicated 5V and ground rails. During assembly, we stripped and tinned wires, soldered power and data leads directly onto the back pads of the LED matrix, and reinforced spliced connections using heat-shrink tubing.</p>
+
+
+
+<h4 class="wp-block-heading">Inputs and Outputs</h4>
+
+
+
+<p class="wp-block-paragraph">The primary input for the arcade is an analog joystick. Connected to the microcontroller’s analog input pins (A0 and A1), the joystick detects smooth directional movement along the X axis to control the player on screen.</p>
+
+
+
+<p class="wp-block-paragraph">The main output is the 16×16 LED matrix, which displays all graphics and gameplay across a grid of 256 individual LEDs. As the player moves the joystick, the microcontroller processes the analog coordinates and updates the corresponding LEDs on the grid in real time.</p>
+
+
+
+<h4 class="wp-block-heading">Software and Programming</h4>
+
+
+
+<p class="wp-block-paragraph">The arcade software was programmed in Arduino C++. The code continuously reads analog voltage values from the joystick’s X pins, maps those readings to the 16×16 coordinate grid, and translates player movement into updates on the LED matrix.</p>
+
+
+
+<h4 class="wp-block-heading">Physical Construction</h4>
+
+
+
+<p class="wp-block-paragraph">The physical arcade housing was made from laser-cut wood panels paired with black 3d printed game controller.</p>
+
+
+
+<p class="wp-block-paragraph">During construction, we cut a dedicated access port into the rear wall of the cabinet so the USB cable could plug directly into the internal microcontroller. After mounting the 16×16 LED matrix to the front and securing the joystick assembly, we seated the breadboard inside the base of the wooden enclosure and tucked all power and data wires neatly behind the display.</p>
+
+
+
+<h3 class="wp-block-heading">Project Reflection</h3>
+
+
+
+<p class="wp-block-paragraph">Building the Custom LED Matrix Arcade required bringing together circuit design, soldering, and programming into one machine. Starting from a digital wiring diagram and a bare LED panel, every stage of the build required careful testing from checking solder joints and breadboard connections to troubleshooting a good game.</p>
+
+
+
+<p class="wp-block-paragraph">One of the key challenges during construction was managing the wiring between the breadboard, microcontroller, joystick, and rear matrix pads so everything fit cleanly inside the wooden box without loose connections.</p>
+
+
+
+<h1 class="wp-block-heading">Project Documentation</h1>
+
+
+
+<p class="wp-block-paragraph">Below is the Daily Log</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vSZPO5ulLWObkHi9F06MHi3u4XFTam8zB5TJKKoHUp3X4H7f1fUtogE00uuumY9dDtOv2K1o5eOuUUn/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below is a video overview of our project</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<span class="embed-youtube" style="text-align:center; display: block;"><iframe loading="lazy" class="youtube-player" title="YouTube video player" width="640" height="360" src="https://www.youtube.com/embed/AO_oaIkI5Os?version=3&#038;rel=1&#038;showsearch=0&#038;showinfo=1&#038;iv_load_policy=1&#038;fs=1&#038;hl=en&#038;autohide=2&#038;wmode=transparent" allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">Below is our code along with what it tells the Arduino to do</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vRjgOx3r-jLKe_nGtk2PWuWHcrOZK86FEfrHdUt5nN4vDEWthLIx6_Kz9rx8rRm-FsAZsAeyTB-2gza/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Made by Kye Liang and Jacob Hartzler</p>
+</div></div></article>
+<article id="penny-hockey"><div class="num">04</div><div><small>FABRICATION / ARDUINO</small><h2>Penny Hockey Project</h2><div class="original-content" data-source-id="139">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
+
+
+<p class="wp-block-paragraph">The Penny Hockey Project let us combine our knowledge of Arduino coding and the use of some of the machines in the Makerspace. Some examples are the Miter Saw, the Band Saw, the Drill Press, and the Cordless Drill. It was a huge experience for me because I have never used any of these tools and it was very nerve-racking to use them for the very first time. It also introduced a new way to connect wires called soldering. This was tough because it requires a lot of precision and accuracy but I figured it out anyways. Like I had said before, this project also brought back the Arduino! We used it to make a scoreboard with a breadboard, Arduino, and a few buttons. The code can get tricky sometimes but overall, it was fun incorporating all the prior knowledge of what we had and use it to make this Penny Hockey Set. Overall, it was a good learning experience for me because it taught me how to use the machines safely and effectively.</p>
+
+
+
+<p class="wp-block-paragraph">Below is the design brief for the Penny Hockey Project</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/document/d/e/2PACX-1vRdi97wYm7NAXmscn7Tvm6KumOwrStlnaEqBzXy7eJdIglzOx-QMI69_8t4SF00YMtan0mcbv9HcUEg/pub?embedded=true" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Below is an Isometric and Birds-Eye-View sketch of my finished Penny Hockey Project (Walls are 3/4 in. wide and 1 1/4 in. tall.)</p>
+
+
+
+<div class="wp-block-jetpack-slideshow aligncenter" data-effect="slide"><div class="wp-block-jetpack-slideshow_container swiper-container"><ul class="wp-block-jetpack-slideshow_swiper-wrapper swiper-wrapper"><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="2592" height="1944" alt="" class="wp-block-jetpack-slideshow_image wp-image-146" data-id="146" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg 2592w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg?w=150&amp;h=113 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg?w=300&amp;h=225 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg?w=768&amp;h=576 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg?w=1024&amp;h=768 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/img_20250106_201754-1.jpg?w=1440&amp;h=1080 1440w" sizes="(max-width: 2592px) 100vw, 2592px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Isometric Sketch of my Completed Penny Hockey Board</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="658" height="491" alt="" class="wp-block-jetpack-slideshow_image wp-image-201" data-id="201" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-09-1.46.43-pm.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-09-1.46.43-pm.png 658w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-09-1.46.43-pm.png?w=150&amp;h=112 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-09-1.46.43-pm.png?w=300&amp;h=224 300w" sizes="(max-width: 658px) 100vw, 658px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Birds-Eye-View Sketch of my Completed Penny Hockey Project</figcaption></figure></li></ul></div></div>
+
+
+
+<p class="has-large-font-size wp-block-paragraph">Secondary Research:</p>
+
+
+
+<p class="wp-block-paragraph">Below are pictures of a Penny Hockey Project made by Scott Moehring. I kind of used his symmetry of his players and changed it so that mine would create a 1-3-1 zone defense in basketball. We also increased the size of the goals which helped the Penny go in smoothly. He also used wood pegs and wood boards to create the actual playing field like mine too.</p>
+
+
+
+<div class="wp-block-jetpack-slideshow aligncenter" data-effect="slide"><div class="wp-block-jetpack-slideshow_container swiper-container"><ul class="wp-block-jetpack-slideshow_swiper-wrapper swiper-wrapper"><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="1280" height="658" alt="" class="wp-block-jetpack-slideshow_image wp-image-166" data-id="166" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png 1280w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=150&amp;h=77 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=300&amp;h=154 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=768&amp;h=395 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=1024&amp;h=526 1024w" sizes="(max-width: 1280px) 100vw, 1280px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">3D Model and Measurements of the Researched Board</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="495" height="374" alt="" class="wp-block-jetpack-slideshow_image wp-image-208" data-id="208" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png 495w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png?w=150&amp;h=113 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png?w=300&amp;h=227 300w" sizes="(max-width: 495px) 100vw, 495px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Picture of Completed Penny Hockey Project Example From My Research</figcaption></figure></li></ul></div></div>
+
+
+
+<p class="wp-block-paragraph">Below is a bill of materials and the cost of each item. All of these items were used to build my Penny Hockey Set. </p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vT-aDHDpBDtRljGAR60xOogSPTNAeHezuhoEez7fPAToUSFISR7TCUtzhL-0025sKzxYFiFrRnV1hOu/pubhtml?widget=true&#038;headers=false" frameborder="0" width="100%" height="560" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<p class="wp-block-paragraph">Click below to view my Penny Hockey Project 3D model in Fusion360.</p>
+
+
+
+<figure class="wp-block-image size-large"><a href="https://a360.co/42zHoxJ"><img data-attachment-id="175" data-permalink="https://kyeliang.wordpress.com/penny-hockey-project/screenshot-2025-01-27-3-07-44-pm/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png" data-orig-size="759,394" data-comments-opened="1" data-image-title="Screenshot 2025-01-27 3.07.44 PM" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png?w=759" loading="lazy" width="759" height="394" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png?w=759" alt="" class="wp-image-175" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png 759w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png?w=300 300w" sizes="auto, (max-width: 759px) 100vw, 759px" /></a></figure>
+
+
+
+<p class="has-large-font-size wp-block-paragraph">Project Building Video:</p>
+
+
+
+<p class="wp-block-paragraph">Below is a video of me making my Penny Hockey Project.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<span class="embed-youtube" style="text-align:center; display: block;"><iframe loading="lazy" class="youtube-player" title="YouTube video player" width="640" height="360" src="https://www.youtube.com/embed/zqUQ-OZp3K8?version=3&#038;rel=1&#038;showsearch=0&#038;showinfo=1&#038;iv_load_policy=1&#038;fs=1&#038;hl=en&#038;autohide=2&#038;wmode=transparent" allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>
+</div></figure>
+
+
+
+<p class="has-large-font-size wp-block-paragraph">References/Citations(In APA Format):</p>
+
+
+
+<p class="wp-block-paragraph">Moehring, Scott. “Penny Hockey.” <em>MOEHR BETTER</em>, 2016, <a href="http://www.moehrbetter.com/penny-hockey.html#:~:text=In%20most%20games%20of%20penny,shots%20regularly%2C%20it%20loses%20interest" rel="nofollow">http://www.moehrbetter.com/penny-hockey.html#:~:text=In%20most%20games%20of%20penny,shots%20regularly%2C%20it%20loses%20interest</a>.</p>
+
+
+
+
+<div class="crowdsignal-vote-wrapper" data-crowdsignal-vote="{&quot;pollId&quot;:&quot;f5aee1c6-b755-44f7-a5f9-bff7e00dd7af&quot;,&quot;title&quot;:&quot;Untitled Vote 2&quot;,&quot;hideBranding&quot;:false,&quot;pollStatus&quot;:&quot;open&quot;,&quot;size&quot;:&quot;medium&quot;,&quot;borderWidth&quot;:1,&quot;borderRadius&quot;:5,&quot;hideResults&quot;:false,&quot;apiPollData&quot;:{&quot;id&quot;:15025233,&quot;question&quot;:&quot;&quot;,&quot;note&quot;:&quot;&quot;,&quot;settings&quot;:{&quot;title&quot;:&quot;Untitled Vote 2&quot;,&quot;after_vote&quot;:&quot;results&quot;,&quot;after_message&quot;:&quot;&quot;,&quot;randomize_answers&quot;:false,&quot;restrict_vote_repeat&quot;:false,&quot;captcha&quot;:false,&quot;multiple_choice&quot;:false,&quot;redirect_url&quot;:&quot;&quot;,&quot;close_status&quot;:&quot;open&quot;,&quot;close_after&quot;:false},&quot;answers&quot;:[{&quot;answer_text&quot;:&quot;up&quot;,&quot;id&quot;:66591775,&quot;client_id&quot;:&quot;8c49628d-b302-41a2-beb9-ae2a61b53606&quot;},{&quot;answer_text&quot;:&quot;down&quot;,&quot;id&quot;:66591776,&quot;client_id&quot;:&quot;93749560-8649-4ae6-9bb9-53e70e8d4438&quot;}],&quot;source_link&quot;:&quot;https:\/\/kyeliang.wordpress.com&quot;,&quot;client_id&quot;:&quot;f5aee1c6-b755-44f7-a5f9-bff7e00dd7af&quot;}}">
+<div data-crowdsignal-vote-item="{&quot;answerId&quot;:&quot;8c49628d-b302-41a2-beb9-ae2a61b53606&quot;,&quot;type&quot;:&quot;up&quot;}"></div>
+
+<div data-crowdsignal-vote-item="{&quot;answerId&quot;:&quot;93749560-8649-4ae6-9bb9-53e70e8d4438&quot;,&quot;type&quot;:&quot;down&quot;}"></div>
+</div>
+</div></div></article>
+<article id="lego"><div class="num">05</div><div><small>FUSION 360 / CAD</small><h2>Lego Project</h2><div class="original-content" data-source-id="129">
+<div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" ><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span style="display: none;" itemprop="bestRating" content="5"><span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span>
+<span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<path class="is-rating-unfilled" fill="currentColor" stroke="currentColor" d="M12,17.3l6.2,3.7l-1.6-7L22,9.2l-7.2-0.6L12,2L9.2,8.6L2,9.2L7.5,14l-1.6,7L12,17.3z" />
+</svg>
+</span></span><span itemprop="ratingValue" class="screen-reader-text" content="4.5">Rating: 4.5 out of 5.</span></div>
+
+
+<p class="wp-block-paragraph">This project was very fun because we got to step away from Arduino for a little bit and get an introduction to Fusion 360. The making of the 3d modeled Legos was very straight-forward but even if you were a little bit off with your measurements, your brick would be messed up indefinitely. But thankfully our bricks weren&#8217;t all messed up and we didn&#8217;t have to wait to reprint them all. Overall, this project taught us a lot about Fusion 360 and also was another fun intro lesson for our Engineering class.</p>
+
+
+
+<p class="wp-block-paragraph">Below is the picture of our concept sketch for our Lego build.</p>
+
+
+
+<figure class="wp-block-image"><img src="https://lh7-rt.googleusercontent.com/docsz/AD_4nXcbPDVmYz5jpbuJqB3aR7i5Ay-QJ37qqOX5U8SM01Unnv-PnbWobUnNDOBsaugZ0Atmrrc06zNbUQoca5ntBjz7Ym5HJdohKGJPTE2v06Ey2ED-L2zY8a5fjYtKl2CdDmTDWucHLA?key=IlJjN862Vivok9EbusPSkFi6" alt="" /></figure>
+
+
+
+<p class="wp-block-paragraph">Below are the blueprints for the football field.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-attachment-id="127" data-permalink="https://kyeliang.wordpress.com/screenshot-2024-11-22-143850/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png" data-orig-size="1038,731" data-comments-opened="1" data-image-title="Screenshot 2024-11-22 143850" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=1024" loading="lazy" width="1024" height="721" src="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=1024" alt="" class="wp-image-127" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-143850.png 1038w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Below are all the parts and measurements used in our Lego project.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-attachment-id="114" data-permalink="https://kyeliang.wordpress.com/screenshot-2024-11-19-8-49-50-pm/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png" data-orig-size="717,167" data-comments-opened="1" data-image-title="Screenshot 2024-11-19 8.49.50 PM" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png?w=717" loading="lazy" width="717" height="167" src="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png?w=717" alt="" class="wp-image-114" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png 717w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-19-8.49.50-pm.png?w=300 300w" sizes="auto, (max-width: 717px) 100vw, 717px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Click down below to see a 360 degree view of our football field.</p>
+
+
+
+<figure class="wp-block-image size-large"><a href="https://a360.co/3DIVPFw"><img data-attachment-id="120" data-permalink="https://kyeliang.wordpress.com/screenshot-2024-11-22-141906/" data-orig-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png" data-orig-size="1302,746" data-comments-opened="1" data-image-title="Screenshot 2024-11-22 141906" data-image-description="" data-image-caption="" data-large-file="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=1024" loading="lazy" width="1024" height="586" src="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=1024" alt="" class="wp-image-120" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=1024 1024w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=150 150w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=300 300w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=768 768w, https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png 1302w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></a></figure>
+
+
+
+<p class="wp-block-paragraph">Below are the instructions to build the football field.</p>
+
+
+
+<iframe loading="lazy" src="https://docs.google.com/presentation/d/e/2PACX-1vQY5APzbtVEa9HSrN6wvAc2pY90KGS1Zzc76OobOru9uGRs6qZHD0d8Kd7LVlYjo_mpgtn5UUAie3nV/embed?start=false&#038;loop=false&#038;delayms=3000" frameborder="0" width="960" height="569" marginheight="0" marginwidth="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+
+
+
+<div class="wp-block-jetpack-related-posts">
+<h2 class="wp-block-heading">Check Out These Other Posts</h2>
+</div>
+
+
+
+
+
+<p class="wp-block-paragraph"></p>
+</div></div></article>
+</div></main><footer class="wrap"><a class="brand" href="index.html">K<span>.</span> LIANG</a><span>ENGINEERING / PROJECTS / SELC</span><span>© <span class="year"></span> KYE LIANG</span></footer><script src="assets/script.js"></script></body></html>
