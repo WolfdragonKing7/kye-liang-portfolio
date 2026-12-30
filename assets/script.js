@@ -65,7 +65,7 @@
     flakeMap.wrapS=flakeMap.wrapT=THREE.RepeatWrapping;flakeMap.repeat.set(14,14);flakeMap.magFilter=THREE.LinearFilter;flakeMap.minFilter=THREE.LinearMipmapLinearFilter;flakeMap.generateMipmaps=true;flakeMap.needsUpdate=true;
     silver.bumpMap=flakeMap;silver.bumpScale=.00011;
     const darkPaint = new THREE.MeshPhysicalMaterial({color:0x202a30, metalness:.55, roughness:.32});
-    const glass = new THREE.MeshPhysicalMaterial({color:0x1b232a, metalness:.03, roughness:.23, transparent:true, opacity:.78, clearcoat:.42, clearcoatRoughness:.24, depthWrite:false, side:THREE.DoubleSide});
+    const glass = new THREE.MeshPhysicalMaterial({color:0x172029,metalness:.02,roughness:.19,transparent:true,opacity:.84,clearcoat:.32,clearcoatRoughness:.25,depthWrite:false,side:THREE.DoubleSide});
     const rubber = new THREE.MeshStandardMaterial({color:0x111214, roughness:.85, side:THREE.DoubleSide});
     const alloy = new THREE.MeshStandardMaterial({color:0x9ca8ae, metalness:.9, roughness:.24});
     const black = new THREE.MeshStandardMaterial({color:0x11191e, metalness:.25, roughness:.48});
@@ -149,8 +149,8 @@
     [-1.17,.980,.876,.930],[-.90,.974,.842,.896],[-.52,.959,.820,.870],
     [-.10,.951,.816,.863],[.27,.952,.823,.870],[.62,.964,.841,.890],
     [.90,.978,.863,.913],[1.18,.984,.887,.936],[1.43,.973,.892,.943],
-    [1.68,.951,.881,.933],[1.90,.925,.850,.909],[2.10,.893,.815,.878],
-    [2.26,.858,.779,.837],[2.402,.833,.752,.787]
+    [1.68,.955,.892,.941],[1.90,.936,.880,.929],[2.10,.907,.863,.908],
+    [2.26,.874,.842,.890],[2.402,.845,.815,.868]
   ];
   function sample(rows,x,col) {
     let i=0; while(i<rows.length-2&&x>rows[i+1][0])i++;
@@ -173,10 +173,10 @@
     return rocker;
   }
   // Tapered nose/rear corners, with the wraparound lamp line pulling the fender back.
-  const cornerTaper=z=>.258*Math.pow(Math.abs(z)/.91,2.35);
+  const cornerTaper=(z,front=true)=>front?.292*Math.pow(Math.abs(z)/.91,2.3)+.058*Math.pow(Math.abs(z)/.91,6):.258*Math.pow(Math.abs(z)/.91,2.35);
   function endX(x,z){
     const a=Math.abs(x),w=clamp((a-1.90)/.502,0,1);
-    return x-Math.sign(x)*cornerTaper(z)*w*w;
+    return x-Math.sign(x)*cornerTaper(z,x>0)*w*w;
   }
   function sidePoint(x,t,s){
     const lo=lower(x),top=belt(x),y=smooth(lo,top,t);
@@ -225,7 +225,11 @@
     // Each door is a separate tapered surface with a real 4 mm shut gap.
     const rearSeam=t=>-.89-.18*t,frontSeam=t=>.77+.065*t;
     surface(skin,80,22,(u,v)=>sidePoint(smooth(-2.402,rearSeam(v)-.005,u),v,s),paint);
-    surface(skin,80,22,(u,v)=>sidePoint(smooth(frontSeam(v)+.005,2.402,u),v,s),paint);
+    // The bumper has its own side return, joining the fender at a tapered shut line.
+    const bumperSeam=t=>1.915+.485*Math.pow(clamp((t-.56)/.44,0,1),1.35);
+    surface(skin,84,30,(u,v)=>sidePoint(smooth(frontSeam(v)+.005,bumperSeam(v)-.003,u),v,s),paint);
+    surface(frontBumper,46,30,(u,v)=>sidePoint(smooth(bumperSeam(v),2.402,u),v,s),paint);
+    surface(frontBumper,32,3,(u,v)=>{const p=sidePoint(bumperSeam(u),u,s);p[2]-=s*.015*v;return p;},satin);
     surface(doorPanel,88,26,(u,v)=>sidePoint(smooth(rearSeam(v),frontSeam(v),u),v,s),paint);
     // Hemmed door edges form a visible return rather than a single paper-thin surface.
     for(const edge of [rearSeam,frontSeam]){
@@ -354,14 +358,44 @@
     path(cabin,rail,.0055,carbon);path(cabin,base,.0055,carbon);
     path(cabin,rearEdge,.004,carbon);path(cabin,frontEdge,.004,carbon);
   }
+  // Structural clearance envelope, calculated from the actual exterior and glazing sections.
+  // It is used to fit body-in-white and floor meshes in their assembled coordinates.
+  function interiorEnvelope(x,y,z,margin=.030){
+    x=clamp(x,-2.402,2.402);
+    const b=belt(x),lo=lower(x),ax=Math.abs(z);
+    let safeY=y,safeZ=ax;
+    const inCabin=x>=-1.55&&x<=.665;
+    if(inCabin&&y>b-.004){
+      const rw=roofW(x),ry=roofY(x);
+      // Keep the roof rail and pillar thickness below the painted skin and glass.
+      safeY=Math.min(y,ry+.020*Math.max(0,1-Math.pow(ax/Math.max(.1,rw),2))-margin);
+      const base=b+.017+.025*Math.exp(-Math.pow((x+1.32)/.21,2));
+      const v=clamp((safeY-base)/Math.max(.015,ry-base),0,1);
+      const glassWidth=Math.abs(windowSide(x,v,1)[2]);
+      safeZ=Math.min(ax,Math.max(.07,glassWidth-margin));
+    }else{
+      const roofOfPanel=topPoint(x,clamp(ax/Math.max(.1,shoulder(x)),0,1),x>=.665?'hood':'deck')[1];
+      safeY=Math.min(y,roofOfPanel-margin);
+      const t=clamp((safeY-lo)/Math.max(.02,b-lo),0,1);
+      const sideWidth=Math.abs(sidePoint(x,t,1)[2]);
+      safeZ=Math.min(ax,Math.max(.07,sideWidth-margin));
+      // Under the sill, maintain an additional inset so the floor flange cannot emerge.
+      if(safeY<.225)safeZ=Math.min(safeZ,flank(x)-.125);
+    }
+    return [x,safeY,Math.sign(z)*safeZ];
+  }
   // Front/rear fascia in the YZ plane, curved around the corners, with genuine cutouts.
   const frontX=(z,y)=>{
-    const a=Math.abs(z),low=clamp((.86-y)/.66,0,1);
-    const scallop=.060*Math.exp(-Math.pow((a-.60)/.25,4))*Math.exp(-Math.pow((y-.56)/.18,4));
-    const blade=.017*Math.exp(-Math.pow((a-.34)/.045,2))*Math.exp(-Math.pow((y-.53)/.24,2));
-    return 2.402-cornerTaper(z)-.044*low*low-scallop+blade;
+    const a=Math.abs(z),low=clamp((.878-y)/.67,0,1);
+    const edgeBlend=1-clamp((a-.76)/.105,0,1);
+    // Distinct painted cheek, angular inlet valley, and a broad centre section.
+    const valley=.073*Math.exp(-Math.pow((a-.58)/.235,4))*Math.exp(-Math.pow((y-.383)/.125,4));
+    const foldLine=.59+.28*(y-.40);
+    const crease=.026*Math.exp(-Math.pow((a-foldLine)/.075,2))*Math.exp(-Math.pow((y-.54)/.20,4));
+    const corner=.018*Math.exp(-Math.pow((a-.77)/.11,2))*Math.exp(-Math.pow((y-.64)/.18,2));
+    return 2.402-cornerTaper(z,true)+edgeBlend*(-.043*low*low-valley+crease-corner);
   };
-  const rearX=(z,y)=>-2.402+cornerTaper(z)+.035*Math.pow(clamp((.85-y)/.65,0,1),2);
+  const rearX=(z,y)=>-2.402+cornerTaper(z,false)+.035*Math.pow(clamp((.85-y)/.65,0,1),2);
   function face(parent,contour,holes,mat,front=true,offset=0){
     const c=contour.map(([z,y])=>new THREE.Vector2(z,y)),hs=holes.map(h=>h.map(([z,y])=>new THREE.Vector2(z,y)));
     const tris=THREE.ShapeUtils.triangulateShape(c,hs),pts=c.concat(...hs),pos=[],idx=[],cache=new Map();
@@ -390,14 +424,35 @@
     return path(parent,poly.map(([z,y])=>[f(z,y)+sign*off,y,z]),r,mat,closed);
   }
   const rounded=(points,n=54)=>new THREE.CatmullRomCurve3(points.map(([z,y])=>new THREE.Vector3(z,y,0)),true,'centripetal').getPoints(n).slice(0,-1).map(p=>[p.x,p.y]);
-  // The grille consists of paired vertical kidneys, pinched at the top and wider at the middle.
-  const kidney=rounded([[.018,.813],[.074,.858],[.163,.863],[.244,.839],[.279,.783],[.291,.652],[.279,.464],[.253,.319],[.211,.252],[.139,.243],[.076,.274],[.038,.349],[.020,.520]],68);
-  // A narrow upper tip flares into the lower outboard cooling opening; the painted bumper cheek remains large.
-  const intake=rounded([[.350,.532],[.418,.585],[.507,.579],[.654,.503],[.765,.430],[.804,.334],[.767,.255],[.649,.229],[.496,.230],[.370,.260],[.327,.342]],58);
-  const lamp=rounded([[.319,.782],[.359,.812],[.478,.844],[.633,.854],[.745,.844],[.805,.817],[.775,.789],[.699,.761],[.595,.750],[.468,.752],[.378,.763]],58);
+  // Small-radius fillets preserve the M4's sharp edges while avoiding low-poly corners.
+  function filletPoly(points,amount=.11,steps=5){
+    const result=[];
+    for(let i=0;i<points.length;i++){
+      const p=points[i],a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length];
+      const q=[smooth(p[0],a[0],amount),smooth(p[1],a[1],amount)];
+      const r=[smooth(p[0],b[0],amount),smooth(p[1],b[1],amount)];
+      for(let j=0;j<=steps;j++){const t=j/steps,v=1-t;result.push([v*v*q[0]+2*v*t*p[0]+t*t*r[0],v*v*q[1]+2*v*t*p[1]+t*t*r[1]]);}
+    }
+    return result;
+  }
+  // Broad, near-full-height G82 kidneys, separated by a narrow body-coloured centre bridge.
+  const kidney=filletPoly([[.024,.826],[.072,.861],[.235,.862],[.303,.831],[.340,.770],[.353,.615],[.341,.443],[.307,.293],[.265,.240],[.111,.239],[.061,.277],[.032,.387],[.024,.591]],.23,5);
+  // Lower cooling openings are wide and angular, not circular or bean-shaped.
+  const intake=filletPoly([[.374,.247],[.684,.247],[.756,.289],[.742,.345],[.684,.411],[.612,.477],[.488,.472],[.405,.422],[.368,.352]],.10,4);
+  // Slim headlight extending diagonally across the fender, with a pointed outer corner.
+  const lamp=filletPoly([[.362,.786],[.397,.814],[.501,.842],[.637,.854],[.748,.845],[.819,.819],[.795,.790],[.728,.757],[.638,.739],[.506,.742],[.414,.758]],.15,5);
+  const curtain=filletPoly([[.778,.435],[.803,.469],[.830,.584],[.840,.610],[.849,.567],[.833,.471],[.806,.409]],.16,4);
   const holes=[];
-  for(const s of [-1,1])holes.push(mirrorPoly(kidney,s),mirrorPoly(intake,s),mirrorPoly(lamp,s));
-  const fascia=rounded([[-.805,.224],[-.859,.313],[-.875,.471],[-.853,.681],[-.821,.849],[-.66,.873],[-.38,.878],[0,.879],[.38,.878],[.66,.873],[.821,.849],[.853,.681],[.875,.471],[.859,.313],[.805,.224],[.45,.207],[0,.207],[-.45,.207]],100);
+  for(const side of [-1,1])holes.push(mirrorPoly(kidney,side),mirrorPoly(intake,side),mirrorPoly(lamp,side),mirrorPoly(curtain,side));
+  // The outer perimeter is sampled from the very same fender nose and hood edges.
+  // This avoids an oversized front slab floating over the side bodywork.
+  const fascia=[];
+  for(let i=0;i<=30;i++){const p=sidePoint(2.402,i/30,-1);fascia.push([p[2],p[1]]);}
+  for(let i=1;i<50;i++){const p=topPoint(2.402,smooth(-1,1,i/50),'hood');fascia.push([p[2],p[1]]);}
+  for(let i=30;i>=0;i--){const p=sidePoint(2.402,i/30,1);fascia.push([p[2],p[1]]);}
+  // A gently lowered centre edge at the splitter, between the two side returns.
+  const bottom=lower(2.402),bottomRight=fascia[fascia.length-1][0],bottomLeft=fascia[0][0];
+  for(let i=1;i<24;i++){const t=i/24,z=smooth(bottomRight,bottomLeft,t);fascia.push([z,bottom-.016*Math.sin(Math.PI*t)]);}
   face(frontBumper,fascia,holes,paint);
   const intersects=(poly,y)=>{
     const z=[];
@@ -409,65 +464,92 @@
   };
   const inside=(p,z,y)=>{const a=intersects(p,y);for(let i=0;i<a.length;i+=2)if(z>a[i]&&z<a[i+1])return true;return false;};
   for(const s of [-1,1]){
-    const k=mirrorPoly(kidney,s),ki=inset(k,.93);
-    const grilleEdge=new THREE.MeshPhysicalMaterial({color:0x16181a,metalness:.46,roughness:.29,clearcoat:.45,side:THREE.DoubleSide});
-    face(frontBumper,k,[ki],grilleEdge,true,.004);
-    face(frontBumper,ki,[],dark,true,-.027);
-    lineOnFace(frontBumper,k,.0038,grilleEdge,true,.004);
-    // Five paired horizontal louvres, with a black vertical depth behind each.
-    for(let row=0;row<6;row++){
-      const y=.322+row*.083;
-      for(const yy of [y,y+.018]){
+    const k=mirrorPoly(kidney,s),ki=inset(k,.91),kr=inset(k,.955);
+    const grilleEdge=new THREE.MeshPhysicalMaterial({color:0x202225,metalness:.60,roughness:.29,clearcoat:.48,side:THREE.DoubleSide});
+    const grilleSlat=new THREE.MeshPhysicalMaterial({color:0x111315,metalness:.28,roughness:.33,clearcoat:.28,side:THREE.DoubleSide});
+    // Surround, inner bevel and recessed radiator plane. The trim is dark, not chrome.
+    face(frontBumper,k,[kr],grilleEdge,true,.006);
+    face(frontBumper,kr,[ki],satin,true,-.001);
+    face(frontBumper,ki,[],dark,true,-.042);
+    lineOnFace(frontBumper,k,.0042,grilleEdge,true,.007);
+    // Broad, paired horizontal slats with rounded leading edges and deep lower recess.
+    for(let row=0;row<7;row++){
+      const y=.291+row*.079;
+      for(const yy of [y,y+.026]){
         const zz=intersects(ki,yy);
         if(zz.length<2)continue;
-        const a=zz[0]+.009,b=zz[zz.length-1]-.009;
-        if(b-a>.025)surface(frontBumper,35,4,(u,v)=>{
-          const z=smooth(a,b,u),h=yy+.006*(v-.5);
-          return [frontX(z,h)-.004+.012*Math.sin(Math.PI*v),h,z];
-        },grilleEdge);
+        const a=zz[0]+.007,b=zz[zz.length-1]-.007;
+        if(b-a>.025){
+          surface(frontBumper,42,7,(u,v)=>{
+            const z=smooth(a,b,u),theta=2*Math.PI*v,h=yy+.008*Math.sin(theta);
+            return [frontX(z,h)-.013+.010*Math.cos(theta),h,z];
+          },grilleSlat);
+          path(frontBumper,[[frontX(a,yy)+.000,yy+.004,a],[frontX((a+b)/2,yy)+.000,yy+.004,(a+b)/2],[frontX(b,yy)+.000,yy+.004,b]],.0015,grilleEdge);
+        }
       }
     }
-    // Deep, black honeycomb cooling ducts, clipped to the opening silhouette.
+    // The crash/number-plate carrier crosses the lower-middle grille as on the photographed car.
+    const carrier=mirrorPoly(filletPoly([[.050,.481],[.335,.481],[.335,.518],[.049,.518]],.08,3),s);
+    face(frontBumper,carrier,[],grilleSlat,true,-.001);
+    // Fine, three-dimensional honeycomb web inside the angular outer cooling duct.
     const duct=mirrorPoly(intake,s),di=inset(duct,.94);
-    face(frontBumper,duct,[di],satin,true,.002);face(frontBumper,di,[],dark,true,-.018);
-    const hexPos=[];
-    for(let row=0;row<12;row++)for(let col=0;col<15;col++){
-      const z=s*(.33+col*.036+(row%2)*.018),y=.235+row*.036,r=.019,pts=[];
-      for(let k=0;k<6;k++){const a=Math.PI/3*k;pts.push([z+r*Math.cos(a),y+r*Math.sin(a)]);}
-      if(pts.every(p=>inside(di,p[0],p[1])))for(let k=0;k<6;k++){
-        for(const p of [pts[k],pts[(k+1)%6]])hexPos.push(frontX(...p)-.005,p[1],p[0]);
+    face(frontBumper,duct,[di],satin,true,.001);face(frontBumper,di,[],dark,true,-.032);
+    const hexPos=[],hexIndices=[];
+    const webMat=new THREE.MeshStandardMaterial({color:0x242629,metalness:.16,roughness:.57,side:THREE.DoubleSide});
+    for(let row=0;row<14;row++)for(let col=0;col<16;col++){
+      const z=s*(.350+col*.032+(row%2)*.016),y=.235+row*.0277,r=.0185,pts=[];
+      for(let j=0;j<6;j++){const a=Math.PI/3*j;pts.push([z+r*Math.cos(a),y+r*Math.sin(a)]);}
+      if(!pts.every(p=>inside(di,p[0],p[1])))continue;
+      for(let j=0;j<6;j++){
+        const a=pts[j],b=pts[(j+1)%6],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),w=.00155;
+        const dz=-dy/len*w,dh=dx/len*w,offset=hexPos.length/3;
+        for(const p of [[a[0]+dz,a[1]+dh],[b[0]+dz,b[1]+dh],[b[0]-dz,b[1]-dh],[a[0]-dz,a[1]-dh]])hexPos.push(frontX(p[0],p[1])-.014,p[1],p[0]);
+        hexIndices.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
       }
     }
-    const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(hexPos,3));
-    frontBumper.add(new THREE.LineSegments(hg,new THREE.LineBasicMaterial({color:0x2b2e31})));
-    // LCI headlight internals: two vertical arrowhead light guides, slim housing and lens.
-    const l=mirrorPoly(lamp,s),li=inset(l,.93);
-    const headliner=new THREE.MeshPhysicalMaterial({color:0x101418,metalness:.3,roughness:.24,side:THREE.DoubleSide});
-    face(frontBumper,l,[li],headliner,true,.002);face(frontBumper,li,[],dark,true,-.019);
-    const projectorGlass=new THREE.MeshPhysicalMaterial({color:0x6d8497,metalness:.42,roughness:.12,clearcoat:1,side:THREE.DoubleSide});
-    const arrowMat=new THREE.MeshPhysicalMaterial({color:0xf6f8ff,emissive:0xd2e3fc,emissiveIntensity:.55,roughness:.20,side:THREE.DoubleSide});
-    for(const [z0,y] of [[.462,.789],[.643,.802]]){
+    const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(hexPos,3));hg.setIndex(hexIndices);hg.computeVertexNormals();mesh(frontBumper,hg,webMat);
+    // A distinct vertical air-curtain slot at the outer bumper edge, with a genuine cutout.
+    const slot=mirrorPoly(curtain,s),innerSlot=inset(slot,.77);
+    face(frontBumper,slot,[innerSlot],grilleEdge,true,.001);face(frontBumper,innerSlot,[],dark,true,-.021);
+    // Broad sculpted bumper cheek, with a restrained ridge separating its painted and intake regions.
+    const ridge=mirrorPoly([[.420,.486],[.510,.503],[.624,.485],[.714,.429],[.764,.365]],s);
+    lineOnFace(frontBumper,ridge,.0026,paint,true,.002,false);
+    // Slim, swept-back G82 headlight: deep black housing, faceted reflectors, and clear outer lens.
+    const l=mirrorPoly(lamp,s),li=inset(l,.935);
+    const headliner=new THREE.MeshPhysicalMaterial({color:0x121619,metalness:.2,roughness:.30,side:THREE.DoubleSide});
+    const chromeReflector=new THREE.MeshPhysicalMaterial({color:0x839099,metalness:.78,roughness:.22,side:THREE.DoubleSide});
+    face(frontBumper,l,[li],headliner,true,.004);
+    face(frontBumper,li,[],dark,true,-.032);
+    const projectorGlass=new THREE.MeshPhysicalMaterial({color:0x8a9ca9,metalness:.23,roughness:.10,clearcoat:1,side:THREE.DoubleSide});
+    const arrowMat=new THREE.MeshPhysicalMaterial({color:0xf7fbff,emissive:0xe6f3ff,emissiveIntensity:.64,roughness:.22,side:THREE.DoubleSide});
+    for(const [z0,y] of [[.480,.786],[.655,.798]]){
       const z=z0*s;
-      const proj=ellipsoid(frontBumper,[.014,.022,.034],[frontX(z,y)-.004,y,z],headliner);proj.rotation.y=-s*.35;
-      const optic=ellipsoid(frontBumper,[.010,.015,.018],[frontX(z,y)+.009,y,z],projectorGlass);optic.rotation.y=-s*.35;
-      // Arrowhead graphics are thin angled vertical guides rather than circles or U-shapes.
-      const arrow=mirrorPoly([[z0-.057,y+.030],[z0-.046,y+.029],[z0-.027,y-.015],[z0-.010,y-.009],[z0-.026,y-.030],[z0-.040,y-.027]],s);
-      face(frontBumper,arrow,[],arrowMat,true,.016);
-      lineOnFace(frontBumper,mirrorPoly([[z0-.052,y+.028],[z0-.035,y-.020],[z0-.015,y-.010]],s),.002,led,true,.017,false);
-      const surround=mirrorPoly([[z0-.004,y+.019],[z0+.039,y+.013],[z0+.045,y-.015],[z0+.004,y-.022]],s);
-      lineOnFace(frontBumper,surround,.0018,satin,true,.002,false);
+      const surround=mirrorPoly(filletPoly([[z0-.055,y+.021],[z0+.057,y+.024],[z0+.066,y-.016],[z0-.048,y-.023]],.15,4),s);
+      const insideSurround=inset(surround,.78);
+      face(frontBumper,surround,[insideSurround],chromeReflector,true,-.011);
+      face(frontBumper,insideSurround,[],headliner,true,-.013);
+      const proj=ellipsoid(frontBumper,[.013,.019,.029],[frontX(z,y)-.003,y,z],headliner);proj.rotation.y=-s*.42;
+      const optic=ellipsoid(frontBumper,[.009,.013,.021],[frontX(z,y)+.006,y,z],projectorGlass);optic.rotation.y=-s*.42;
+      const arrow=mirrorPoly(filletPoly([[z0-.063,y+.038],[z0-.050,y+.035],[z0-.030,y-.013],[z0-.007,y-.006],[z0-.022,y-.031],[z0-.042,y-.028]],.08,3),s);
+      face(frontBumper,arrow,[],arrowMat,true,.014);
+      // Bright internal edge on the tapered light guide.
+      lineOnFace(frontBumper,mirrorPoly([[z0-.058,y+.035],[z0-.036,y-.019],[z0-.014,y-.009]],s),.0021,led,true,.017,false);
     }
-    // Narrow metallic upper trim, following the swept lamp boundary.
-    lineOnFace(frontBumper,mirrorPoly([[.34,.797],[.48,.834],[.64,.844],[.77,.827]],s),.0019,bright,true,.010,false);
-    face(frontBumper,li,[],lens,true,.023);
+    const brow=mirrorPoly([[.382,.797],[.477,.829],[.603,.843],[.727,.836],[.799,.819]],s);
+    lineOnFace(frontBumper,brow,.0026,chromeReflector,true,.013,false);
+    const lowerLight=mirrorPoly([[.408,.765],[.510,.750],[.640,.748],[.731,.765]],s);
+    lineOnFace(frontBumper,lowerLight,.002,chromeReflector,true,.009,false);
+    // A slightly convex, clear lens preserves the appearance of the actual optics.
+    const clearLens=new THREE.MeshPhysicalMaterial({color:0xb3c4d1,metalness:.02,roughness:.12,transparent:true,opacity:.17,clearcoat:1,clearcoatRoughness:.10,depthWrite:false,side:THREE.DoubleSide});
+    face(frontBumper,li,[],clearLens,true,.025);
     // Small amber reflector by the outside front wheel.
-    const refl=mirrorPoly([[.867,.523],[.870,.575],[.878,.576],[.880,.522]],s);
+    const refl=mirrorPoly([[.850,.524],[.854,.581],[.859,.581],[.856,.524]],s);
     face(frontBumper,refl,[],new THREE.MeshStandardMaterial({color:0xa96a25,roughness:.28,side:THREE.DoubleSide}),true,.008);
   }
   // Carbon lower lip and rear tail-light/diffuser assemblies.
   surface(frontBumper,80,5,(u,v)=>{
-    const z=smooth(-.826,.826,u),y=.207+.022*Math.pow(Math.abs(z)/.826,3);
-    return [frontX(z,y)+(.025+.016*Math.pow(Math.abs(z)/.826,4))*v,y-.018*v,z];
+    const z=smooth(-.828,.828,u),y=.202+.018*Math.pow(Math.abs(z)/.828,4);
+    return [frontX(z,y)+(.026+.020*Math.pow(Math.abs(z)/.828,5))*v,y-.019*v,z];
   },carbon);
   const rearOutline=[[-.825,.244],[-.873,.37],[-.884,.54],[-.849,.844],[-.68,.873],[0,.893],[.68,.873],[.849,.844],[.884,.54],[.873,.37],[.825,.244],[0,.222]];
   const rearLight=rounded([[.235,.805],[.395,.835],[.638,.846],[.767,.838],[.807,.815],[.789,.786],[.631,.768],[.414,.778]],54);
@@ -492,7 +574,7 @@
     return [endX(x,z),belt(x)+.033*(1-v)+.012,z];
   },carbon);
   // Small blue/white roundel, flat against the hood rather than a raised ornament.
-  const badgePos=topPoint(2.29,0,'hood');badgePos[1]+=.002;
+  const badgePos=topPoint(2.31,0,'hood');badgePos[1]+=.0025;
   const badge=mesh(hoodPanel,new THREE.CircleGeometry(.026,32),dark,badgePos,[-Math.PI/2,0,0]);
   for(let q=0;q<4;q++){
     const m=mesh(hoodPanel,new THREE.CircleGeometry(.019,12,q*Math.PI/2,Math.PI/2),new THREE.MeshStandardMaterial({color:q%2?0xe7e9e8:0x246aa4,metalness:.25,roughness:.25}),[badgePos[0],badgePos[1]+.001,badgePos[2]],[-Math.PI/2,0,0]);
@@ -581,10 +663,10 @@
     for(let q=0;q<4;q++)mesh(w,new THREE.CircleGeometry(.017,12,q*Math.PI/2,Math.PI/2),new THREE.MeshStandardMaterial({color:q%2?0xdfe5e7:0x246aa4}),[0,0,s*(half-.014)],[0,s<0?Math.PI:0,0]);
   }
   function engineRotorMaterial(){return satin;}
-  return {wheelParts,brakeParts};
+  return {wheelParts,brakeParts,interiorEnvelope};
 }
     const carbon = new THREE.MeshPhysicalMaterial({color:0x111418,metalness:.23,roughness:.42,clearcoat:.24,side:THREE.DoubleSide});
-    const {wheelParts,brakeParts} = buildExterior(THREE, body, leftSkin, rightSkin, leftDoor, rightDoor, roofPanel, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, silver, carbon, black, glass, alloy, rubber, red, lightMat);
+    const {wheelParts,brakeParts,interiorEnvelope} = buildExterior(THREE, body, leftSkin, rightSkin, leftDoor, rightDoor, roofPanel, cabin, hoodPanel, frontBumper, rearBumper, deckLid, wheels, mesh, beam, cylinder, silver, carbon, black, glass, alloy, rubber, red, lightMat);
 
     // Body-in-white and underbody are built after the contour utilities are defined.
     function detailTools(THREE,mesh){
@@ -1052,8 +1134,8 @@
   }
 }
     const detail=detailTools(THREE,mesh);
-    const structuralSteel=new THREE.MeshStandardMaterial({color:0x626a70,metalness:.72,roughness:.42,side:THREE.DoubleSide});
-    const sheetSteel=new THREE.MeshStandardMaterial({color:0x444c52,metalness:.63,roughness:.49,side:THREE.DoubleSide});
+    const structuralSteel=new THREE.MeshStandardMaterial({color:0x50565c,metalness:.72,roughness:.42,side:THREE.DoubleSide});
+    const sheetSteel=new THREE.MeshStandardMaterial({color:0x3b4249,metalness:.63,roughness:.49,side:THREE.DoubleSide});
     const flangeSteel=new THREE.MeshStandardMaterial({color:0x858b8e,metalness:.76,roughness:.45,side:THREE.DoubleSide});
     buildStructure(THREE,detail,{body,chassis,frontSubframe,rearSubframe},{steel:structuralSteel,stamped:sheetSteel,edge:flangeSteel,fastener:alloy,dark:black},mesh,cylinder);
     // Sculpted leather bucket seats with independently modelled cushions, bolsters and headrests.
@@ -1238,7 +1320,33 @@
       for(const child of [...g.children])inner.add(child);
       inner.scale.set(sx,sy,sz);inner.position.y=dy;g.add(inner);
     }
-    // Structural floor, subframes and body-in-white use final metre-scale coordinates.
+    // Fit the structural frame to the real outer surface. The earlier nominal rail widths
+    // caused the sills and B pillars to emerge through the sculpted door skin.
+    function fitStructuralEnvelope(group,scaleZ,margin,roofDrop=0){
+      group.updateMatrixWorld(true);
+      const point=new THREE.Vector3(),inverse=new THREE.Matrix4();
+      group.traverse(m=>{
+        if(!m.isMesh||!m.geometry)return;
+        // Never modify a shared primitive geometry in place.
+        m.geometry=m.geometry.clone();
+        inverse.copy(m.matrixWorld).invert();
+        const p=m.geometry.attributes.position;
+        for(let i=0;i<p.count;i++){
+          point.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);
+          point.z*=scaleZ;
+          if(point.y>.96)point.y-=roofDrop*Math.min(1,(point.y-.96)/.28);
+          const safe=interiorEnvelope(point.x,point.y,point.z,margin);
+          point.set(...safe).applyMatrix4(inverse);
+          p.setXYZ(i,point.x,point.y,point.z);
+        }
+        p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere();
+      });
+    }
+    fitStructuralEnvelope(body,.875,.033,.022);
+    fitStructuralEnvelope(chassis,.89,.040,0);
+    fitStructuralEnvelope(frontSubframe,.95,.035,0);
+    fitStructuralEnvelope(rearSubframe,.95,.035,0);
+    // Roof/frame structure remains real geometry for the exploded view.
     // Detailed engine, cover, turbos, timing drive and intake already use final vehicle coordinates.
     fit(gearbox,.50,.035,.9);
     fit(shaft,.51,.025);
@@ -1253,7 +1361,7 @@
     for(const part of [cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac])fit(part,.48,.045,.85);
     // Technical exploded plate. Modelled assemblies retain scale and orientation.
     // Orthographic projection means the measured screen-plane bounds do not change with zoom.
-    const normal=new THREE.Vector3(5.7,2.65,-7.4).normalize();
+    const normal=new THREE.Vector3(6.25,2.80,-7.0).normalize();
     const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal).normalize();
     const up=new THREE.Vector3().crossVectors(normal,right).normalize();
     const cornerNames=['rear left','rear right','front left','front right'];
@@ -1384,7 +1492,7 @@
         y1=Math.max(y1,b.y1+dy);
       }
       const cx=(x0+x1)/2,cy=(y0+y1)/2;
-      const viewH=Math.max((y1-y0)*1.10,(x1-x0)*1.10/aspect)+.18;
+      const viewH=Math.max((y1-y0)*1.15,(x1-x0)*1.15/aspect)+.22;
       const viewW=viewH*aspect;
       camera.left=-viewW/2;camera.right=viewW/2;camera.top=viewH/2;camera.bottom=-viewH/2;
       const target=new THREE.Vector3().addScaledVector(right,cx).addScaledVector(up,cy);
