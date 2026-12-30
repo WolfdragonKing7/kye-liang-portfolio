@@ -88,144 +88,110 @@
       return mesh(parent,g,material,[0,0,z]);
     }
 
-    // Sculpted lower body and separate upper greenhouse.
-    const shellShape=new THREE.Shape();
-    shellShape.moveTo(-2.35,.66);
-    shellShape.lineTo(-2.18,1.02);
-    shellShape.lineTo(-1.55,1.18);
-    shellShape.lineTo(-.9,1.22);
-    shellShape.lineTo(.65,1.22);
-    shellShape.lineTo(1.55,1.12);
-    shellShape.lineTo(2.18,.94);
-    shellShape.lineTo(2.34,.72);
-    shellShape.lineTo(2.20,.56);
-    shellShape.lineTo(1.92,.56);
-    shellShape.quadraticCurveTo(1.84,1.12,1.42,1.12);
-    shellShape.quadraticCurveTo(1.00,1.12,.92,.56);
-    shellShape.lineTo(-.96,.56);
-    shellShape.quadraticCurveTo(-1.04,1.12,-1.43,1.12);
-    shellShape.quadraticCurveTo(-1.83,1.12,-1.92,.56);
-    shellShape.lineTo(-2.20,.56);
-    shellShape.closePath();
-    const shellGeo=new THREE.ExtrudeGeometry(shellShape,{depth:1.86,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:24});
-    shellGeo.translate(0,0,-.93);
-    mesh(body,shellGeo,silver,[0,0,0]);
-    // Front/rear fascia and hood/trunk surfacing.
-    box(body,[1.28,.07,1.72],silver,[1.42,1.18,0]);
-    box(body,[.72,.06,1.72],silver,[-1.83,1.12,0]);
-    box(body,[.34,.28,1.86],darkPaint,[2.22,.76,0]);
-    box(body,[.26,.24,1.86],darkPaint,[-2.24,.78,0]);
-    // Side skirts and rocker panels.
-    for(const z of [-.91,.91]) box(body,[2.95,.12,.09],darkPaint,[0,.56,z]);
-    // Cabin silhouette, roof and tinted glazing.
-    profile(cabin,[[-1.48,1.16],[-1.05,1.78],[-.7,1.96],[.55,1.96],[1.2,1.2]],1.48,silver,0,.035);
-    profile(cabin,[[-1.27,1.29],[-.91,1.72],[-.65,1.83],[-.05,1.83],[-.05,1.3]],1.50,glass,0,.015);
-    profile(cabin,[ [.05,1.3],[.05,1.83],[.5,1.83],[1.02,1.29] ],1.50,glass,0,.015);
-    // Window pillars and roof trim.
-    for(const z of [-.77,.77]){
-      beam(cabin,[-1.28,1.28,z],[-.94,1.75,z],.035,darkPaint);
-      beam(cabin,[-.02,1.29,z],[-.02,1.88,z],.035,darkPaint);
-      beam(cabin,[.98,1.28,z],[.55,1.88,z],.035,darkPaint);
-      beam(cabin,[-.65,1.94,z],[.53,1.94,z],.025,alloy);
+    // G82 M4 coupe exterior: continuous low body, long hood, fastback roof and broad quarters.
+    const grilleMat = new THREE.MeshStandardMaterial({color:0x080d11,metalness:.25,roughness:.38});
+    const carbon = new THREE.MeshStandardMaterial({color:0x11191e,metalness:.48,roughness:.3});
+    const trim = new THREE.MeshStandardMaterial({color:0x78858b,metalness:.85,roughness:.22});
+    const bodyShape = new THREE.Shape();
+    bodyShape.moveTo(-2.34,.58);
+    bodyShape.lineTo(-2.32,.91);
+    bodyShape.quadraticCurveTo(-2.18,1.10,-1.78,1.14);
+    bodyShape.lineTo(-1.52,1.16);
+    bodyShape.quadraticCurveTo(-1.42,1.17,-1.34,.96);
+    bodyShape.quadraticCurveTo(-1.24,.62,-.96,.62);
+    bodyShape.quadraticCurveTo(-.68,.62,-.58,.96);
+    bodyShape.quadraticCurveTo(-.50,1.18,-.30,1.18);
+    bodyShape.lineTo(.94,1.18);
+    bodyShape.quadraticCurveTo(1.10,1.18,1.18,.96);
+    bodyShape.quadraticCurveTo(1.30,.62,1.58,.62);
+    bodyShape.quadraticCurveTo(1.86,.62,1.98,.96);
+    bodyShape.quadraticCurveTo(2.05,1.12,2.22,1.08);
+    bodyShape.lineTo(2.36,.94);
+    bodyShape.lineTo(2.31,.64);
+    bodyShape.lineTo(2.02,.57);
+    bodyShape.lineTo(-2.05,.57);
+    bodyShape.closePath();
+    const shell = new THREE.ExtrudeGeometry(bodyShape,{depth:1.92,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.075,bevelThickness:.055,curveSegments:20});
+    shell.translate(0,0,-.96);
+    mesh(body,shell,silver,[0,0,0]);
+
+    // Sculpted hood and rear deck surfaces follow the coupe's falling nose and tail.
+    const hoodShape=new THREE.Shape();
+    hoodShape.moveTo(.62,1.16); hoodShape.quadraticCurveTo(1.55,1.20,2.30,.94);
+    hoodShape.lineTo(2.23,.99); hoodShape.quadraticCurveTo(1.50,1.25,.62,1.23); hoodShape.closePath();
+    mesh(body,new THREE.ExtrudeGeometry(hoodShape,{depth:1.72,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.025}),silver,[0,0,0]);
+    const deckShape=new THREE.Shape();
+    deckShape.moveTo(-2.30,.93); deckShape.quadraticCurveTo(-1.92,1.13,-1.25,1.15);
+    deckShape.lineTo(-1.28,1.19); deckShape.quadraticCurveTo(-2.0,1.18,-2.30,.99); deckShape.closePath();
+    mesh(body,new THREE.ExtrudeGeometry(deckShape,{depth:1.70,bevelEnabled:true,bevelSegments:3,bevelSize:.025,bevelThickness:.02}),silver);
+
+    // Low, swept greenhouse with sloping A- and C-pillars.
+    profile(cabin,[[-1.42,1.14],[-1.08,1.62],[-.70,1.82],[.43,1.82],[1.14,1.17]],1.50,silver,0,.045);
+    profile(cabin,[[-1.27,1.25],[-.98,1.61],[-.66,1.74],[-.08,1.74],[-.08,1.27]],1.505,glass,0,.012);
+    profile(cabin,[[.04,1.27],[.04,1.74],[.40,1.74],[.99,1.27]],1.505,glass,0,.012);
+    for(const z of [-.765,.765]){
+      beam(cabin,[-1.27,1.25,z],[-.98,1.62,z],.026,carbon);
+      beam(cabin,[.99,1.25,z],[.40,1.78,z],.03,carbon);
+      beam(cabin,[-.62,1.81,z],[.39,1.81,z],.022,carbon);
+      beam(cabin,[-.03,1.27,z],[-.03,1.76,z],.018,carbon);
     }
-    // Mirrors, door handles, front lamps and rear lamps.
+    // Door glass divider, mirror housings and flush handles.
     for(const z of [-.98,.98]){
-      beam(body,[-.78,1.24,z],[-.7,1.42,z*1.1],.035,darkPaint);
-      mesh(body,new THREE.SphereGeometry(.12,20,12),silver,[-.69,1.43,z*1.1]);
-      box(body,[.23,.025,.025],darkPaint,[-.38,1.12,z*1.01]);
+      beam(body,[-.78,1.18,z],[-.72,1.39,z*1.06],.035,carbon);
+      mesh(body,new THREE.SphereGeometry(.105,20,12),silver,[-.70,1.40,z*1.06]);
+      box(body,[.18,.025,.025],carbon,[-.36,1.10,z*1.012]);
+      beam(body,[-.70,.68,z*1.005],[.64,.68,z*1.005],.008,trim);
+      box(body,[.32,.18,.045],carbon,[.95,.93,z*1.005]);
+      for(let j=0;j<3;j++) box(body,[.22,.012,.018],trim,[.95,.89+j*.045,z*1.03]);
+      box(body,[2.55,.10,.10],carbon,[.02,.53,z*1.01]);
     }
-    box(body,[.36,.075,.06],lightMat,[2.15,.99,-.72]);
-    box(body,[.36,.075,.06],lightMat,[2.15,.99,.72]);
-    box(body,[.30,.075,.06],red,[-2.17,.98,-.72]);
-    box(body,[.30,.075,.06],red,[-2.17,.98,.72]);
-    // Front grille and lower intake detail.
-    box(body,[.12,.36,.62],black,[2.36,.76,0]);
-    for(let i=0;i<7;i++) box(body,[.018,.31,.012],alloy,[2.43,.76,-.27+i*.09]);
-    box(body,[.08,.11,1.15],black,[2.37,.57,0]);
-    // Rear diffuser and exhaust outlets.
-    box(body,[.16,.13,1.34],black,[-2.34,.57,0]);
-
-
-
-    // G82 M4 Competition xDrive exterior details: twin kidney grille, sculpted hood,
-    // bumper intakes, fender arches, side gills, rear lamps and diffuser.
-    const grilleMat = new THREE.MeshStandardMaterial({color:0x080d11,metalness:.35,roughness:.42});
-    const carbon = new THREE.MeshStandardMaterial({color:0x10171b,metalness:.62,roughness:.31});
-    const trim = new THREE.MeshStandardMaterial({color:0x65747c,metalness:.88,roughness:.2});
-    function kidney(zc){
-      const sh=new THREE.Shape();
-      sh.moveTo(-.13,-.24); sh.quadraticCurveTo(-.22,-.20,-.20,-.08);
-      sh.lineTo(-.17,.17); sh.quadraticCurveTo(-.15,.27,-.05,.28);
-      sh.lineTo(.05,.28); sh.quadraticCurveTo(.15,.27,.17,.17);
-      sh.lineTo(.20,-.08); sh.quadraticCurveTo(.22,-.20,.13,-.24); sh.closePath();
-      const m=mesh(body,new THREE.ShapeGeometry(sh,24),grilleMat,[2.455,.80,zc],[0,Math.PI/2,0]);
-      m.scale.set(1.02,1.02,1);
-      for(let i=0;i<5;i++) beam(body,[2.47,.62+i*.085,zc-.15],[2.47,.62+i*.085,zc+.15],.009,trim);
-    }
-    kidney(-.225); kidney(.225);
-    // Deep front air curtains and broad lower intake.
-    for(const z of [-.72,.72]){
-      box(body,[.11,.31,.36],grilleMat,[2.39,.69,z]);
-      for(let i=0;i<4;i++) beam(body,[2.45,.57+i*.07,z-.13],[2.45,.57+i*.07,z+.13],.008,trim);
-      box(body,[.12,.23,.045],carbon,[2.40,.84,z*1.17]);
-    }
-    box(body,[.16,.09,1.60],carbon,[2.43,.48,0]);
-    box(body,[.10,.045,1.78],carbon,[2.47,.43,0]);
-    // Hood power dome, outer creases and functional-looking heat-extractor vents.
-    box(body,[1.05,.055,.66],silver,[1.58,1.245,0]);
-    for(const z of [-.53,.53]){
-      beam(body,[2.16,1.22,z],[.88,1.27,z*.82],.018,alloy);
-      box(body,[.36,.025,.12],carbon,[1.05,1.29,z*.72]);
-      for(let j=0;j<3;j++) box(body,[.23,.012,.012],trim,[1.05,1.307,z*.72-.035+j*.035]);
-    }
-    // Headlamp housings with twin LED signatures.
-    for(const z of [-.69,.69]){
-      const lamp=box(body,[.09,.16,.43],black,[2.40,1.03,z]);
-      lamp.rotation.x=z<0?-.12:.12;
-      for(let j=0;j<2;j++){
-        const led=box(body,[.025,.035,.31],lightMat,[2.455,1.045,z-.075+j*.15]);
-        led.rotation.x=z<0?-.12:.12;
-      }
-    }
-    // Front wheel-arch lips and muscular rear-quarter flares.
+    // Wide rear haunches and subtle wheel-arch lips.
     function arch(parent,x,z,r,material){
       const pts=[];
-      for(let i=0;i<=24;i++){
-        const a=Math.PI*i/24;
-        pts.push(new THREE.Vector3(x+Math.cos(a)*r,.57+Math.sin(a)*r,z));
+      for(let i=0;i<=28;i++){const a=Math.PI*i/28;pts.push(new THREE.Vector3(x+Math.cos(a)*r,.59+Math.sin(a)*r,z));}
+      return mesh(parent,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),56,.025,8,false),material);
+    }
+    for(const x of [-1.42,1.42]) for(const z of [-.965,.965]) arch(body,x,z,.56,carbon);
+    // BMW vertical kidney grille: two tall, close-set openings integrated into the nose.
+    function kidney(zc){
+      const sh=new THREE.Shape();
+      sh.moveTo(-.12,-.28); sh.quadraticCurveTo(-.19,-.27,-.19,-.14);
+      sh.lineTo(-.17,.20); sh.quadraticCurveTo(-.16,.29,-.07,.30);
+      sh.lineTo(.07,.30); sh.quadraticCurveTo(.16,.29,.17,.20);
+      sh.lineTo(.19,-.14); sh.quadraticCurveTo(.19,-.27,.12,-.28); sh.closePath();
+      const g=new THREE.ShapeGeometry(sh,24);
+      const m=mesh(body,g,grilleMat,[2.365,.78,zc],[0,Math.PI/2,0]);
+      m.scale.set(.92,.92,1);
+      for(let i=0;i<6;i++) beam(body,[2.39,.55+i*.085,zc-.14],[2.39,.55+i*.085,zc+.14],.008,trim);
+    }
+    kidney(-.205); kidney(.205);
+    // Headlight assemblies sit outboard of the grille, narrow and swept back.
+    for(const z of [-.70,.70]){
+      const lamp=box(body,[.075,.13,.43],black,[2.32,.99,z]);
+      lamp.rotation.x=z<0?-.13:.13;
+      for(let j=0;j<2;j++){
+        const led=box(body,[.018,.022,.32],lightMat,[2.365,1.015,z-.075+j*.15]);
+        led.rotation.x=z<0?-.13:.13;
       }
-      const curve=new THREE.CatmullRomCurve3(pts);
-      return mesh(parent,new THREE.TubeGeometry(curve,48,.035,8,false),material);
+      box(body,[.10,.27,.30],carbon,[2.31,.70,z*1.12]);
+      for(let j=0;j<3;j++) box(body,[.025,.018,.22],trim,[2.37,.61+j*.065,z*1.12]);
     }
-    for(const x of [-1.42,1.42]) for(const z of [-.96,.96]){
-      arch(body,x,z,.57,darkPaint);
-      arch(body,x,z*1.015,.535,silver);
-    }
-    // M side gills, door shut-lines and flush handles.
-    for(const z of [-.96,.96]){
-      box(body,[.40,.30,.045],carbon,[.94,.98,z]);
-      for(let j=0;j<3;j++) box(body,[.25,.018,.05],trim,[.94,.91+j*.065,z*1.025]);
-      beam(body,[.18,.62,z*1.015],[-.72,.62,z*1.015],.009,trim);
-      box(body,[.18,.025,.025],alloy,[-.34,1.08,z*1.015]);
-      box(body,[2.15,.07,.10],carbon,[.05,.52,z*1.01]);
-    }
-    // Rear LED light bars, trunk lip spoiler and sculpted bumper details.
-    for(const z of [-.68,.68]){
-      box(body,[.10,.13,.40],red,[-2.36,1.00,z]);
-      box(body,[.035,.035,.34],lightMat,[-2.42,1.04,z]);
-    }
-    box(body,[.28,.055,1.22],silver,[-1.94,1.16,0]);
-    box(body,[.12,.07,1.58],carbon,[-2.35,.52,0]);
-    for(let i=0;i<7;i++) box(body,[.20,.13,.035],carbon,[-2.28,.48,-.50+i*.167]);
-    // Quad exhaust outlets (two per side), finished in dark stainless steel.
+    // Front splitter, side air curtains, rear diffuser and integrated quad outlets.
+    box(body,[.12,.055,1.72],carbon,[2.38,.48,0]);
     for(const z of [-.57,-.39,.39,.57]){
-      cylinder(body,.068,.068,.14,trim,[-2.45,.66,z],[Math.PI/2,0,0],28);
-      cylinder(body,.050,.050,.145,black,[-2.46,.66,z],[Math.PI/2,0,0],28);
+      cylinder(body,.065,.065,.12,trim,[-2.39,.66,z],[Math.PI/2,0,0],28);
+      cylinder(body,.047,.047,.125,black,[-2.40,.66,z],[Math.PI/2,0,0],28);
     }
-    // Carbon-fibre roof panel, mirror caps and rear-view glass.
-    box(cabin,[1.02,.045,1.36],carbon,[-.12,1.96,0]);
-    for(const z of [-1.02,1.02]){
-      box(body,[.30,.10,.18],carbon,[-.70,1.43,z]);
+    box(body,[.12,.10,1.48],carbon,[-2.31,.53,0]);
+    for(let i=0;i<6;i++) box(body,[.18,.11,.025],black,[-2.25,.49,-.48+i*.192]);
+    // Trunk lip, restrained hood creases, side skirts and carbon roof.
+    box(body,[.22,.045,1.28],carbon,[-1.98,1.13,0]);
+    for(const z of [-.53,.53]) beam(body,[2.17,1.02,z],[.80,1.20,z*.83],.012,trim);
+    for(const z of [-.96,.96]) box(body,[2.65,.09,.09],carbon,[0,.54,z]);
+    box(cabin,[1.0,.025,1.34],carbon,[-.13,1.835,0]);
+    for(const z of [-.68,.68]){
+      box(body,[.10,.11,.38],red,[-2.34,.99,z]);
+      box(body,[.035,.025,.32],lightMat,[-2.39,1.02,z]);
     }
 
     // Chassis floor, rails, crossmembers.
@@ -417,9 +383,9 @@
       cabin.position.y=p*1.95;
       chassis.position.y=-p*.62;
       interior.position.y=p*1.85;
-      systems.position.y=-p*.82;
+      systems.position.y=-.30-p*.82;
       systems.position.x=p*.10;
-      engine.position.y=-p*1.25; engine.position.x=.72*p;
+      engine.position.y=-.30-p*1.25; engine.position.x=.72*p;
       gearbox.position.y=-p*1.42; gearbox.position.x=-.18-p*.22;
       shaft.position.y=-p*1.7; shaft.position.z=p*.55;
       differential.position.y=-p*1.35; differential.position.x=-1.72-p*.45;
