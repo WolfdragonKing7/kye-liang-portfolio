@@ -54,3 +54,16 @@ footer{color:#91a6b4;border-top:1px solid #ffffff24}
  .project-photo img,.project-card.wide .project-photo img,.project-data-plate{height:245px}
  .project-detail-photo{margin:18px 0}
 }
+
+/* WordPress Posts archive and About portrait */
+.about-layout{display:grid;grid-template-columns:minmax(240px, .78fr) minmax(0,1.2fr);gap:clamp(32px,7vw,90px);align-items:start}
+.about-photo{margin:0;max-width:390px;background:#1c2b36;border:1px solid #ffffff24}
+.about-photo img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.about-copy{max-width:none;margin:0}
+.posts-list{border-top:1px solid #ffffff2c}
+.post-entry{display:grid;grid-template-columns:145px minmax(0,760px);gap:32px;padding:34px 0;border-bottom:1px solid #ffffff2c}
+.post-date{font:10px "IBM Plex Mono",monospace;letter-spacing:.1em;color:#91a6b4;text-transform:uppercase;padding-top:12px}
+.post-entry h2{font-size:clamp(23px,3vw,32px);line-height:1.2;letter-spacing:-.05em;margin:0 0 12px;color:#e8eef2}
+.post-entry p{font-size:14px;color:#aebdc6;line-height:1.8;margin:0 0 15px}
+.post-entry a{font:10px "IBM Plex Mono",monospace;letter-spacing:.1em;color:#a8c2d1;text-transform:uppercase;border-bottom:1px solid #718795;padding-bottom:6px}
+@media(max-width:760px){.about-layout{grid-template-columns:1fr}.about-photo{max-width:320px}.post-entry{grid-template-columns:1fr;gap:8px;padding:27px 0}.post-date{padding:0}}
