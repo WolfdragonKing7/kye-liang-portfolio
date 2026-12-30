@@ -3,25 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Posts and engineering coursework by Kye Liang.">
+<meta name="description" content="Posts, classwork, and project documentation by Kye Liang.">
 <title>Posts — Kye Liang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+.post-entry{display:block;padding:32px 0}
+.post-entry summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:145px minmax(0,1fr);gap:32px;align-items:start}
+.post-entry summary::-webkit-details-marker{display:none}
+.post-entry summary:after{content:"＋";font:20px "IBM Plex Mono",monospace;color:#91b4c9;grid-column:2;grid-row:1;justify-self:end}
+.post-entry[open] summary:after{content:"−"}
+.post-entry summary .post-heading{padding-right:40px}
+.post-entry h2{font-size:clamp(23px,3vw,32px);line-height:1.2;letter-spacing:-.05em;margin:0 0 10px;color:#e8eef2}
+.post-entry .post-summary{font-size:14px;color:#aebdc6;line-height:1.8;margin:0}
+.post-content{max-width:780px;margin:28px 0 8px 177px;color:#b9c6ce;font-size:14px;line-height:1.9}
+.post-content p{margin:0 0 18px}
+.post-content img{display:block;max-width:100%;height:auto;margin:22px auto;border:1px solid #ffffff20}
+.post-content figure{margin:22px 0}
+.post-content figcaption{font:10px "IBM Plex Mono",monospace;color:#91a6b4;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+.post-content a{color:#b8d0df;text-decoration:underline;text-underline-offset:3px}
+.post-content pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1218;border:1px solid #ffffff20;padding:18px;color:#dce5ea;font:12px "IBM Plex Mono",monospace}
+@media(max-width:760px){.post-entry summary{grid-template-columns:1fr;gap:8px}.post-entry summary:after{grid-column:1;grid-row:1;justify-self:end}.post-content{margin:22px 0 0}}
+</style>
 </head>
 <body>
 <div class="topline"></div>
-<header><a class="brand" href="index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html">Posts</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></header>
+<header><a class="brand" href="index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav><a href="index.html">Home</a><a href="projects.html">Projects</a><a class="active" href="blog.html">Posts</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></header>
 <main class="wrap inner">
 <div class="eyebrow">WRITING / COURSEWORK / UPDATES</div>
 <h1 class="page-title">Notes &amp;<br><span class="outline">posts.</span></h1>
-<p class="lede">A collection of class assignments, engineering reflections, and other posts originally published on my WordPress site.</p>
+<p class="lede">Class assignments, engineering reflections, and project documentation. Open a post to read it here.</p>
 <div class="posts-list">
-<article class="post-entry"><time class="post-date" datetime="2024-10-28">OCT 28, 2024</time><div><h2>Scientific Method vs Engineering Design Process</h2><p>A Venn diagram comparing the similarities and differences between the Scientific Method and the Engineering Design Process.</p><a href="https://kyeliang.wordpress.com/2024/10/28/scientific-method-vs-engineering-design-process/" target="_blank" rel="noreferrer">READ ORIGINAL POST ↗</a></div></article>
-<article class="post-entry"><time class="post-date" datetime="2024-10-22">OCT 22, 2024</time><div><h2>Halloween Laser Cut Wooden Lantern</h2><p>A class project documenting the design and laser-cutting process for a wooden Halloween lantern.</p><a href="https://kyeliang.wordpress.com/2024/10/22/laser-engraving/" target="_blank" rel="noreferrer">READ ORIGINAL POST ↗</a></div></article>
-<article class="post-entry"><time class="post-date" datetime="2024-10-07">OCT 7, 2024</time><div><h2>Hispanic Heritage Month</h2><p>A post about physicist Luis Walter Alvarez and his contributions to science.</p><a href="https://kyeliang.wordpress.com/2024/10/07/hispanic-heritage-month/" target="_blank" rel="noreferrer">READ ORIGINAL POST ↗</a></div></article>
-<article class="post-entry"><time class="post-date" datetime="2024-10-07">OCT 7, 2024</time><div><h2>Introduction to Arduino</h2><p>An introduction to Arduino fundamentals, including wires, LEDs, RGB LEDs, sensors, and basic electronics.</p><a href="https://kyeliang.wordpress.com/2024/10/07/introduction-to-arduino/" target="_blank" rel="noreferrer">READ ORIGINAL POST ↗</a></div></article>
-<article class="post-entry"><time class="post-date" datetime="2024-10-02">OCT 2, 2024</time><div><h2>SMART Goals</h2><p>A post about setting goals using the SMART framework.</p><a href="https://kyeliang.wordpress.com/2024/10/02/smart-goals/" target="_blank" rel="noreferrer">READ ORIGINAL POST ↗</a></div></article>
+<details class="post-entry">
+<summary><time class="post-date" datetime="2024-10-28">OCT 28, 2024</time><div class="post-heading"><h2>Scientific Method vs Engineering Design Process</h2><p class="post-summary">A comparison of the similarities and differences between the Scientific Method and the Engineering Design Process.</p></div></summary>
+<div class="post-content">
+<p>This is my Venn Diagram for the similarities and differences between the Scientific Method and the Engineering Design Process. The Engineering Design process helps ensure that your design works and is strong whereas the Scientific Method uses observations to understand things.</p>
+<p>Below is a Venn-Diagram of the differences and similarities between each process.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/scientific-method-vs.-engineering-design-process-venn-diagram-color-1.png?w=1024" alt="Scientific Method and Engineering Design Process Venn diagram" loading="lazy">
+<p>Mr. Sinde's Engineering Design Process</p><p>Mr Cowhey's Scientific Method</p>
+<p><em>Project Lead The Way</em>. (2016). PLTW. <a href="https://www.pltw.org/" target="_blank" rel="noreferrer">PLTW</a>.</p>
+</div></details>
+<details class="post-entry">
+<summary><time class="post-date" datetime="2024-10-22">OCT 22, 2024</time><div class="post-heading"><h2>Halloween Laser Cut Wooden Lantern</h2><p class="post-summary">A class project using Fusion 360, laser engraving, wood, and hands-on fabrication.</p></div></summary>
+<div class="post-content">
+<p>The Halloween Lantern was one of our first class projects. I started by finding a picture of the Xbox logo on Google and I eventually laser engraved it into the front of my Lantern. The front of the box that has my engraving, both sides, the top, the bottom, and the stem are all connected with nails and wood glue. We used a nail gun in order to nail the parts together and some simple screwdriving to attach the nail and the top together. This project taught me how to use a laser engraving machine, and a nail gun. This project also introduced us to more of the basics of Fusion 360, laser cutting, and graphic designing. Overall, I liked this project as it taught me a lot of new skills and was fun to do with my classmates.</p>
+<p>Click the picture below for the Fusion 360 file.</p>
+<a href="https://a360.co/4hbZdI2" target="_blank" rel="noreferrer"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/liang-kye-lantern-build-10-24-24.png?w=1024" alt="Fusion 360 model of the Halloween lantern" loading="lazy"></a>
+<p>Below are the blueprints for the lantern.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-10-24-144802.png" alt="Lantern blueprints" loading="lazy">
+<p>Modeled in Fusion 360, created with wood, nails, glue, a light and spraypaint.</p>
+<p>These are the pictures of my final results.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/1729800461897.jpg?w=1024" alt="Finished Halloween lantern" loading="lazy">
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/1729800491337.jpg?w=1024" alt="Finished Halloween lantern from another angle" loading="lazy">
+</div></details>
+<details class="post-entry">
+<summary><time class="post-date" datetime="2024-10-07">OCT 7, 2024</time><div class="post-heading"><h2>Hispanic Heritage Month</h2><p class="post-summary">A short biography of physicist Luis Walter Alvarez and his scientific contributions.</p></div></summary>
+<div class="post-content">
+<p>Luis Walter Alvarez (June 13, 1911- September 1, 1988) studied physics at the University of Chicago. He then became a professor of physics in 1945 and professor emeritus in 1978. Alvarez also participated in the development of the atomic bomb at the Los Alamos Scientific laboratory. Later, he helped construct the first proton linear accelerator and also developed the liquid hydrogen bubble chamber.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/image.png?w=739" alt="Image from the Luis Alvarez report" loading="lazy">
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/image-1.png?w=600" alt="Image from the Luis Alvarez report" loading="lazy">
+<p>Britannica, Encyclopaedia. “Luis Alvarez.” <em>Encyclopædia Britannica</em>, Encyclopædia Britannica, inc., 28 Aug. 2024, <a href="https://www.britannica.com/biography/Luis-Alvarez" target="_blank" rel="noreferrer">britannica.com/biography/Luis-Alvarez</a>.</p>
+</div></details>
+<details class="post-entry">
+<summary><time class="post-date" datetime="2024-10-07">OCT 7, 2024</time><div class="post-heading"><h2>Introduction to Arduino</h2><p class="post-summary">An introduction to Arduino components, sensors, an LCD monitor, and basic programming.</p></div></summary>
+<div class="post-content">
+<p>This unit was all about the basics of Arduino. We learned how to use wires, LEDs, RGB LEDs, sensors, piezo buzzers, and more to create amazing projects with the Arduino board. My favorite project was the LCD Monitor Screen to project coded words to show up on the screen. Below is a picture and video of the setup created by hand.</p>
+<p>Below is a 3-Way Venn Diagram that compares all three types of sensors.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/three-set-venn-diagram.png?w=1024" alt="Three-set sensor Venn diagram" loading="lazy">
+<p>Below is a picture of the setup using Tinkercad as my simulator.</p>
+<img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/10/screenshot-2024-11-01-2.36.22-pm.png?w=912" alt="Tinkercad Arduino circuit setup" loading="lazy">
+<p>Below is the code I used to program the LCD Monitor.</p>
+<pre>void setup() {
+  // Initiate the LCD:
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop() {
+  // Print 'Hello World!' on the first line of the LCD:
+  lcd.setCursor(2, 0);
+  lcd.print("Hello World!");
+  lcd.setCursor(2, 1);
+  lcd.print("LCD tutorial");
+}</pre>
+<p><em>Character I2C LCD with Arduino Tutorial (8 Examples)</em>. (2019, February 3). Makerguides.com. <a href="https://www.makerguides.com/character-i2c-lcd-arduino-tutorial/" target="_blank" rel="noreferrer">Makerguides.com</a>.</p>
+<p><em>SparkFun Electronics</em>. (2019). <a href="https://www.sparkfun.com/" target="_blank" rel="noreferrer">SparkFun</a>.</p>
+</div></details>
+<details class="post-entry">
+<summary><time class="post-date" datetime="2024-10-02">OCT 2, 2024</time><div class="post-heading"><h2>SMART Goals</h2><p class="post-summary">A SMART goals assignment, embedded below.</p></div></summary>
+<div class="post-content">
+<iframe src="https://docs.google.com/document/d/e/2PACX-1vRgBPUlKC3uJ-NDi4v8rZh8V1TcW1oDMKKGcE_7lD3sa2fNWY2pka8F3tZct1bQxnyWv5kzbv4_uOBs/pub?embedded=true" title="SMART Goals assignment" width="100%" height="650" style="border:1px solid #ffffff24;background:#fff" loading="lazy"></iframe>
+</div></details>
 </div>
 </main>
 <footer class="wrap"><a class="brand" href="index.html">K<span>.</span> LIANG</a><span>ENGINEERING / PROJECTS / SELC</span><span>© <span class="year"></span> KYE LIANG</span></footer>
