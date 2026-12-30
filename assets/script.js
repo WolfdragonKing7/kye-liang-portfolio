@@ -138,7 +138,17 @@
     mesh(body,new THREE.ExtrudeGeometry(deckShape,{depth:1.70,bevelEnabled:true,bevelSegments:3,bevelSize:.025,bevelThickness:.02}),silver);
 
     // Low, swept greenhouse with sloping A- and C-pillars.
-    profile(cabin,[[-1.42,1.14],[-1.08,1.62],[-.70,1.82],[.43,1.82],[1.14,1.17]],1.50,silver,0,.045);
+    const greenhouseShape=new THREE.Shape();
+    greenhouseShape.moveTo(-1.43,1.15);
+    greenhouseShape.lineTo(-1.20,1.49);
+    greenhouseShape.quadraticCurveTo(-.98,1.78,-.57,1.82);
+    greenhouseShape.lineTo(.28,1.82);
+    greenhouseShape.quadraticCurveTo(.72,1.80,.94,1.52);
+    greenhouseShape.lineTo(1.15,1.17);
+    greenhouseShape.closePath();
+    const greenhouseGeo=new THREE.ExtrudeGeometry(greenhouseShape,{depth:1.50,bevelEnabled:true,bevelSegments:5,bevelSize:.045,bevelThickness:.035,curveSegments:24});
+    greenhouseGeo.translate(0,0,-.75);
+    mesh(cabin,greenhouseGeo,silver,[0,0,0]);
     profile(cabin,[[-1.27,1.25],[-.98,1.61],[-.66,1.74],[-.08,1.74],[-.08,1.27]],1.505,glass,0,.012);
     profile(cabin,[[.04,1.27],[.04,1.74],[.40,1.74],[.99,1.27]],1.505,glass,0,.012);
     for(const z of [-.765,.765]){
@@ -167,13 +177,13 @@
     // BMW vertical kidney grille: two tall, close-set openings integrated into the nose.
     function kidney(zc){
       const sh=new THREE.Shape();
-      sh.moveTo(-.12,-.28); sh.quadraticCurveTo(-.19,-.27,-.19,-.14);
-      sh.lineTo(-.17,.20); sh.quadraticCurveTo(-.16,.29,-.07,.30);
-      sh.lineTo(.07,.30); sh.quadraticCurveTo(.16,.29,.17,.20);
-      sh.lineTo(.19,-.14); sh.quadraticCurveTo(.19,-.27,.12,-.28); sh.closePath();
+      sh.moveTo(-.15,-.30); sh.quadraticCurveTo(-.22,-.29,-.22,-.17);
+      sh.lineTo(-.19,.21); sh.quadraticCurveTo(-.18,.31,-.08,.32);
+      sh.lineTo(.08,.32); sh.quadraticCurveTo(.18,.31,.19,.21);
+      sh.lineTo(.22,-.17); sh.quadraticCurveTo(.22,-.29,.15,-.30); sh.closePath();
       const g=new THREE.ShapeGeometry(sh,24);
       const m=mesh(body,g,grilleMat,[2.365,.78,zc],[0,Math.PI/2,0]);
-      m.scale.set(.92,.92,1);
+      m.scale.set(1.08,1.0,1);
       for(let i=0;i<6;i++) beam(body,[2.39,.55+i*.085,zc-.14],[2.39,.55+i*.085,zc+.14],.008,trim);
     }
     kidney(-.205); kidney(.205);
@@ -182,9 +192,11 @@
       const lamp=box(body,[.075,.13,.43],black,[2.32,.99,z]);
       lamp.rotation.x=z<0?-.13:.13;
       for(let j=0;j<2;j++){
-        const led=box(body,[.018,.022,.32],lightMat,[2.365,1.015,z-.075+j*.15]);
-        led.rotation.x=z<0?-.13:.13;
+        const led=box(body,[.018,.18,.045],lightMat,[2.372,1.005,z-.105+j*.17]);
+        led.rotation.x=z<0?-.10:.10;
       }
+      // Dark projector housings behind the vertical daytime-running-light blades.
+      for(let j=0;j<2;j++) box(body,[.025,.12,.065],grilleMat,[2.35,.995,z-.105+j*.17]);
       box(body,[.10,.27,.30],carbon,[2.31,.70,z*1.12]);
       for(let j=0;j<3;j++) box(body,[.025,.018,.22],trim,[2.37,.61+j*.065,z*1.12]);
     }
@@ -200,7 +212,7 @@
     box(body,[.22,.045,1.28],carbon,[-1.98,1.13,0]);
     for(const z of [-.53,.53]) beam(body,[2.17,1.02,z],[.80,1.20,z*.83],.012,trim);
     for(const z of [-.96,.96]) box(body,[2.65,.09,.09],carbon,[0,.54,z]);
-    box(cabin,[1.0,.025,1.34],carbon,[-.13,1.835,0]);
+    profile(cabin,[[-.62,1.79],[-.48,1.86],[.30,1.86],[.46,1.79]],1.32,carbon,0,.025);
     for(const z of [-.68,.68]){
       box(body,[.10,.11,.38],red,[-2.34,.99,z]);
       box(body,[.035,.025,.32],lightMat,[-2.39,1.02,z]);
@@ -248,6 +260,26 @@
     fuelDoor.scale.set(1.0,.78,1.0);
     beam(body,[-2.12,1.07,-.70],[-2.12,1.07,.70],.008,trim);
 
+    // G82 LCI front bumper: large outer cooling ducts and deep lower center intake.
+    for(const z of [-.70,.70]){
+      const duct=box(body,[.075,.34,.34],grilleMat,[2.365,.66,z]);
+      duct.rotation.x=z<0?-.10:.10;
+      for(let k=0;k<4;k++) box(body,[.025,.018,.27],trim,[2.405,.54+k*.075,z]);
+      // Vertical outer air-curtain blade.
+      beam(body,[2.39,.49,z*1.13],[2.39,.93,z*1.13],.022,carbon);
+    }
+    // Front bumper lower intake spans between the outer ducts.
+    box(body,[.055,.19,.82],grilleMat,[2.39,.53,0]);
+    for(let k=0;k<7;k++) box(body,[.018,.014,.76],trim,[2.425,.46+k*.024,0]);
+    // M-specific side gill behind the front wheel and strong sill extension.
+    for(const z of [-.985,.985]){
+      box(body,[.23,.18,.045],carbon,[.98,.91,z*1.025]);
+      for(let k=0;k<3;k++) beam(body,[1.06,.84+k*.055,z*1.05],[.91,.87+k*.055,z*1.05],.012,trim);
+      box(body,[2.25,.075,.13],carbon,[0,.48,z*1.015]);
+    }
+    // Subtle black M rear lip spoiler and diffuser fins.
+    box(body,[.18,.055,1.25],carbon,[-2.10,1.15,0]);
+    for(let k=0;k<5;k++) box(body,[.20,.14,.025],carbon,[-2.28,.43,-.50+k*.25]);
     // Chassis floor, rails, crossmembers.
     box(chassis,[4.05,.16,1.45],darkPaint,[0,.48,0]);
     for(const z of [-.62,.62]) box(chassis,[3.95,.18,.13],engineMetal,[0,.40,z]);
@@ -453,21 +485,30 @@
       const travel=Math.max(1,stage.offsetHeight-innerHeight);
       progress=clamp(-rect.top/travel,0,1);
       const p=ease(progress);
-      body.position.y=p*1.22; body.position.z=0;
-      cabin.position.y=p*1.95;
-      chassis.position.y=-p*.62;
-      interior.position.y=p*1.85;
-      systems.position.y=-.30-p*.82;
-      systems.position.x=p*.10;
-      engine.position.y=-.30-p*1.25; engine.position.x=.72*p;
-      hoodPanel.position.y=p*1.42; hoodPanel.position.z=0;
-      gearbox.position.y=-p*1.42; gearbox.position.x=-.18-p*.22;
-      shaft.position.y=-p*1.7; shaft.position.z=p*.55;
-      differential.position.y=-p*1.35; differential.position.x=-1.72-p*.45;
-      transferCase.position.y=-p*1.48; transferCase.position.x=p*.18;
-      frontDiff.position.y=-p*1.32; frontDiff.position.x=p*.34;
-      suspension.position.y=-p*.9;
-      wheelParts.forEach((w,i)=>{const q=baseWheelPositions[i]; w.position.x=q.x+(q.x<0?-1:1)*p*.22; w.position.z=q.z+(q.z<0?-1:1)*p*.92; w.position.y=q.y-p*.45;});
+      // Body and roof lift only modestly; all parts stay above the floor.
+      body.position.y=p*.18; body.position.z=0;
+      cabin.position.y=p*.72;
+      chassis.position.y=-p*.10;
+      interior.position.y=p*.78;
+      systems.position.y=-p*.12;
+      systems.position.x=p*.48;
+      systems.position.z=p*.20;
+      engine.position.y=p*.18; engine.position.x=.72*p; engine.position.z=0;
+      hoodPanel.position.y=p*.56; hoodPanel.position.z=0;
+      gearbox.position.y=0; gearbox.position.x=-.18-p*.62;
+      shaft.position.y=0; shaft.position.x=-p*.72; shaft.position.z=p*.18;
+      differential.position.y=0; differential.position.x=-1.72-p*.58;
+      transferCase.position.y=0; transferCase.position.x=p*.58;
+      frontDiff.position.y=0; frontDiff.position.x=p*.42;
+      // Suspension travels laterally with the hubs instead of dropping through the floor.
+      suspension.position.y=0; suspension.scale.set(1,1,1+p*.34);
+      // Wheels move straight outboard along the axle axis (Z), never downward.
+      wheelParts.forEach((w,i)=>{
+        const q=baseWheelPositions[i];
+        w.position.x=q.x;
+        w.position.z=q.z+(q.z<0?-1:1)*p*.78;
+        w.position.y=q.y;
+      });
       el('progress').textContent=progress<.02?'ASSEMBLED':progress>.97?'FULL EXPLODED VIEW':Math.round(progress*100)+'% DISASSEMBLED';
       el('step').textContent=progress<.16?'01 — ASSEMBLED':progress<.45?'02 — BODY & CABIN':progress<.78?'03 — POWERTRAIN & CHASSIS':'04 — COMPONENT BREAKDOWN';
       render();
