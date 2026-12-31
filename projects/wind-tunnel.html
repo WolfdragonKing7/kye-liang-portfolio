@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maker Faire Project 2025: Wind&nbsp;Tunnel — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maker Faire Project 2025: Wind&nbsp;Tunnel — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"><link rel="stylesheet" href="../assets/wind-tunnel.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script><script defer src="../assets/wind-tunnel.js"></script></head><body>
 <div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html">Posts</a><details class="nav-projects" data-active="true"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html">Penny Hockey Project</a><a href="../projects/lego.html">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html" aria-current="page">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
 <main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../projects.html">← Maker Projects</a><span>/</span><span>Maker Faire Project 2025: Wind&nbsp;Tunnel</span></div><div class="entry-heading"><div class="eyebrow">AERODYNAMICS / MAKER FAIRE 2025</div><h1>Maker Faire Project 2025: Wind&nbsp;Tunnel</h1></div><div class="original-content" data-source-id="218">
 <div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
@@ -57,6 +57,40 @@
 <p class="wp-block-paragraph">     To construct the wind tunnel, we used foam board as our shell and plexiglass for our window. We also used straws to straighten out our airflow. For our wind generator, we used a fan to circulate the air through our tunnel and a smoke generator to show how aerodynamic our object is. Throughout our project, we encountered many challenges ranging from small to large. For example, we thought that our straws would stay by jamming them through the ends but the straws fell out a day later. To fix this, we had to glue each individual straw to create a sturdy base. Instead of using straws, we should have used a honeycomb grate to steady airflow. But since the straws were longer, we decided the straws were a better option. Overall, it was a fun experience which required us to learn many new things and get practice with using the Engineering Design Process.</p>
 
 
+
+
+<section class="wt-exhibit" id="wind-tunnel-exhibit" aria-labelledby="wt-title">
+  <div class="wt-head">
+    <div><div class="wt-kicker">MAKER FAIRE 2025 / INTERACTIVE ASSEMBLY</div><h2 id="wt-title">Explore the wind tunnel.</h2><p class="wt-intro">Scroll through the assembly to separate its components. Select a part to learn how it works.</p></div>
+    <span class="wt-indicator"><i aria-hidden="true"></i> INSPECTION MODE</span>
+  </div>
+  <div class="wt-stage" id="wt-stage" tabindex="0" aria-label="Scrollable wind tunnel assembly">
+    <div class="wt-sticky">
+      <div class="wt-viewport" id="wt-viewport" aria-label="Interactive 3D wind tunnel model">
+        <div class="wt-fallback" id="wt-fallback"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2025/05/screenshot-2025-05-14-082224-1.png?w=1024" alt="Original wind tunnel CAD assembly"><span>Loading interactive 3D assembly…</span></div>
+      </div>
+      <div class="wt-stage-label"><span>ASSEMBLY / 01</span><strong id="wt-stage-state">ASSEMBLED</strong></div>
+      <div class="wt-stage-hint">SCROLL TO EXPLODE · CLICK A PART</div>
+      <div id="wt-marker" class="wt-marker" hidden></div>
+    </div>
+    <div class="wt-scroll-track" aria-hidden="true"></div>
+  </div>
+  <div class="wt-controls">
+    <div class="wt-control-top"><label for="wt-progress">Assembly separation</label><output for="wt-progress" id="wt-percent">0%</output></div>
+    <input id="wt-progress" type="range" min="0" max="100" step="1" value="0" disabled>
+    <div class="wt-range-labels"><span>ASSEMBLED</span><span>FULLY EXPLODED</span></div>
+    <div class="wt-actions"><button type="button" id="wt-assemble" disabled>Assemble</button><button type="button" class="wt-primary" id="wt-explode" disabled>Explode assembly</button><div class="wt-orbit-controls"><button type="button" id="wt-left" aria-label="Rotate model left" disabled>↶</button><button type="button" id="wt-right" aria-label="Rotate model right" disabled>↷</button><button type="button" id="wt-reset" disabled>Reset view</button></div></div>
+  </div>
+  <div class="wt-inspector">
+    <div class="wt-parts"><div class="wt-kicker">SELECT COMPONENT</div><div id="wt-part-list" class="wt-part-list"></div></div>
+    <div class="wt-detail" aria-live="polite">
+      <div class="wt-kicker" id="wt-detail-id">COMPONENT 03</div><span class="wt-tag" id="wt-tag">AIRFLOW CONTROL</span>
+      <h3 id="wt-name">Flow straightener</h3><p id="wt-description">Parallel straws help straighten the airflow before it reaches the test object.</p>
+      <div class="wt-purpose" id="wt-purpose">FUNCTION / REDUCE FLOW SWIRL</div>
+    </div>
+  </div>
+  <p class="wt-note">Interactive 3D reconstruction based on the project documentation. Component geometry and arrangement are illustrative, not the original dimension-accurate Fusion 360 model. The original CAD model and documentation are provided below.</p>
+</section>
 
 <p class="wp-block-paragraph">Below is our Project Proposal with all the information needed to get a simple understanding of our project:</p>
 

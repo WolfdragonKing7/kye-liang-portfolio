@@ -1,0 +1,69 @@
+/* Wind tunnel interactive exhibit — scoped exclusively to the project page. */
+#wind-tunnel-exhibit{--wt-stage-h:clamp(330px,45vw,490px);margin:42px 0 48px;color:var(--text,#f1f2ec);background:var(--carbon,#141614);border:1px solid var(--line-strong,#41483a);border-top:2px solid var(--accent,#c9ed64);border-radius:5px;overflow:hidden;font-size:14px;line-height:1.65}
+#wind-tunnel-exhibit *{box-sizing:border-box}
+#wind-tunnel-exhibit .wt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px;border-bottom:1px solid var(--line-strong)}
+#wind-tunnel-exhibit .wt-kicker{font:10px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--accent,#c9ed64);line-height:1.6}
+#wind-tunnel-exhibit .wt-head h2{font-size:clamp(25px,4vw,36px);margin:8px 0 9px;color:var(--text);line-height:1.15;letter-spacing:-.045em}
+#wind-tunnel-exhibit .wt-head .wt-intro{font-size:14px;line-height:1.65;margin:0;max-width:510px;color:var(--secondary)}
+#wind-tunnel-exhibit .wt-indicator{font:10px "IBM Plex Mono",monospace;color:var(--accent-text);white-space:nowrap;display:flex;align-items:center;gap:7px;padding-top:3px}
+#wind-tunnel-exhibit .wt-indicator i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px #c9ed6460}
+#wind-tunnel-exhibit .wt-stage{position:relative;height:var(--wt-stage-h);overflow-y:auto;background:#10130f;scrollbar-width:thin;scrollbar-color:#8da34e #20251d}
+#wind-tunnel-exhibit .wt-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#wind-tunnel-exhibit .wt-sticky{position:sticky;top:0;height:var(--wt-stage-h);background:#10130f;overflow:hidden}
+#wind-tunnel-exhibit .wt-viewport{position:absolute;inset:0;background-image:linear-gradient(#c9ed6409 1px,transparent 1px),linear-gradient(90deg,#c9ed6409 1px,transparent 1px);background-size:28px 28px}
+#wind-tunnel-exhibit .wt-viewport:after{content:"";position:absolute;inset:10px;border:1px solid #c9ed6422;pointer-events:none}
+#wind-tunnel-exhibit .wt-viewport canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none}
+#wind-tunnel-exhibit .wt-viewport canvas.is-dragging{cursor:grabbing}
+#wind-tunnel-exhibit .wt-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;padding:50px 24px;color:var(--muted-metal);font-size:11px;text-align:center}
+#wind-tunnel-exhibit .wt-fallback[hidden]{display:none}
+#wind-tunnel-exhibit .wt-fallback img{display:block;max-width:100%;max-height:85%;height:auto;object-fit:contain;border:1px solid var(--line);margin:0}
+#wind-tunnel-exhibit .wt-stage-label{position:absolute;left:22px;top:19px;font:10px "IBM Plex Mono",monospace;letter-spacing:.09em;color:#a0ad93;pointer-events:none}
+#wind-tunnel-exhibit .wt-stage-label strong{display:block;color:var(--accent);font-size:12px;margin-top:5px}
+#wind-tunnel-exhibit .wt-stage-hint{position:absolute;right:20px;bottom:16px;color:#b7c4ac;background:#10130fbb;padding:5px 7px;font:10px "IBM Plex Mono",monospace;pointer-events:none}
+#wind-tunnel-exhibit .wt-scroll-track{height:0}
+#wind-tunnel-exhibit.is-ready .wt-scroll-track{height:430px}
+#wind-tunnel-exhibit .wt-marker{position:absolute;pointer-events:none;padding:5px 8px;max-width:calc(100% - 28px);font:10px "IBM Plex Mono",monospace;line-height:1.5;color:var(--accent-text);background:#1c201aed;border:1px solid var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-100%)}
+#wind-tunnel-exhibit .wt-marker:after{content:"";height:10px;width:1px;background:var(--accent);position:absolute;left:50%;bottom:-10px}
+#wind-tunnel-exhibit .wt-controls{padding:18px 22px;border-top:1px solid var(--line-strong)}
+#wind-tunnel-exhibit .wt-control-top,#wind-tunnel-exhibit .wt-range-labels{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#wind-tunnel-exhibit .wt-control-top{font-size:13px;color:var(--secondary);margin-bottom:11px}
+#wind-tunnel-exhibit output{font:13px "IBM Plex Mono",monospace;color:var(--accent-text)}
+#wind-tunnel-exhibit input[type=range]{width:100%;accent-color:var(--accent);margin:0;cursor:pointer}
+#wind-tunnel-exhibit .wt-range-labels{font:10px "IBM Plex Mono",monospace;color:var(--muted-metal);margin:8px 0 17px}
+#wind-tunnel-exhibit .wt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#wind-tunnel-exhibit button{appearance:none;background:var(--panel);color:var(--text);border:1px solid var(--line-strong);border-radius:4px;font:inherit;font-size:12px;padding:9px 13px;cursor:pointer;line-height:1.4;transition:border-color .18s,color .18s,background .18s}
+#wind-tunnel-exhibit button:hover{border-color:var(--accent);color:var(--accent-text)}
+#wind-tunnel-exhibit button:focus-visible,#wind-tunnel-exhibit input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#wind-tunnel-exhibit button:disabled{opacity:.5;cursor:default}
+#wind-tunnel-exhibit button.wt-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#141614);font-weight:600}
+#wind-tunnel-exhibit button.wt-primary:hover{background:var(--accent-text)}
+#wind-tunnel-exhibit .wt-orbit-controls{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap}
+#wind-tunnel-exhibit .wt-orbit-controls button:nth-child(-n+2){font-size:17px;line-height:1;padding:8px 12px}
+#wind-tunnel-exhibit .wt-inspector{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);border-top:1px solid var(--line-strong)}
+#wind-tunnel-exhibit .wt-parts{border-right:1px solid var(--line-strong);padding:17px 16px;min-width:0}
+#wind-tunnel-exhibit .wt-part-list{display:grid;gap:4px;margin-top:10px;max-height:330px;overflow-y:auto}
+#wind-tunnel-exhibit button.wt-part{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 9px;min-height:39px;border-color:transparent;background:transparent;color:var(--secondary);white-space:normal}
+#wind-tunnel-exhibit button.wt-part .wt-num{font:10px "IBM Plex Mono",monospace;color:var(--muted-metal)}
+#wind-tunnel-exhibit button.wt-part:hover,#wind-tunnel-exhibit button.wt-part[aria-pressed=true]{color:var(--accent-text);background:#c9ed6410;border-color:#c9ed645c}
+#wind-tunnel-exhibit button.wt-part[aria-pressed=true] .wt-num{color:var(--accent)}
+#wind-tunnel-exhibit .wt-detail{min-width:0;padding:22px;background:var(--graphite)}
+#wind-tunnel-exhibit .wt-tag{display:inline-block;margin:10px 0 0;padding:4px 8px;border:1px solid #c9ed6448;color:var(--accent);font:10px "IBM Plex Mono",monospace}
+#wind-tunnel-exhibit .wt-detail h3{font-size:clamp(21px,3.5vw,28px);line-height:1.2;letter-spacing:-.04em;color:var(--text);margin:13px 0 12px}
+#wind-tunnel-exhibit .wt-detail p{font-size:14px;line-height:1.75;color:var(--secondary);margin:0 0 20px}
+#wind-tunnel-exhibit .wt-purpose{padding-top:14px;border-top:1px solid var(--line-strong);font:11px "IBM Plex Mono",monospace;color:var(--muted-metal);line-height:1.7}
+#wind-tunnel-exhibit p.wt-note{border-top:1px solid var(--line-strong);margin:0;padding:13px 20px;color:var(--muted-metal);font-size:11px;line-height:1.65}
+@media(max-width:600px){
+ #wind-tunnel-exhibit{--wt-stage-h:330px;margin:32px 0}
+ #wind-tunnel-exhibit .wt-head{padding:18px;flex-direction:column;gap:10px}
+ #wind-tunnel-exhibit .wt-controls{padding:16px}
+ #wind-tunnel-exhibit .wt-stage-label{top:15px;left:16px;font-size:9px}
+ #wind-tunnel-exhibit .wt-stage-hint{right:12px;bottom:11px;font-size:8px}
+ #wind-tunnel-exhibit .wt-inspector{grid-template-columns:1fr}
+ #wind-tunnel-exhibit .wt-parts{border-right:0;border-bottom:1px solid var(--line-strong);padding:14px}
+ #wind-tunnel-exhibit .wt-part-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:204px}
+ #wind-tunnel-exhibit button.wt-part{font-size:11px;padding:9px 6px}
+ #wind-tunnel-exhibit .wt-detail{padding:19px;min-height:185px}
+ #wind-tunnel-exhibit .wt-orbit-controls{margin-left:0}
+ #wind-tunnel-exhibit p.wt-note{padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){#wind-tunnel-exhibit button{transition:none}}
