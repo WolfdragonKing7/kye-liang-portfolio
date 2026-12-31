@@ -15,6 +15,7 @@ const total=75;const ease=t=>t*t*(3-2*t);
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let T,GLTFLoader,renderer,scene,camera,assembly,parts=[],fitBounds,observer,raf=0,visible=true;
+let renderWidth=0,renderHeight=0;
 let target=0,current=0,playing=false,ready=false,loading=false,lastFrame=0,scrollIntent=null,yaw=.68,manual=false,dirty=true,lastUI='';
 const buttons=['lg-play','lg-restart','lg-prev','lg-next','lg-left','lg-right','lg-reset'];
 const stages=phases.map((p,i)=>{
@@ -45,7 +46,7 @@ function displayUI(){
 function fitCamera(){
  if(!renderer||!fitBounds)return;
  const width=Math.max(1,viewport.clientWidth),height=Math.max(1,viewport.clientHeight),aspect=width/height;
- renderer.setSize(width,height,false);
+ if(width!==renderWidth||height!==renderHeight){renderer.setSize(width,height,false);renderWidth=width;renderHeight=height;}
  const box=fitBounds;
  const centre=box.getCenter(new T.Vector3());
  const angle=manual?yaw:.68+.42*ease(current/total);
