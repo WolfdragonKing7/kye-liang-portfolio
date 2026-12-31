@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lego Project — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lego Project — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"><link rel="stylesheet" href="../assets/lego-build.css"><script defer src="../assets/lego-build.js"></script></head><body>
 <div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html">Posts</a><details class="nav-projects" data-active="true"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html">Penny Hockey Project</a><a href="../projects/lego.html" aria-current="page">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
 <main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../projects.html">← Maker Projects</a><span>/</span><span>Lego Project</span></div><div class="entry-heading"><div class="eyebrow">FUSION 360 / CAD</div><h1>Lego Project</h1></div><div class="original-content" data-source-id="129">
 <div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
@@ -53,6 +53,35 @@
 <p class="wp-block-paragraph">This project was very fun because we got to step away from Arduino for a little bit and get an introduction to Fusion 360. The making of the 3d modeled Legos was very straight-forward but even if you were a little bit off with your measurements, your brick would be messed up indefinitely. But thankfully our bricks weren&#8217;t all messed up and we didn&#8217;t have to wait to reprint them all. Overall, this project taught us a lot about Fusion 360 and also was another fun intro lesson for our Engineering class.</p>
 
 
+
+<section class="lg-exhibit" id="lego-build-exhibit" aria-labelledby="lg-title">
+  <div class="lg-head">
+    <div><div class="lg-kicker">FUSION 360 / INTERACTIVE BUILD</div><h2 id="lg-title">Build the football field.</h2><p class="lg-intro">Scroll to assemble the original CAD model one brick at a time. Reverse the scroll to disassemble it, or play the full build sequence automatically.</p></div>
+    <span class="lg-indicator"><i aria-hidden="true"></i> ASSEMBLY MODE</span>
+  </div>
+  <div class="lg-stage" id="lg-stage" tabindex="0" aria-label="Scroll to assemble the LEGO football field">
+    <div class="lg-sticky">
+      <div class="lg-viewport" id="lg-viewport" aria-label="Interactive LEGO football field CAD model">
+        <div class="lg-fallback" id="lg-fallback"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2024/11/screenshot-2024-11-22-141906.png?w=1024" alt="Original football field CAD assembly"><span id="lg-load-status" role="status">Loading original Fusion 360 CAD assembly…</span><label id="lg-preview-label" class="lg-preview-label" hidden>Preview CAD model<input id="lg-local-file" type="file" accept=".glb,.gz,application/gzip,model/gltf-binary"></label></div>
+      </div>
+      <div class="lg-stage-label"><span>BUILD SEQUENCE / 01</span><strong id="lg-stage-state">READY TO BUILD</strong></div>
+      <div class="lg-counter"><strong id="lg-count">00</strong><span> / 75 PIECES</span></div>
+      <div class="lg-stage-hint">SCROLL TO BUILD · DRAG TO ROTATE</div>
+    </div>
+    <div class="lg-scroll-track" aria-hidden="true"></div>
+  </div>
+  <div class="lg-controls">
+    <div class="lg-control-top"><label for="lg-progress">Assembly progress</label><output for="lg-progress" id="lg-percent">0%</output></div>
+    <input id="lg-progress" type="range" min="0" max="75" step="0.01" value="0" disabled>
+    <div class="lg-range-labels"><span>UNASSEMBLED</span><span>COMPLETE</span></div>
+    <div class="lg-actions"><button type="button" class="lg-primary" id="lg-play" disabled>Play build</button><button type="button" id="lg-restart" disabled>Start over</button><button type="button" id="lg-prev" aria-label="Previous brick" disabled>− 1 brick</button><button type="button" id="lg-next" aria-label="Next brick" disabled>+ 1 brick</button><div class="lg-orbit-controls"><button type="button" id="lg-left" aria-label="Rotate left" disabled>↶</button><button type="button" id="lg-right" aria-label="Rotate right" disabled>↷</button><button type="button" id="lg-reset" disabled>Reset view</button></div></div>
+  </div>
+  <div class="lg-inspector">
+    <div class="lg-parts"><div class="lg-kicker">BUILD STAGES</div><div id="lg-stages" class="lg-part-list"></div></div>
+    <div class="lg-detail"><div class="lg-kicker" id="lg-detail-id">STAGE 01 / 05</div><h3 id="lg-name">Foundation</h3><p id="lg-description">Two original 20×20 baseplates establish the footprint of the football field.</p><div class="lg-material-row"><span>CAD PIECE /</span><span id="lg-piece">20×20 baseplate</span></div><div class="lg-material-row"><span>APPEARANCE /</span><span id="lg-appearance">White</span></div><div class="lg-purpose" id="lg-purpose">0 / 75 PIECES PLACED</div></div>
+  </div>
+  <p class="lg-note">Built from the original Fusion 360 STEP file: 75 individual piece instances, including the two goalposts and the separate gold-colored 1×1 tile. Original CAD positions, dimensions and instance colors are retained. The assembly order is illustrative, and curved surfaces are tessellated for interactive browser rendering.</p>
+</section>
 
 <p class="wp-block-paragraph">Below is the picture of our concept sketch for our Lego build.</p>
 
