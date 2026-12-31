@@ -1740,74 +1740,150 @@
     }
     const assembledX0=Math.min(...entries.map(e=>e.bounds.x0)),assembledX1=Math.max(...entries.map(e=>e.bounds.x1));
     const assembledY0=Math.min(...entries.map(e=>e.bounds.y0)),assembledY1=Math.max(...entries.map(e=>e.bounds.y1));
-    const assembledCX=(assembledX0+assembledX1)/2,assembledCY=(assembledY0+assembledY1)/2;
+    const mix=(a,b,t)=>a+(b-a)*t;
+    const closeAt=.025;
+    // Frame-rate-independent smoothing, with exact endpoints and no overshoot.
+    function advanceScroll(current,target,seconds,reduced=false){
+      const distance=Math.abs(target-current);
+      if(reduced||distance<=.00016)return target;
+      const dt=clamp(seconds,.001,.075);
+      const response=15+9*Math.min(1,distance*2);
+      const next=current+(target-current)*(1-Math.exp(-dt*response));
+      return Math.abs(target-next)<=.00016?target:next;
+    }
+    const bridge=intactBounds?{
+      x0:Math.min(intactBounds.x0,assembledX0),x1:Math.max(intactBounds.x1,assembledX1),
+      y0:Math.min(intactBounds.y0,assembledY0),y1:Math.max(intactBounds.y1,assembledY1)
+    }:null;
+    const enclosed=[body,chassis,frontSubframe,rearSubframe,engine,engineCover,turboAssembly,timingDrive,intake,gearbox,shaft,differential,transferCase,frontDiff,exhaust,cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac,...suspensionParts];
+    const stepEl=document.getElementById('step'),statusEl=document.getElementById('progress');
+    const cameraTarget=new THREE.Vector3();
+    let lastStep='',lastStatus='';
+    // Keep the intact donor model and split assemblies mutually exclusive.
+    // The original component geometry, layout anchors and final positions are unchanged.
     function draw(){
-      const rect=stage.getBoundingClientRect(),travel=Math.max(1,stage.offsetHeight-innerHeight);
-      progress=clamp(-rect.top/travel,0,1);
-      // Resolve the initial attached state into nonintersecting bays early in the scroll.
-      // Once separated, all components stay in disjoint measured rectangles as clearance grows.
-      const closed=!!assembledM4&&progress<=.025;
-      const spread=ease(assembledM4?(progress-.025)/.675:progress/.70),gap=.12+.10*ease((progress-.70)/.30);
-      if(lastLayoutAspect!==aspect){makeLayout(.085);lastLayoutAspect=aspect;}
-      for(const e of entries){
-        const b=e.bounds;
-        const dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
-        e.object.position.copy(e.base).addScaledVector(right,dx).addScaledVector(up,dy);
-        e.object.visible=!closed;
+      const closed=!!assembledM4&&progress<=closeAt;
+      const spread=ease(assembledM4?(progress-closeAt)/.675:progress/.70);
+      if(lastLayoutAspect!==aspect){
+        makeLayout(.085);lastLayoutAspect=aspect;
+        for(const e of entries){e.travelX=e.targetX-e.bounds.cx;e.travelY=e.targetY-e.bounds.cy;}
       }
-      // Fully enclosed mechanisms cannot be seen on the closed real vehicle.
-      // Reveal them after the first small panel separation, retaining every
-      // complete assembly throughout the exploded animation.
-      if(assembledM4){
-        // Exclusive visibility: the original car and all split assemblies
-        // must never be visible simultaneously.
-        assembledM4.visible=closed;
-        const enclosed=[body,chassis,frontSubframe,rearSubframe,engine,engineCover,turboAssembly,timingDrive,intake,gearbox,shaft,differential,transferCase,frontDiff,exhaust,cooling,coolant,electrical,accessories,fuel,steeringRack,brakeHydraulics,hvac,...suspensionParts];
-        for(const g of enclosed)g.visible=!closed&&spread>.045;
-      }
-      // Fit every assembly throughout the transition, rather than allowing outer pieces to clip.
       let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
       for(const e of entries){
-        const b=e.bounds,dx=(e.targetX-b.cx)*spread,dy=(e.targetY-b.cy)*spread;
+        const b=e.bounds,dx=e.travelX*spread,dy=e.travelY*spread;
+        e.object.position.copy(e.base).addScaledVector(right,dx).addScaledVector(up,dy);
+        e.object.visible=!closed;
         x0=Math.min(x0,b.x0+dx);x1=Math.max(x1,b.x1+dx);
         y0=Math.min(y0,b.y0+dy,e.labelY*spread+(b.cy-b.h/2)*(1-spread));
         y1=Math.max(y1,b.y1+dy);
       }
-      if(closed&&intactBounds){({x0,x1,y0,y1}=intactBounds);}
+      if(assembledM4){
+        assembledM4.visible=closed;
+        for(const g of enclosed)g.visible=!closed&&spread>.045;
+      }
+      // Ease the camera through the change of representation. The bridge
+      // encloses both meshes, so the initial expansion cannot crop components.
+      if(bridge){
+        if(closed){
+          const t=ease(progress/closeAt);
+          x0=mix(intactBounds.x0,bridge.x0,t);x1=mix(intactBounds.x1,bridge.x1,t);
+          y0=mix(intactBounds.y0,bridge.y0,t);y1=mix(intactBounds.y1,bridge.y1,t);
+        }else{
+          const t=ease((progress-closeAt)/.065);
+          x0=Math.min(x0,mix(bridge.x0,x0,t));x1=Math.max(x1,mix(bridge.x1,x1,t));
+          y0=Math.min(y0,mix(bridge.y0,y0,t));y1=Math.max(y1,mix(bridge.y1,y1,t));
+        }
+      }
       const cx=(x0+x1)/2,cy=(y0+y1)/2;
       const viewH=Math.max((y1-y0)*1.15,(x1-x0)*1.15/aspect)+.22;
       const viewW=viewH*aspect;
       camera.left=-viewW/2;camera.right=viewW/2;camera.top=viewH/2;camera.bottom=-viewH/2;
-      const target=new THREE.Vector3().addScaledVector(right,cx).addScaledVector(up,cy);
-      camera.position.copy(target).addScaledVector(normal,32);
-      camera.lookAt(target);camera.updateProjectionMatrix();
-      // Floor is useful in the assembled view; remove it as the exploded diagram opens.
-      floor.visible=progress<.035;
-      const show=0; // Image reference: vehicle and components only, no part-list text.
-      for(const e of entries){
-        const label=e.label;
-        label.style.left=((e.targetX-cx)/viewW+.5)*100+'%';
-        label.style.top=(.5-(e.labelY-cy)/viewH)*100+'%';
-        label.style.maxWidth=Math.max(14,e.cellWidth/viewW*width-3)+'px';
-        label.style.fontSize=width<650?'8px':'10px';
-        label.textContent=width<650?e.id:e.id+'  '+e.name;
-        label.style.opacity=String(show);
-      }
-      const step=document.getElementById('step'),status=document.getElementById('progress');
-      if(step)step.textContent=progress<.02?'01 — ASSEMBLED':progress<.42?'02 — BODY & CHASSIS':progress<.70?'03 — SYSTEMS IN MOTION':'04 — TECHNICAL BREAKDOWN';
-      if(status)status.textContent=progress<.02?'ASSEMBLED':progress<.70?Math.round(spread*100)+'% SEPARATED':entries.length+' ASSEMBLIES · TECHNICAL BREAKDOWN';
+      cameraTarget.set(0,0,0).addScaledVector(right,cx).addScaledVector(up,cy);
+      camera.position.copy(cameraTarget).addScaledVector(normal,32);
+      camera.lookAt(cameraTarget);camera.updateProjectionMatrix();
+      // Ease the studio floor out instead of toggling it abruptly.
+      const floorOpacity=1-ease((progress-.025)/.02);
+      floor.visible=floorOpacity>0;
+      floor.material.opacity=floorOpacity;
+      // The original identifiers remain hidden: avoid per-frame DOM layout writes.
+      const stepText=progress<.02?'01 — ASSEMBLED':progress<.42?'02 — BODY & CHASSIS':progress<.70?'03 — SYSTEMS IN MOTION':'04 — TECHNICAL BREAKDOWN';
+      const statusText=progress<.02?'ASSEMBLED':progress<.70?Math.round(spread*100)+'% SEPARATED':entries.length+' ASSEMBLIES · TECHNICAL BREAKDOWN';
+      if(stepEl&&stepText!==lastStep){stepEl.textContent=stepText;lastStep=stepText;}
+      if(statusEl&&statusText!==lastStatus){statusEl.textContent=statusText;lastStatus=statusText;}
       renderer.render(scene,camera);
     }
-    function resize(){
-      width=Math.max(320,mount.clientWidth||window.innerWidth);height=Math.max(360,mount.clientHeight||520);
-      aspect=width/height;renderer.setSize(width,height,false);draw();
+    // Coalesce input to one target read per animation frame. Keep animating
+    // after scroll input ends, then stop entirely when the view has settled.
+    let targetProgress=0,frame=0,lastTick=0,scrollDirty=true,layoutDirty=true;
+    let visible=true,slowFrames=0,qualityReduced=false;
+    let fullRatio=Math.min(window.devicePixelRatio||1,1.75);
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    floor.material.transparent=true;
+    function readScrollProgress(){
+      const rect=stage.getBoundingClientRect(),travel=Math.max(1,stage.offsetHeight-innerHeight);
+      const offset=-rect.top;
+      if(offset<=0)return 0;
+      if(offset>=travel-1)return 1;
+      return clamp(offset/travel,0,1);
     }
+    function queueFrame(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
+    function setQuality(reduced){
+      if(qualityReduced===reduced)return false;
+      qualityReduced=reduced;
+      // Reduce fill-rate cost only during sustained slow movement; restore
+      // the original resolution at rest. No material or geometry is simplified.
+      renderer.setPixelRatio(reduced?Math.max(.85,fullRatio*.80):fullRatio);
+      return true;
+    }
+    function tick(now){
+      frame=0;
+      if(!visible||document.hidden){lastTick=0;return;}
+      if(scrollDirty){targetProgress=readScrollProgress();scrollDirty=false;}
+      const elapsed=lastTick?Math.max(.001,(now-lastTick)/1000):1/60;
+      lastTick=now;
+      const before=progress;
+      progress=advanceScroll(progress,targetProgress,elapsed,reducedMotion.matches);
+      const moving=progress!==targetProgress;
+      let qualityChanged=false;
+      if(moving){
+        slowFrames=elapsed>.028?slowFrames+1:Math.max(0,slowFrames-1);
+        if(slowFrames>=4&&!qualityReduced)qualityChanged=setQuality(true);
+      }else{
+        slowFrames=0;qualityChanged=setQuality(false);
+      }
+      if(layoutDirty||progress!==before||qualityChanged){draw();layoutDirty=false;}
+      if(moving||scrollDirty)queueFrame();else lastTick=0;
+    }
+    function resize(){
+      const nextWidth=Math.max(320,mount.clientWidth||window.innerWidth),nextHeight=Math.max(360,mount.clientHeight||520);
+      const ratio=Math.min(window.devicePixelRatio||1,1.75);
+      if(ratio!==fullRatio){fullRatio=ratio;renderer.setPixelRatio(qualityReduced?Math.max(.85,ratio*.80):ratio);}
+      if(width!==nextWidth||height!==nextHeight){
+        width=nextWidth;height=nextHeight;aspect=width/height;
+        renderer.setSize(width,height,false);
+      }
+      layoutDirty=true;scrollDirty=true;queueFrame();
+    }
+    // Render the correct initial state even when the page opens mid-section.
+    progress=targetProgress=readScrollProgress();
     resize();
-    let pending=false;
-    addEventListener('scroll',()=>{if(!pending){requestAnimationFrame(()=>{draw();pending=false});pending=true}},{passive:true});
-    addEventListener('resize',resize);
-    const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){resize();draw()}},{threshold:.01});
-    observer.observe(stage);
+    draw();layoutDirty=false;
+    addEventListener('scroll',()=>{scrollDirty=true;queueFrame();},{passive:true});
+    addEventListener('resize',resize,{passive:true});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;lastTick=0;}
+      else{progress=targetProgress=readScrollProgress();scrollDirty=true;layoutDirty=true;queueFrame();}
+    });
+    if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(items=>{
+        const next=items[0].isIntersecting;
+        if(next===visible)return;
+        visible=next;
+        if(!visible){if(frame)cancelAnimationFrame(frame);frame=0;lastTick=0;slowFrames=0;}
+        else{progress=targetProgress=readScrollProgress();resize();}
+      },{rootMargin:'100px 0px',threshold:0});
+      observer.observe(stage);
+    }
   })().catch(err=>{
     console.error('3D car scene failed to load:',err);
     mount.innerHTML='<p class="render-fallback">The 3D viewer could not load in this browser.</p>';
