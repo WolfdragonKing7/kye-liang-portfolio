@@ -252,7 +252,7 @@
       // the existing top CAD face, leaving the holes and all wood untouched.
       let decal=null;
       try{
-        decal=await new T.TextureLoader().loadAsync(new URL('../assets/models/penny-hockey-playing-surface.png',location.href).href);
+        decal=await new T.TextureLoader().loadAsync(new URL('../assets/models/penny-hockey-playing-surface.webp',location.href).href);
         decal.colorSpace=T.SRGBColorSpace;decal.flipY=true;decal.anisotropy=4;
       }catch(_){/* The STEP has no image; leave the natural wood surface visible. */}
       const decalMinX=-.05588000178337109,decalMaxX=.24866600155364715,decalMinZ=-.03556000113487251,decalMaxZ=.1930399988651275;
