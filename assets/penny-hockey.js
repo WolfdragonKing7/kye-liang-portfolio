@@ -216,7 +216,7 @@
       actual.updateMatrixWorld(true);
       const modelCenter=new T.Box3().setFromObject(actual).getCenter(new T.Vector3());actual.position.sub(modelCenter);
       actual.updateMatrixWorld(true);
-      const groups={},bounds={},materials=[],pickable=[],moves={};
+      const groups={},bounds={},outlines=[],pickable=[],moves={};
       for(const p of data){
         const group=new T.Group();group.name=p.name;group.userData.part=p.id;assembly.add(group);
         scene.updateMatrixWorld(true);
@@ -228,12 +228,19 @@
           const clone=m=>{
             if(clones.has(m))return clones.get(m);
             const q=m.clone();
-            // Preserve CAD colors; lift pure black very slightly for readable surface shading.
-            if(q.isMeshStandardMaterial){q.metalness=Math.min(q.metalness,.3);q.roughness=Math.max(q.roughness,.45);}
-            if(q.color&&q.color.r===0&&q.color.g===0&&q.color.b===0)q.color.setRGB(.018,.018,.018);
-            clones.set(m,q);materials.push({id:p.id,m:q,color:q.color&&q.color.clone(),emissive:q.emissive&&q.emissive.clone()});return q;
+            // Keep the exact baseColorFactor from the STEP-derived GLB.
+            // Neutral shading approximates the exported Oak and Steel - Satin finishes.
+            if(q.isMeshStandardMaterial){
+              const steel=q.name==='mat_1';
+              q.metalness=steel?.25:0;
+              q.roughness=steel?.5:.78;
+            }
+            clones.set(m,q);return q;
           };
           o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);
+          // Separate outline, not a green tint: the CAD face colors never change.
+          const edge=new T.LineSegments(new T.EdgesGeometry(o.geometry,24),new T.LineBasicMaterial({color:0xc9ed64,transparent:true,opacity:.95,depthTest:true,depthWrite:false}));
+          edge.visible=false;edge.renderOrder=1;o.add(edge);outlines.push({id:p.id,edge});
         });
         group.updateMatrixWorld(true);groups[p.id]=group;bounds[p.id]=new T.Box3().setFromObject(group);moves[p.id]=new T.Vector3(...p.move);
       }
@@ -241,25 +248,24 @@
       let remaining=0;actual.traverse(o=>{if(o.isMesh)remaining++;});
       if(remaining)throw Error('Unassigned CAD meshes: '+remaining);
       renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-      renderer.setClearColor(0x10130f,0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-      renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+      renderer.setClearColor(0x454944,0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+      renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;renderer.toneMappingExposure=1;
       viewport.append(renderer.domElement);
       const canvas=renderer.domElement;canvas.setAttribute('aria-label','Original Fusion 360 Penny Hockey CAD. Select a component or drag horizontally to rotate.');
-      scene.add(new T.HemisphereLight(0xf1f6df,0x4d5949,2.35));
-      const key=new T.DirectionalLight(0xffffff,3.4);key.position.set(4,9,8);scene.add(key);
-      const fill=new T.DirectionalLight(0xc1d1b8,1.8);fill.position.set(-7,5,-5);scene.add(fill);
+      scene.add(new T.HemisphereLight(0xffffff,0x999999,1.5));
+      const key=new T.DirectionalLight(0xffffff,1.9);key.position.set(4,9,8);scene.add(key);
+      const fill=new T.DirectionalLight(0xffffff,1.0);fill.position.set(-7,5,-5);scene.add(fill);
       const camera=new T.OrthographicCamera(-8,8,5,-5,.1,120),ray=new T.Raycaster(),pointer=new T.Vector2();
-      const center=new T.Vector3(),tmp=new T.Vector3(),highlight=new T.Color(0xc9ed64);
+      const center=new T.Vector3(),tmp=new T.Vector3();
       const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
       let progress=0,target=0,yaw=.46,goalYaw=.46,frame=0,hover=null,drag=null,suppressClick=false,prior='',lastW=0,lastH=0,lost=false;
       function queue(){if(!frame&&!lost)frame=requestAnimationFrame(render);}
       refresh=queue;
       function updateHighlight(){
         const state=selected+'|'+(hover||'');if(state===prior)return;prior=state;
-        for(const m of materials){
-          const on=m.id===selected,over=m.id===hover&&!on;
-          if(m.color){m.m.color.copy(m.color);if(on||over)m.m.color.lerp(highlight,on?.38:.20);}
-          if(m.emissive){m.m.emissive.copy(m.emissive);if(on||over)m.m.emissive.copy(highlight).multiplyScalar(on?.16:.065);}
+        for(const {id,edge} of outlines){
+          edge.visible=id===selected||id===hover;
+          edge.material.opacity=id===selected?.95:.55;
         }
       }
       function render(){
