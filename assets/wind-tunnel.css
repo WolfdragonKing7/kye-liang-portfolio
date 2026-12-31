@@ -67,3 +67,12 @@
  #wind-tunnel-exhibit p.wt-note{padding:12px 16px}
 }
 @media(prefers-reduced-motion:reduce){#wind-tunnel-exhibit button{transition:none}}
+
+/* CAD loading fallback and local preview. The published model loads automatically. */
+#wind-tunnel-exhibit .wt-preview-label{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--accent-text);border:1px solid var(--accent);padding:7px 10px;cursor:pointer;font:11px "IBM Plex Mono",monospace;background:var(--carbon);border-radius:4px;max-width:100%;text-align:center}
+#wind-tunnel-exhibit .wt-preview-label[hidden]{display:none}
+#wind-tunnel-exhibit .wt-preview-label input{display:block;max-width:100%;font:10px "IBM Plex Mono",monospace;color:var(--secondary)}
+#wind-tunnel-exhibit .wt-fallback{padding:47px 18px 30px}
+#wind-tunnel-exhibit .wt-fallback img{max-height:65%}
+#wind-tunnel-exhibit .wt-fallback[hidden]{display:none}
+#wind-tunnel-exhibit .wt-marker{overflow:visible}
