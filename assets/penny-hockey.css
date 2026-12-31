@@ -77,11 +77,6 @@
 #penny-hockey-exhibit .ph-fallback[hidden]{display:none}
 #penny-hockey-exhibit .ph-marker{overflow:visible}
 
-/* Neutral CAD inspection background so the exported black oak remains visible. */
-#penny-hockey-exhibit .ph-stage,#penny-hockey-exhibit .ph-sticky{background:#454944}
-#penny-hockey-exhibit .ph-viewport{background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px)}
-#penny-hockey-exhibit .ph-stage-label{color:#e1e5de;text-shadow:0 1px 2px #10130f}
-
 /* Component material information. */
 #penny-hockey-exhibit .ph-material-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:8px;padding:10px 0 13px;font-size:12px;line-height:1.65;color:var(--secondary)}
 #penny-hockey-exhibit .ph-material-row>span:first-child{font:10px "IBM Plex Mono",monospace;color:var(--accent-text);letter-spacing:.06em;white-space:nowrap}
