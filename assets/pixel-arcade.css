@@ -1,0 +1,97 @@
+
+/* Pixel Arcade exhibit. Scoped to the project; follows the engineering lab palette. */
+#pixel-arcade-exhibit{--pa-ink:var(--carbon,#141614);--pa-panel:var(--graphite,#1c201a);--pa-line:var(--line-strong,#41483a);--pa-accent:var(--accent,#c9ed64);--pa-mono:"IBM Plex Mono",monospace;--pa-secondary:var(--secondary,#c5c9bd);margin:42px 0 48px;border:1px solid var(--pa-line);border-top:2px solid var(--pa-accent);border-radius:5px;overflow:hidden;background:var(--pa-ink);color:var(--text,#f1f2ec);font-size:13px;line-height:1.6}
+#pixel-arcade-exhibit *{box-sizing:border-box}
+#pixel-arcade-exhibit [hidden],#pixel-arcade-exhibit .hidden{display:none!important}
+#pixel-arcade-exhibit .pa-kicker{font:10px var(--pa-mono);letter-spacing:.1em;line-height:1.6;color:var(--pa-accent)}
+#pixel-arcade-exhibit .pa-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding:24px;border-bottom:1px solid var(--pa-line)}
+#pixel-arcade-exhibit .pa-head h2{font-size:clamp(25px,4vw,36px);color:var(--text);line-height:1.15;letter-spacing:-.045em;margin:8px 0 10px}
+#pixel-arcade-exhibit .pa-head p{font-size:14px;line-height:1.65;color:var(--pa-secondary);margin:0;max-width:560px}
+#pixel-arcade-exhibit .pa-status{display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--accent-text);font:10px var(--pa-mono);padding-top:4px}
+#pixel-arcade-exhibit .pa-status i,#pixel-arcade-exhibit .pa-matrix-foot i{width:7px;height:7px;flex:none;display:inline-block;background:var(--pa-accent);border-radius:50%;box-shadow:0 0 9px #c9ed6460}
+#pixel-arcade-exhibit .pa-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 20px;background:var(--pa-panel);border-bottom:1px solid var(--pa-line)}
+#pixel-arcade-exhibit .pa-board-name{display:flex;flex-direction:column;gap:2px}
+#pixel-arcade-exhibit .pa-board-name>span,#pixel-arcade-exhibit .pa-scoreboard span,#pixel-arcade-exhibit .pa-telemetry>div>span{font:10px var(--pa-mono);color:var(--muted-metal,#a9b0a1);letter-spacing:.045em}
+#pixel-arcade-exhibit .pa-board-name strong{font:12px var(--pa-mono);color:var(--text)}
+#pixel-arcade-exhibit button{appearance:none;border:1px solid var(--pa-line);background:var(--panel,#242a21);border-radius:4px;padding:8px 11px;min-height:34px;color:var(--text);font:500 11px "IBM Plex Sans",sans-serif;cursor:pointer;line-height:1.35;transition:border-color .17s,color .17s,background .17s}
+#pixel-arcade-exhibit button:hover{border-color:var(--pa-accent);color:var(--accent-text)}
+#pixel-arcade-exhibit button:focus-visible,#pixel-arcade-exhibit [tabindex]:focus-visible{outline:2px solid var(--pa-accent);outline-offset:3px}
+#pixel-arcade-exhibit button:disabled{opacity:.46;cursor:default}
+#pixel-arcade-exhibit button[aria-pressed=true],#pixel-arcade-exhibit button[aria-selected=true]{color:var(--accent-text);background:#c9ed6410;border-color:#c9ed6470}
+#pixel-arcade-exhibit button.pa-primary{background:var(--pa-accent);border-color:var(--pa-accent);color:var(--accent-ink,#141614);font-weight:700}
+#pixel-arcade-exhibit .pa-actions,#pixel-arcade-exhibit .pa-code-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#pixel-arcade-exhibit .pa-workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+#pixel-arcade-exhibit .pa-console{min-width:0;padding:17px;outline:none;background:linear-gradient(135deg,#c9ed6407,transparent 65%),var(--pa-ink)}
+#pixel-arcade-exhibit .pa-console:focus-visible{outline:1px solid var(--pa-accent);outline-offset:-3px}
+#pixel-arcade-exhibit .pa-scoreboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--pa-line);border-radius:4px;background:#10130f;margin:0 0 16px}
+#pixel-arcade-exhibit .pa-scoreboard>div{min-width:0;padding:10px 7px;border-right:1px solid var(--pa-line);display:flex;flex-direction:column;gap:6px;text-align:center}
+#pixel-arcade-exhibit .pa-scoreboard>div:last-child{border:0}
+#pixel-arcade-exhibit .pa-scoreboard strong{font:500 clamp(12px,1.7vw,19px) var(--pa-mono);color:var(--accent-text);font-variant-numeric:tabular-nums}
+#pixel-arcade-exhibit #scoreDisplay{color:var(--text)}
+#pixel-arcade-exhibit #speedDisplay{font-size:clamp(10px,1.5vw,15px)}
+#pixel-arcade-exhibit .pa-matrix-frame{max-width:478px;margin:0 auto;background:#151b14;padding:10px 10px 8px;border:1px solid var(--pa-line);border-radius:5px}
+#pixel-arcade-exhibit .pa-matrix-top,#pixel-arcade-exhibit .pa-matrix-row{display:grid;grid-template-columns:19px minmax(0,1fr);align-items:stretch;gap:2px}
+#pixel-arcade-exhibit .pa-matrix-top>span{align-self:center;text-align:center;color:var(--pa-accent);font:9px var(--pa-mono)}
+#pixel-arcade-exhibit #colLabels{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));padding:0 8px;gap:3px;text-align:center;margin-bottom:5px;font:8px var(--pa-mono);color:var(--muted-metal)}
+#pixel-arcade-exhibit #rowLabels{display:grid;grid-template-rows:repeat(16,minmax(0,1fr));padding:8px 2px 8px 0;gap:3px;align-items:center;text-align:right;font:8px var(--pa-mono);color:var(--muted-metal)}
+#pixel-arcade-exhibit .pa-matrix-shell{position:relative;min-width:0;overflow:hidden}
+#pixel-arcade-exhibit .led-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr));gap:3px;width:100%;aspect-ratio:1/1;background:#080c08;border:1px solid #41483a;border-radius:4px;padding:8px;box-shadow:inset 0 0 28px #000}
+#pixel-arcade-exhibit .led-pixel{min-width:0;min-height:0;aspect-ratio:1/1;border-radius:50%;background:#1b231c;box-shadow:inset 0 2px 3px #000d}
+#pixel-arcade-exhibit .pa-overlay{position:absolute;left:9px;right:9px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #c9ed6466;border-radius:4px;background:#121711eb;padding:10px 11px}
+#pixel-arcade-exhibit .pa-overlay>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#pixel-arcade-exhibit #overlayTitle{font:500 11px var(--pa-mono);color:var(--pa-accent);overflow-wrap:anywhere}
+#pixel-arcade-exhibit #overlaySubtitle{font-size:10px;color:var(--pa-secondary)}
+#pixel-arcade-exhibit .pa-level{position:absolute;left:8px;right:8px;top:46%;overflow:hidden;pointer-events:none}
+#pixel-arcade-exhibit #levelCompleteCard{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;background:#141b12ef;color:var(--pa-accent);border:1px solid var(--pa-accent);font:10px var(--pa-mono);padding:9px}
+#pixel-arcade-exhibit .animate-level-slide{animation:pa-slide 3.6s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes pa-slide{0%{transform:translateX(-105%)}15%,85%{transform:translateX(0)}100%{transform:translateX(105%)}}
+#pixel-arcade-exhibit .pa-pause-overlay{position:absolute;inset:0;background:#10130fbc;display:grid;place-items:center;text-align:center;backdrop-filter:blur(2px)}
+#pixel-arcade-exhibit .pa-pause-overlay button{margin-top:12px}
+#pixel-arcade-exhibit .pa-matrix-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0 0 20px;color:var(--muted-metal);font:10px var(--pa-mono)}
+#pixel-arcade-exhibit .pa-matrix-foot>span{display:flex;align-items:center;gap:6px}
+#pixel-arcade-exhibit .pa-matrix-foot button{padding:5px 9px;min-height:27px}
+#pixel-arcade-exhibit .pa-hardware{display:flex;justify-content:space-around;gap:16px;margin-top:17px;padding:14px 8px;border:1px solid var(--pa-line);background:var(--pa-panel);border-radius:4px;user-select:none}
+#pixel-arcade-exhibit .pa-joystick-group,#pixel-arcade-exhibit .pa-fire-group{flex:1;display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;min-width:0}
+#pixel-arcade-exhibit .pa-hardware strong{font:500 10px var(--pa-mono);color:var(--text);margin-top:7px}
+#pixel-arcade-exhibit .pa-hardware>div>span{font:9px var(--pa-mono);color:var(--muted-metal)}
+#pixel-arcade-exhibit .joystick-base{position:relative;width:90px;height:90px;display:grid;place-items:center;border-radius:50%;border:1px solid #596451;background:radial-gradient(circle,#424d3d 0%,#252e23 42%,#151b14 72%);box-shadow:inset 0 2px 10px #0008,0 4px 6px #0004;cursor:grab;touch-action:none}
+#pixel-arcade-exhibit .joystick-base:active{cursor:grabbing}
+#pixel-arcade-exhibit .joystick-knob{display:block;width:42px;height:42px;border:1px solid #82926b;border-radius:50%;background:radial-gradient(circle at 35% 25%,#abb78d,#687852 58%,#394731);box-shadow:0 5px 10px #000a,inset 0 1px 3px #fff5;pointer-events:none;z-index:1}
+#pixel-arcade-exhibit .pa-stick-left,#pixel-arcade-exhibit .pa-stick-right{position:absolute;color:#a4b390;font-size:17px;pointer-events:none}
+#pixel-arcade-exhibit .pa-stick-left{left:8px}#pixel-arcade-exhibit .pa-stick-right{right:8px}
+#pixel-arcade-exhibit #fireBtn{width:76px;height:76px;margin:6px 0 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f66a55,#c0392c 63%,#772319);border:2px solid #8c3528;box-shadow:0 6px 0 #48201b,0 9px 12px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;touch-action:none;color:#fff;user-select:none}
+#pixel-arcade-exhibit #fireBtn span{font:700 14px var(--pa-mono)}
+#pixel-arcade-exhibit #fireBtn small{font:8px var(--pa-mono);color:#ffe3da}
+#pixel-arcade-exhibit #fireBtn:active,#pixel-arcade-exhibit #fireBtn.pressed{transform:translateY(5px);box-shadow:0 1px 0 #48201b,0 4px 8px #0008}
+#pixel-arcade-exhibit .pa-keyboard{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin-top:15px;color:var(--pa-secondary);font-size:10px}
+#pixel-arcade-exhibit .pa-keyboard>span{white-space:nowrap}
+#pixel-arcade-exhibit kbd{display:inline-block;padding:2px 5px;border:1px solid var(--pa-line);border-radius:3px;color:var(--text);font:10px var(--pa-mono);background:var(--pa-panel)}
+#pixel-arcade-exhibit p.pa-tip{margin:10px 0 0;font-size:11px;line-height:1.6;color:var(--muted-metal);text-align:center}
+#pixel-arcade-exhibit .pa-technical{min-width:0;align-self:stretch;padding:19px;border-left:1px solid var(--pa-line);background:var(--pa-panel)}
+#pixel-arcade-exhibit .pa-technical-head h3{margin:7px 0 7px;color:var(--text);font-size:clamp(20px,3vw,27px);line-height:1.2;letter-spacing:-.035em}
+#pixel-arcade-exhibit .pa-technical-head p{margin:0 0 16px;font-size:12px;color:var(--pa-secondary);line-height:1.6}
+#pixel-arcade-exhibit .pa-tabs{display:flex;gap:6px;border-bottom:1px solid var(--pa-line);padding-bottom:12px;margin-bottom:13px}
+#pixel-arcade-exhibit .pa-tabs button{flex:1}
+#pixel-arcade-exhibit .pa-telemetry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#pixel-arcade-exhibit .pa-telemetry>div{border:1px solid var(--pa-line);border-radius:4px;min-width:0;background:#151a14;padding:10px 9px;display:flex;flex-direction:column;gap:7px}
+#pixel-arcade-exhibit .pa-telemetry strong{font:500 11px var(--pa-mono);color:var(--accent-text);overflow-wrap:anywhere}
+#pixel-arcade-exhibit .pa-legend{display:flex;flex-wrap:wrap;gap:8px 11px;padding:11px 0;margin-top:5px;border-bottom:1px solid var(--pa-line);color:var(--pa-secondary);font-size:10px}
+#pixel-arcade-exhibit .pa-legend>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#pixel-arcade-exhibit .pa-legend i{width:8px;height:8px;background:var(--led);border-radius:2px;flex:none}
+#pixel-arcade-exhibit .pa-serial-head,#pixel-arcade-exhibit .pa-firmware-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:15px 0 9px}
+#pixel-arcade-exhibit .pa-serial-head>div,#pixel-arcade-exhibit .pa-firmware-head>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+#pixel-arcade-exhibit .pa-serial-head strong,#pixel-arcade-exhibit .pa-firmware-head strong{font-size:12px;color:var(--text)}
+#pixel-arcade-exhibit .pa-serial-head span,#pixel-arcade-exhibit .pa-firmware-head span{font:9px var(--pa-mono);color:var(--muted-metal)}
+#pixel-arcade-exhibit .pa-serial{height:200px;overflow:auto;scrollbar-width:thin;scrollbar-color:#697753 #111610;border:1px solid var(--pa-line);border-radius:4px;background:#10140f;padding:11px;color:var(--pa-secondary);font:10px/1.8 var(--pa-mono);overflow-wrap:anywhere}
+#pixel-arcade-exhibit .pa-log-tag{color:#929d87}
+#pixel-arcade-exhibit .text-emerald-400{color:#bfe676}#pixel-arcade-exhibit .text-cyan-400{color:#8fd3d9}#pixel-arcade-exhibit .text-amber-400,#pixel-arcade-exhibit .text-yellow-400{color:#e7c572}#pixel-arcade-exhibit .text-rose-400{color:#f1998b}
+#pixel-arcade-exhibit #arduinoCodeSource{font:10px/1.65 var(--pa-mono);white-space:pre;max-height:410px;overflow:auto;scrollbar-width:thin;margin:0;background:#10140f;color:var(--pa-secondary);border:1px solid var(--pa-line);border-radius:4px;padding:12px;tab-size:2}
+#pixel-arcade-exhibit .pa-system-spec{display:grid;gap:6px;margin-top:17px;padding-top:12px;border-top:1px solid var(--pa-line)}
+#pixel-arcade-exhibit .pa-system-spec>span{display:flex;justify-content:space-between;gap:9px;font:9px var(--pa-mono);color:var(--muted-metal)}
+#pixel-arcade-exhibit .pa-system-spec strong{color:var(--pa-secondary);font-weight:500;text-align:right}
+#pixel-arcade-exhibit p.pa-note{margin:0;border-top:1px solid var(--pa-line);padding:13px 20px;color:var(--muted-metal);font-size:11px;line-height:1.65}
+#pixel-arcade-exhibit:fullscreen{margin:0;border:0;border-radius:0;overflow:auto;max-height:100vh}
+#pixel-arcade-exhibit:fullscreen .pa-workspace{max-width:1140px;margin:auto}
+@media(max-width:740px){#pixel-arcade-exhibit{margin:32px 0}#pixel-arcade-exhibit .pa-head{padding:18px;flex-direction:column;gap:9px}#pixel-arcade-exhibit .pa-toolbar{padding:13px 16px}#pixel-arcade-exhibit .pa-workspace{grid-template-columns:1fr}#pixel-arcade-exhibit .pa-console{padding:14px}#pixel-arcade-exhibit .pa-technical{padding:18px;border-left:0;border-top:1px solid var(--pa-line)}#pixel-arcade-exhibit .pa-scoreboard strong{font-size:17px}#pixel-arcade-exhibit #speedDisplay{font-size:12px}#pixel-arcade-exhibit .pa-serial{height:190px}#pixel-arcade-exhibit p.pa-note{padding:12px 16px}}
+@media(max-width:360px){#pixel-arcade-exhibit .pa-console{padding:9px}#pixel-arcade-exhibit .led-grid{gap:2px;padding:6px}#pixel-arcade-exhibit #colLabels,#pixel-arcade-exhibit #rowLabels{gap:2px;font-size:7px}#pixel-arcade-exhibit .pa-matrix-frame{padding:7px}#pixel-arcade-exhibit .pa-overlay{left:5px;right:5px;bottom:5px;padding:7px}#pixel-arcade-exhibit #overlayTitle{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#pixel-arcade-exhibit button{transition:none}#pixel-arcade-exhibit .animate-level-slide{animation:none}}

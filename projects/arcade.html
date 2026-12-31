@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Arcade Project &#8211; Space&nbsp;Invaders — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Arcade Project &#8211; Space&nbsp;Invaders — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"><link rel="stylesheet" href="../assets/pixel-arcade.css"><script defer src="../assets/pixel-arcade.js"></script></head><body>
 <div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html">Posts</a><details class="nav-projects" data-active="true"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html" aria-current="page">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html">Penny Hockey Project</a><a href="../projects/lego.html">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
 <main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../projects.html">← Maker Projects</a><span>/</span><span>Pixel Arcade Project &#8211; Space&nbsp;Invaders</span></div><div class="entry-heading"><div class="eyebrow">ARDUINO C++ / ELECTRONICS</div><h1>Pixel Arcade Project &#8211; Space&nbsp;Invaders</h1></div><div class="original-content" data-source-id="307">
 <div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
@@ -60,6 +60,65 @@
 
 <p class="wp-block-paragraph">The arcade brings together electronics and physical engineering to create an awesome game. Players control on-screen movement using a physical thumbstick while the glowing 256-LED grid renders real-time gameplay. The finished product houses all internal wiring and microcontrollers inside a sleek wood and 3d printed game powered by USB.</p>
 
+
+
+
+<section id="pixel-arcade-exhibit" aria-labelledby="paTitle">
+  <div class="pa-head">
+    <div class="pa-head-copy"><div class="pa-kicker">ARDUINO C++ / INTERACTIVE DEMONSTRATION</div><h2 id="paTitle">Play the Pixel Arcade.</h2><p>Experience the project's 16×16 NeoPixel game in your browser. Play the Galaga-style simulator or inspect the firmware and simulated hardware signals in real time.</p></div>
+    <div class="pa-status"><i aria-hidden="true"></i> SIMULATION ONLINE</div>
+  </div>
+  <div class="pa-toolbar" aria-label="Simulator options">
+    <div class="pa-board-name"><span>VIRTUAL HARDWARE</span><strong>16 × 16 / 256 LEDs</strong></div>
+    <div class="pa-actions"><button type="button" id="mirrorToggle" aria-pressed="false"><span id="mirrorText">X-map: standard</span></button><button type="button" id="soundToggle" aria-pressed="false"><span id="soundText">Sound off</span></button><button type="button" id="resetBtn">Reset</button><button type="button" id="paFullscreen">Fullscreen</button></div>
+  </div>
+  <div class="pa-workspace">
+    <div class="pa-console" id="paArena" tabindex="0" role="group" aria-label="Pixel Arcade game controls">
+      <div class="pa-scoreboard">
+        <div><span>SCORE</span><strong id="scoreDisplay">0000</strong></div>
+        <div><span>BEST</span><strong id="highScoreDisplay">0000</strong></div>
+        <div><span>WAVE</span><strong id="waveDisplay">01</strong></div>
+        <div><span>STEP</span><strong id="speedDisplay">1100ms</strong></div>
+      </div>
+      <div class="pa-matrix-frame">
+        <div class="pa-matrix-top"><span>X</span><div id="colLabels" aria-hidden="true"></div></div>
+        <div class="pa-matrix-row"><div id="rowLabels" aria-hidden="true"></div><div class="pa-matrix-shell"><div class="led-grid" id="ledMatrix" role="img" aria-label="16 by 16 virtual LED matrix"></div>
+          <div class="pa-overlay" id="overlayBanner"><div><strong id="overlayTitle">BUTTON TO START</strong><span id="overlaySubtitle">Press FIRE or SPACE</span></div><button type="button" id="startButton" class="pa-primary">Start</button></div>
+          <div id="levelCompleteBanner" class="pa-level hidden"><div id="levelCompleteCard"><strong id="bannerLevelText">LVL 1 COMPLETED!</strong><span id="bannerScoreText">SCORE: 0040</span></div></div>
+          <div id="paPauseOverlay" class="pa-pause-overlay" hidden><div><div class="pa-kicker">SESSION PAUSED</div><button type="button" id="paResume" class="pa-primary">Resume game</button></div></div>
+        </div></div>
+        <div class="pa-matrix-foot"><span><i aria-hidden="true"></i><span id="paBoardStatus">ATTRACT</span></span><button id="paPause" type="button" disabled aria-pressed="false">Pause</button></div>
+      </div>
+      <div class="pa-hardware">
+        <div class="pa-joystick-group"><div id="joystickBase" class="joystick-base" aria-label="Drag horizontally to control the joystick"><span aria-hidden="true" class="pa-stick-left">‹</span><span id="joystickKnob" class="joystick-knob"></span><span aria-hidden="true" class="pa-stick-right">›</span></div><strong>ANALOG JOYSTICK</strong><span id="joystickAnalogBadge">A0: 512 (CENTER)</span></div>
+        <div class="pa-fire-group"><button id="fireBtn" type="button" aria-label="Fire or start game"><span>FIRE</span><small>SPACE</small></button><strong>TACTILE SWITCH</strong><span>D4 / INPUT_PULLUP</span></div>
+      </div>
+      <div class="pa-keyboard"><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> Move</span><span><kbd>Space</kbd> Fire</span><span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Reset</span></div>
+      <p class="pa-tip">Click the console to use keyboard controls, or drag the joystick and hold FIRE on a touchscreen.</p>
+    </div>
+    <div class="pa-technical">
+      <div class="pa-technical-head"><div class="pa-kicker">SYSTEM DIAGNOSTICS</div><h3>Inside the arcade.</h3><p>Observe how the virtual hardware responds to your inputs.</p></div>
+      <div class="pa-tabs" role="tablist" aria-label="Technical information"><button type="button" id="tabMonitorBtn" role="tab" aria-controls="monitorTabPanel" aria-selected="true">Live monitor</button><button type="button" id="tabCodeBtn" role="tab" aria-controls="codeTabPanel" aria-selected="false">Arduino C++</button></div>
+      <div id="monitorTabPanel" role="tabpanel" aria-labelledby="tabMonitorBtn">
+        <div class="pa-telemetry">
+          <div><span>ANALOG / A0</span><strong id="pinA0Val">512 (MID)</strong></div><div><span>DIGITAL / D4</span><strong id="pinD4Val">HIGH</strong></div>
+          <div><span>SHIP / X,Y</span><strong id="shipPosVal">(7, 15)</strong></div><div><span>LASERS / ACTIVE</span><strong id="activeBulletsVal">0 / 3</strong></div>
+          <div><span>SHIELDS / INTACT</span><strong id="shieldHealthVal">0 / 9 INTACT</strong></div><div><span>BOARD STATUS</span><strong id="boardStatusVal">ATTRACT</strong></div>
+        </div>
+        <div class="pa-legend" aria-label="LED color legend"><span><i style="--led:#00ff64"></i>Ship</span><span><i style="--led:#0096ff"></i>Shield</span><span><i style="--led:#ffff00"></i>Laser</span><span><i style="--led:#ff6a00"></i>Enemy shot</span><span><i style="--led:#ff0000"></i><i style="--led:#ff00ff"></i>Enemies</span></div>
+        <div class="pa-serial-head"><div><strong>Serial monitor</strong><span>SIMULATED / 9600 BAUD</span></div><button type="button" id="clearSerialBtn">Clear</button></div>
+        <div id="serialLog" class="pa-serial" tabindex="0" aria-label="Simulated serial output"></div>
+      </div>
+      <div id="codeTabPanel" role="tabpanel" aria-labelledby="tabCodeBtn" class="hidden">
+        <div class="pa-firmware-head"><div><strong>galaga_16x16_v5.ino</strong><span>ARDUINO C++ / ADAFRUIT NEOPIXEL</span></div><div class="pa-code-actions"><button type="button" id="copyCodeBtn" hidden>Copy code</button><button type="button" id="paDownloadFirmware" hidden>Download .ino</button></div></div>
+        <pre id="arduinoCodeSource" tabindex="0" aria-label="Original Arduino firmware"></pre>
+      </div>
+      <div class="pa-system-spec"><span>DISPLAY <strong>NEOPIXEL / D6</strong></span><span>INPUT <strong>JOYSTICK A0 + FIRE D4</strong></span><span>GRID <strong>16 × 16</strong></span></div>
+    </div>
+  </div>
+  <p class="pa-note">Browser-based simulator supplied by the project designer and adapted for the portfolio. The original simulator's game rules and Arduino firmware are retained; the pin and serial readings are simulated, not connected to physical hardware. Best score is stored locally in this browser.</p>
+  <noscript><p class="pa-note">Enable JavaScript to play the simulator.</p></noscript>
+</section>
 
 
 <h1 class="wp-block-heading">Implementation</h1>
