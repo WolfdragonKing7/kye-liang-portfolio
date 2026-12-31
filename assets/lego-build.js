@@ -25,15 +25,25 @@ const stages=phases.map((p,i)=>{
  const count=document.createElement('span');count.className='lg-stage-count';count.textContent=(p.end-p.start)+' PCS';
  b.append(n,title,count);b.addEventListener('click',()=>{stop();setTarget(p.end,true);});$('lg-stages').append(b);return b;
 });
-function syncScroll(value){const max=stage.scrollHeight-stage.clientHeight;if(max>0){scrollIntent=value/total*max;stage.scrollTop=scrollIntent;}}
+// Snap the last brick to its exact final position even when scroll offsets
+// are rounded to device pixels.
+function scrollProgress(top,max){
+ if(max<=0)return 0;
+ const edge=Math.max(2,Math.ceil(max/total)+1);
+ if(top<=2)return 0;
+ if(max-top<=edge)return total;
+ return clamp(top/max*total,0,total);
+}
+function syncScroll(value){const max=stage.scrollHeight-stage.clientHeight;if(max>0){scrollIntent=value/total*max;stage.scrollTop=scrollIntent;scrollIntent=stage.scrollTop;}}
 function setTarget(value,sync){target=clamp(value,0,total);slider.value=String(target);if(sync)syncScroll(target);dirty=true;requestRender();}
 function stop(){playing=false;$('lg-play').textContent='Play build';}
 function phaseIndex(value){return Math.min(phases.length-1,phases.findIndex(p=>value<p.end)===-1?phases.length-1:phases.findIndex(p=>value<p.end));}
 function displayUI(){
  const placed=Math.min(total,Math.floor(current+1e-5));const idx=Math.min(total-1,placed);
- const phase=phaseIndex(current);const key=[placed,phase,current>=total-.001].join('|');if(key===lastUI)return;lastUI=key;
+ const percent=placed===total?100:Math.min(99,Math.round(current/total*100));
+ const phase=phaseIndex(current);const key=[placed,phase,percent,placed===total].join('|');if(key===lastUI)return;lastUI=key;
  $('lg-count').textContent=String(placed).padStart(2,'0');
- $('lg-percent').textContent=Math.round(current/total*100)+'%';
+ $('lg-percent').textContent=percent+'%';
  $('lg-stage-state').textContent=current>=total-.001?'ASSEMBLY COMPLETE':current<=.001?'READY TO BUILD':phases[phase].name.toUpperCase();
  $('lg-detail-id').textContent='STAGE '+String(phase+1).padStart(2,'0')+' / 05';
  $('lg-name').textContent=phases[phase].name;$('lg-description').textContent=phases[phase].description;
@@ -153,7 +163,7 @@ function render(now){
 stage.addEventListener('scroll',()=>{
  if(!ready)return;const max=stage.scrollHeight-stage.clientHeight;if(max<=0)return;
  if(scrollIntent!==null&&Math.abs(stage.scrollTop-scrollIntent)<=2){scrollIntent=null;return;}
- scrollIntent=null;stop();setTarget(stage.scrollTop/max*total,false);
+ scrollIntent=null;stop();setTarget(scrollProgress(stage.scrollTop,max),false);
 },{passive:true});
 slider.addEventListener('input',()=>{stop();setTarget(Number(slider.value),true);});
 $('lg-play').addEventListener('click',()=>{if(!ready)return;if(playing){stop();return;}if(target>=total-.001)setTarget(0,true);playing=true;$('lg-play').textContent='Pause build';requestRender();});
