@@ -207,7 +207,7 @@
       actual.traverse(o=>{const a=gltf.parser.associations.get(o);if(a&&Number.isInteger(a.nodes))indices.set(a.nodes,o);});
       // Match the names and node indices of the eleven verified CAD-derived sections.
       for(const p of data)for(const i of p.nodes){
-        if(!indices.has(i)||indices.get(i).name!==p.name)throw Error('Unexpected CAD section '+i+': '+p.name);
+        if(!indices.has(i)||gltf.parser.json.nodes[i]?.name!==p.name)throw Error('Unexpected CAD section '+i+': '+p.name);
       }
       const scene=new T.Scene(),assembly=new T.Group();scene.add(assembly);assembly.add(actual);
       actual.updateMatrixWorld(true);
