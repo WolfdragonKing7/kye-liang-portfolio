@@ -149,3 +149,19 @@
 .nav-project-list a[aria-current="page"] { color: var(--accent-text); }
 .original-content .wp-block-embed-youtube iframe { background: var(--carbon); }
 .gallery-controls button:focus-visible { outline-color: var(--accent); }
+
+/* Professional profile links — shared lab-theme styling. */
+.about-professional-links{display:flex;align-items:center;flex-wrap:wrap;gap:18px 23px;margin-top:24px}
+.about-professional-links .text-link{margin:0}
+.linkedin-icon{flex:none;display:block}
+.linkedin-profile,.linkedin-contact,.linkedin-footer{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--accent-text);transition:color .2s,background .2s,border-color .2s}
+.linkedin-profile{border:1px solid var(--line-strong);border-radius:4px;padding:10px 14px;background:var(--panel);font-size:13px;font-weight:600;line-height:1.4}
+.linkedin-profile:hover,.linkedin-profile:focus-visible{border-color:var(--accent);background:var(--graphite)}
+.linkedin-arrow{margin-left:2px;font-size:13px}
+.contact-professional-links{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.linkedin-contact{font-size:14px;line-height:1.5}
+.linkedin-contact:hover,.linkedin-footer:hover{color:var(--text)}
+.linkedin-footer{font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;white-space:nowrap;gap:7px}
+.linkedin-footer .linkedin-icon{width:16px;height:16px}
+@media(max-width:760px){.about-professional-links{align-items:flex-start;gap:14px}.linkedin-footer{padding:5px 0;min-height:26px}}
+@media(prefers-reduced-motion:reduce){.linkedin-profile,.linkedin-contact,.linkedin-footer{transition:none}}
