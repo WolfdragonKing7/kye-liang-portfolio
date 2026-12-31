@@ -10,13 +10,14 @@
     ],
     "name": "Playing surface",
     "category": "PLAYING FIELD",
-    "description": "The original 12.7 mm (½ in) thick playing surface contains two 22.225 mm (⅞ in) diameter goal openings. It supports the penny as it travels across the board toward either goal.",
+    "description": "The 12.7 mm (½ in) playing board supports the penny as it slides. Two 22.225 mm (⅞ in) goal openings were enlarged to help the penny fall through smoothly. The graphic belongs on the top face and moves with the playing surface.",
     "purpose": "GAMEPLAY AND SCORING",
     "move": [
       0,
       -0.35,
       0.45
-    ]
+    ],
+    "material": "Wood board (oak appearance in CAD); playing-surface sticker"
   },
   {
     "id": "frame",
@@ -25,13 +26,14 @@
     ],
     "name": "Perimeter frame",
     "category": "STRUCTURE",
-    "description": "The perimeter frame surrounds the playing surface. Its top rises 19.05 mm (¾ in) above the playing surface, helping keep the penny within the game area.",
+    "description": "The perimeter walls retain the penny inside the play area. The documented wall dimensions are ¾ in wide and 1¼ in tall; the CAD frame rises ¾ in above the playing surface.",
     "purpose": "CONTAIN THE PENNY",
     "move": [
       0,
       1.9,
       -2.55
-    ]
+    ],
+    "material": "Wood (oak appearance in CAD; exact stock species not documented)"
   },
   {
     "name": "Obstacle peg 1",
@@ -45,8 +47,9 @@
       0
     ],
     "category": "GAMEPLAY",
-    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
-    "purpose": "REDIRECT THE PENNY"
+    "description": "A 9.525 mm (⅜ in) diameter wooden obstacle extends 19.05 mm (¾ in) above the surface. The five pegs form a 1–3–1 arrangement inspired by a basketball zone defense, redirecting the penny and making shots more challenging.",
+    "purpose": "REDIRECT THE PENNY",
+    "material": "Wood dowel (oak appearance in CAD)"
   },
   {
     "name": "Obstacle peg 2",
@@ -60,8 +63,9 @@
       -1.25
     ],
     "category": "GAMEPLAY",
-    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
-    "purpose": "REDIRECT THE PENNY"
+    "description": "A 9.525 mm (⅜ in) diameter wooden obstacle extends 19.05 mm (¾ in) above the surface. The five pegs form a 1–3–1 arrangement inspired by a basketball zone defense, redirecting the penny and making shots more challenging.",
+    "purpose": "REDIRECT THE PENNY",
+    "material": "Wood dowel (oak appearance in CAD)"
   },
   {
     "name": "Obstacle peg 3",
@@ -75,8 +79,9 @@
       0
     ],
     "category": "GAMEPLAY",
-    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
-    "purpose": "REDIRECT THE PENNY"
+    "description": "A 9.525 mm (⅜ in) diameter wooden obstacle extends 19.05 mm (¾ in) above the surface. The five pegs form a 1–3–1 arrangement inspired by a basketball zone defense, redirecting the penny and making shots more challenging.",
+    "purpose": "REDIRECT THE PENNY",
+    "material": "Wood dowel (oak appearance in CAD)"
   },
   {
     "name": "Obstacle peg 4",
@@ -90,8 +95,9 @@
       1.3
     ],
     "category": "GAMEPLAY",
-    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
-    "purpose": "REDIRECT THE PENNY"
+    "description": "A 9.525 mm (⅜ in) diameter wooden obstacle extends 19.05 mm (¾ in) above the surface. The five pegs form a 1–3–1 arrangement inspired by a basketball zone defense, redirecting the penny and making shots more challenging.",
+    "purpose": "REDIRECT THE PENNY",
+    "material": "Wood dowel (oak appearance in CAD)"
   },
   {
     "name": "Obstacle peg 5",
@@ -105,8 +111,9 @@
       0
     ],
     "category": "GAMEPLAY",
-    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
-    "purpose": "REDIRECT THE PENNY"
+    "description": "A 9.525 mm (⅜ in) diameter wooden obstacle extends 19.05 mm (¾ in) above the surface. The five pegs form a 1–3–1 arrangement inspired by a basketball zone defense, redirecting the penny and making shots more challenging.",
+    "purpose": "REDIRECT THE PENNY",
+    "material": "Wood dowel (oak appearance in CAD)"
   },
   {
     "name": "Support foot 1",
@@ -120,8 +127,9 @@
       -1.15
     ],
     "category": "STRUCTURE",
-    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
-    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+    "description": "This corner support extends 25.4 mm (1 in) below the playing board. The four supports elevate the game board and provide a stable base.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD",
+    "material": "Wood (oak appearance in CAD; exact stock species not documented)"
   },
   {
     "name": "Support foot 2",
@@ -135,8 +143,9 @@
       -1.15
     ],
     "category": "STRUCTURE",
-    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
-    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+    "description": "This corner support extends 25.4 mm (1 in) below the playing board. The four supports elevate the game board and provide a stable base.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD",
+    "material": "Wood (oak appearance in CAD; exact stock species not documented)"
   },
   {
     "name": "Support foot 3",
@@ -150,8 +159,9 @@
       1.15
     ],
     "category": "STRUCTURE",
-    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
-    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+    "description": "This corner support extends 25.4 mm (1 in) below the playing board. The four supports elevate the game board and provide a stable base.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD",
+    "material": "Wood (oak appearance in CAD; exact stock species not documented)"
   },
   {
     "name": "Support foot 4",
@@ -165,8 +175,9 @@
       1.15
     ],
     "category": "STRUCTURE",
-    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
-    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+    "description": "This corner support extends 25.4 mm (1 in) below the playing board. The four supports elevate the game board and provide a stable base.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD",
+    "material": "Wood (oak appearance in CAD; exact stock species not documented)"
   }
 ];
   const byId=Object.fromEntries(data.map((p,i)=>[p.id,{...p,index:i}]));
@@ -178,7 +189,7 @@
   function select(id){
     const p=byId[id];if(!p)return;
     selected=id;$('ph-detail-id').textContent='COMPONENT '+num(p.index+1);$('ph-tag').textContent=p.category;
-    $('ph-name').textContent=p.name;$('ph-description').textContent=p.description;$('ph-purpose').textContent='FUNCTION / '+p.purpose;
+    $('ph-name').textContent=p.name;$('ph-description').textContent=p.description;$('ph-material').textContent=p.material;$('ph-purpose').textContent='FUNCTION / '+p.purpose;
     root.querySelectorAll('.ph-part').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===id)));refresh();
   }
   for(const p of data){
@@ -216,6 +227,53 @@
       actual.updateMatrixWorld(true);
       const modelCenter=new T.Box3().setFromObject(actual).getCenter(new T.Vector3());actual.position.sub(modelCenter);
       actual.updateMatrixWorld(true);
+
+      // STEP exports oak as black and omits appearance textures. Reconstruct a
+      // neutral natural-oak finish without altering any CAD geometry.
+      function makeOakTexture(){
+        const size=384,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+        const ctx=canvas.getContext('2d'),image=ctx.createImageData(size,size);
+        let seed=1937;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+        const rows=Array.from({length:size},()=>rng()-.5);
+        for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+          const t=y+2.3*Math.sin(x*.017+y*.042)+1.1*Math.sin(x*.036+y*.018);
+          const grain=Math.sin(t*.33)+.44*Math.sin(t*.78)+.23*Math.sin(t*1.64);
+          const fine=rows[Math.max(0,Math.min(size-1,Math.floor(t)))]*4+(rng()-.5)*3;
+          const variation=grain*4.8+Math.sin(t*.036)*3.2+fine;
+          const i=(y*size+x)*4;
+          image.data[i]=194+variation;image.data[i+1]=153+variation*.92;image.data[i+2]=107+variation*.77;image.data[i+3]=255;
+        }
+        ctx.putImageData(image,0,0);
+        const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;return tex;
+      }
+      const oak=makeOakTexture();
+      // The original decal image is not embedded in STEP. An original,
+      // full-playing-surface image placed at this path is mapped only to
+      // the existing top CAD face, leaving the holes and all wood untouched.
+      let decal=null;
+      try{
+        decal=await new T.TextureLoader().loadAsync(new URL('../assets/models/penny-hockey-playing-surface.png',location.href).href);
+        decal.colorSpace=T.SRGBColorSpace;decal.flipY=true;decal.anisotropy=4;
+      }catch(_){/* The STEP has no image; leave the natural wood surface visible. */}
+      const decalMinX=-.05588000178337109,decalMaxX=.24866600155364715,decalMinZ=-.03556000113487251,decalMaxZ=.1930399988651275;
+      function applySurfaceUV(geometry,part,top){
+        const pos=geometry.attributes.position,n=geometry.attributes.normal,uv=new Float32Array(pos.count*2);
+        for(let i=0;i<pos.count;i++){
+          const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+          let u,v;
+          if(top&&decal){u=(x-decalMinX)/(decalMaxX-decalMinX);v=1-(z-decalMinZ)/(decalMaxZ-decalMinZ);}
+          else{
+            const nx=n?Math.abs(n.getX(i)):0,ny=n?Math.abs(n.getY(i)):1,nz=n?Math.abs(n.getZ(i)):0;
+            if(part.startsWith('peg')||part.startsWith('foot')){
+              u=y/.10;v=(nx>nz?z:x)/.055;
+            }else if(ny>=nx&&ny>=nz){u=x/.28;v=z/.12;}
+            else if(nx>nz){u=z/.28;v=y/.10;}
+            else{u=x/.28;v=y/.10;}
+          }
+          uv[2*i]=u;uv[2*i+1]=v;
+        }
+        geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+      }
       const groups={},bounds={},outlines=[],pickable=[],moves={};
       for(const p of data){
         const group=new T.Group();group.name=p.name;group.userData.part=p.id;assembly.add(group);
@@ -228,16 +286,17 @@
           const clone=m=>{
             if(clones.has(m))return clones.get(m);
             const q=m.clone();
-            // Keep the exact baseColorFactor from the STEP-derived GLB.
-            // Neutral shading approximates the exported Oak and Steel - Satin finishes.
-            if(q.isMeshStandardMaterial){
-              const steel=q.name==='mat_1';
-              q.metalness=steel?.25:0;
-              q.roughness=steel?.5:.78;
-            }
+            // The top face has a separate STEP appearance but its original
+            // sticker image is missing. Use the original artwork if supplied.
+            const top=p.id==='surface'&&q.name==='mat_1';
+            q.color.set(0xffffff);q.map=top&&decal?decal:oak;
+            q.metalness=0;q.roughness=top&&decal?.72:.84;q.needsUpdate=true;
             clones.set(m,q);return q;
           };
-          o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);
+          const originalMaterial=o.material;
+          const top=p.id==='surface'&&!Array.isArray(originalMaterial)&&originalMaterial.name==='mat_1';
+          o.geometry=o.geometry.clone();applySurfaceUV(o.geometry,p.id,top);
+          o.material=Array.isArray(originalMaterial)?originalMaterial.map(clone):clone(originalMaterial);
           // Separate outline, not a green tint: the CAD face colors never change.
           const edge=new T.LineSegments(new T.EdgesGeometry(o.geometry,24),new T.LineBasicMaterial({color:0xc9ed64,transparent:true,opacity:.95,depthTest:true,depthWrite:false}));
           edge.visible=false;edge.renderOrder=1;o.add(edge);outlines.push({id:p.id,edge});

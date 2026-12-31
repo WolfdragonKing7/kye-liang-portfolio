@@ -76,3 +76,7 @@
 #wind-tunnel-exhibit .wt-fallback img{max-height:65%}
 #wind-tunnel-exhibit .wt-fallback[hidden]{display:none}
 #wind-tunnel-exhibit .wt-marker{overflow:visible}
+
+/* Component material information. */
+#wind-tunnel-exhibit .wt-material-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:8px;padding:10px 0 13px;font-size:12px;line-height:1.65;color:var(--secondary)}
+#wind-tunnel-exhibit .wt-material-row>span:first-child{font:10px "IBM Plex Mono",monospace;color:var(--accent-text);letter-spacing:.06em;white-space:nowrap}
