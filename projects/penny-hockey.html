@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penny Hockey Project — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penny Hockey Project — Kye Liang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/content.css"><link rel="stylesheet" href="../assets/penny-hockey.css"><script defer src="../assets/penny-hockey.js"></script></head><body>
 <div class="topline"></div><header><a class="brand" href="../index.html">K<span>.</span> LIANG</a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog.html">Posts</a><details class="nav-projects" data-active="true"><summary>Maker Projects <span aria-hidden="true" class="nav-chevron">⌄</span></summary><div class="nav-project-list"><a href="../projects.html">All projects</a><a href="../projects/arcade.html">Pixel Arcade Project &#8211; Space&nbsp;Invaders</a><a href="../projects/penny-hockey.html" aria-current="page">Penny Hockey Project</a><a href="../projects/lego.html">Lego Project</a><a href="../projects/air-purifier.html">Maker Faire Project 2026: Air Purifier for&nbsp;Desk</a><a href="../projects/wind-tunnel.html">Maker Faire Project 2025: Wind&nbsp;Tunnel</a></div></details><a href="../about.html">About Me</a><a href="../contact.html">Contact</a></nav></header>
 <main class="wrap inner entry-page"><article class="entry-article"><div class="breadcrumb"><a href="../projects.html">← Maker Projects</a><span>/</span><span>Penny Hockey Project</span></div><div class="entry-heading"><div class="eyebrow">FABRICATION / ARDUINO</div><h1>Penny Hockey Project</h1></div><div class="original-content" data-source-id="139">
 <div class="wp-block-jetpack-rating-star" style="text-align:left" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><p><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span><span aria-hidden="true">⭐</span></p><span style="display: none;" itemprop="worstRating" content="0.5"><span>
@@ -81,6 +81,39 @@
 <div class="wp-block-jetpack-slideshow aligncenter" data-effect="slide"><div class="wp-block-jetpack-slideshow_container swiper-container"><ul class="wp-block-jetpack-slideshow_swiper-wrapper swiper-wrapper"><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="1280" height="658" alt="" class="wp-block-jetpack-slideshow_image wp-image-166" data-id="166" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png 1280w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=150&amp;h=77 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=300&amp;h=154 300w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=768&amp;h=395 768w, https://kyeliang.wordpress.com/wp-content/uploads/2025/01/image-1.png?w=1024&amp;h=526 1024w" sizes="(max-width: 1280px) 100vw, 1280px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">3D Model and Measurements of the Researched Board</figcaption></figure></li><li class="wp-block-jetpack-slideshow_slide swiper-slide"><figure><img loading="lazy" width="495" height="374" alt="" class="wp-block-jetpack-slideshow_image wp-image-208" data-id="208" src="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png" srcset="https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png 495w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png?w=150&amp;h=113 150w, https://kyeliang.wordpress.com/wp-content/uploads/2025/02/screenshot-2025-02-10-7.17.46-pm.png?w=300&amp;h=227 300w" sizes="(max-width: 495px) 100vw, 495px" /><figcaption class="wp-block-jetpack-slideshow_caption gallery-caption">Picture of Completed Penny Hockey Project Example From My Research</figcaption></figure></li></ul></div></div>
 
 
+
+<section class="ph-exhibit" id="penny-hockey-exhibit" aria-labelledby="ph-title">
+  <div class="ph-head">
+    <div><div class="ph-kicker">PENNY HOCKEY / INTERACTIVE ASSEMBLY</div><h2 id="ph-title">Explore the Penny Hockey set.</h2><p class="ph-intro">Scroll through the assembly to separate its components. Select a part to learn how it works.</p></div>
+    <span class="ph-indicator"><i aria-hidden="true"></i> INSPECTION MODE</span>
+  </div>
+  <div class="ph-stage" id="ph-stage" tabindex="0" aria-label="Scrollable Penny Hockey assembly">
+    <div class="ph-sticky">
+      <div class="ph-viewport" id="ph-viewport" aria-label="Interactive 3D Penny Hockey model">
+        <div class="ph-fallback" id="ph-fallback"><img src="https://kyeliang.wordpress.com/wp-content/uploads/2025/01/screenshot-2025-01-27-3.07.44-pm.png?w=759" alt="Original Penny Hockey CAD assembly"><span id="ph-load-status" role="status">Loading original Fusion 360 CAD assembly…</span><label id="ph-preview-label" class="ph-preview-label" hidden>Preview original CAD file<input id="ph-local-file" type="file" accept=".glb,.gz,application/gzip,model/gltf-binary"></label></div>
+      </div>
+      <div class="ph-stage-label"><span>ASSEMBLY / 01</span><strong id="ph-stage-state">ASSEMBLED</strong></div>
+      <div class="ph-stage-hint">SCROLL TO EXPLODE · CLICK A PART</div>
+      <div id="ph-marker" class="ph-marker" hidden></div>
+    </div>
+    <div class="ph-scroll-track" aria-hidden="true"></div>
+  </div>
+  <div class="ph-controls">
+    <div class="ph-control-top"><label for="ph-progress">Assembly separation</label><output for="ph-progress" id="ph-percent">0%</output></div>
+    <input id="ph-progress" type="range" min="0" max="100" step="1" value="0" disabled>
+    <div class="ph-range-labels"><span>ASSEMBLED</span><span>FULLY EXPLODED</span></div>
+    <div class="ph-actions"><button type="button" id="ph-assemble" disabled>Assemble</button><button type="button" class="ph-primary" id="ph-explode" disabled>Explode assembly</button><div class="ph-orbit-controls"><button type="button" id="ph-left" aria-label="Rotate model left" disabled>↶</button><button type="button" id="ph-right" aria-label="Rotate model right" disabled>↷</button><button type="button" id="ph-reset" disabled>Reset view</button></div></div>
+  </div>
+  <div class="ph-inspector">
+    <div class="ph-parts"><div class="ph-kicker">SELECT COMPONENT</div><div id="ph-part-list" class="ph-part-list"></div></div>
+    <div class="ph-detail" aria-live="polite">
+      <div class="ph-kicker" id="ph-detail-id">COMPONENT 01</div><span class="ph-tag" id="ph-tag">PLAYING FIELD</span>
+      <h3 id="ph-name">Playing surface</h3><p id="ph-description">The original playing surface includes two circular goal openings. The raised obstacle pegs and perimeter frame define the play area.</p>
+      <div class="ph-purpose" id="ph-purpose">FUNCTION / GAMEPLAY AND SCORING</div>
+    </div>
+  </div>
+  <p class="ph-note">Geometry derived directly from the original Fusion 360 STEP file. Because the CAD export was a single fused solid, it was partitioned at the existing playing-surface, peg and support boundaries into 11 inspection sections. Exploded positions are illustrative; assembled proportions and geometry follow the CAD file. The physical scoreboard electronics are documented in the project writeup, but are not part of this CAD export.</p>
+</section>
 
 <p class="wp-block-paragraph">Below is a bill of materials and the cost of each item. All of these items were used to build my Penny Hockey Set. </p>
 

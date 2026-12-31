@@ -1,0 +1,333 @@
+(() => {
+  'use strict';
+  const root=document.getElementById('penny-hockey-exhibit');if(!root)return;
+  const $=id=>document.getElementById(id);
+  const data=[
+  {
+    "id": "surface",
+    "nodes": [
+      0
+    ],
+    "name": "Playing surface",
+    "category": "PLAYING FIELD",
+    "description": "The original 12.7 mm (½ in) thick playing surface contains two 22.225 mm (⅞ in) diameter goal openings. It supports the penny as it travels across the board toward either goal.",
+    "purpose": "GAMEPLAY AND SCORING",
+    "move": [
+      0,
+      -0.35,
+      0.45
+    ]
+  },
+  {
+    "id": "frame",
+    "nodes": [
+      1
+    ],
+    "name": "Perimeter frame",
+    "category": "STRUCTURE",
+    "description": "The perimeter frame surrounds the playing surface. Its top rises 19.05 mm (¾ in) above the playing surface, helping keep the penny within the game area.",
+    "purpose": "CONTAIN THE PENNY",
+    "move": [
+      0,
+      1.9,
+      -2.55
+    ]
+  },
+  {
+    "name": "Obstacle peg 1",
+    "id": "peg1",
+    "nodes": [
+      2
+    ],
+    "move": [
+      -1.1,
+      2.6,
+      0
+    ],
+    "category": "GAMEPLAY",
+    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
+    "purpose": "REDIRECT THE PENNY"
+  },
+  {
+    "name": "Obstacle peg 2",
+    "id": "peg2",
+    "nodes": [
+      3
+    ],
+    "move": [
+      -0.1,
+      2.5,
+      -1.25
+    ],
+    "category": "GAMEPLAY",
+    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
+    "purpose": "REDIRECT THE PENNY"
+  },
+  {
+    "name": "Obstacle peg 3",
+    "id": "peg3",
+    "nodes": [
+      4
+    ],
+    "move": [
+      0,
+      3.55,
+      0
+    ],
+    "category": "GAMEPLAY",
+    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
+    "purpose": "REDIRECT THE PENNY"
+  },
+  {
+    "name": "Obstacle peg 4",
+    "id": "peg4",
+    "nodes": [
+      5
+    ],
+    "move": [
+      0.1,
+      2.5,
+      1.3
+    ],
+    "category": "GAMEPLAY",
+    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
+    "purpose": "REDIRECT THE PENNY"
+  },
+  {
+    "name": "Obstacle peg 5",
+    "id": "peg5",
+    "nodes": [
+      6
+    ],
+    "move": [
+      1.1,
+      2.6,
+      0
+    ],
+    "category": "GAMEPLAY",
+    "description": "This original cylindrical obstacle peg is 9.525 mm (⅜ in) in diameter and extends 19.05 mm (¾ in) above the playing surface. The pegs act as obstacles that can deflect the penny and make scoring more challenging.",
+    "purpose": "REDIRECT THE PENNY"
+  },
+  {
+    "name": "Support foot 1",
+    "id": "foot1",
+    "nodes": [
+      7
+    ],
+    "move": [
+      -1.4,
+      -2,
+      -1.15
+    ],
+    "category": "STRUCTURE",
+    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+  },
+  {
+    "name": "Support foot 2",
+    "id": "foot2",
+    "nodes": [
+      8
+    ],
+    "move": [
+      1.4,
+      -2,
+      -1.15
+    ],
+    "category": "STRUCTURE",
+    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+  },
+  {
+    "name": "Support foot 3",
+    "id": "foot3",
+    "nodes": [
+      9
+    ],
+    "move": [
+      1.4,
+      -2,
+      1.15
+    ],
+    "category": "STRUCTURE",
+    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+  },
+  {
+    "name": "Support foot 4",
+    "id": "foot4",
+    "nodes": [
+      10
+    ],
+    "move": [
+      -1.4,
+      -2,
+      1.15
+    ],
+    "category": "STRUCTURE",
+    "description": "This original corner support projects 25.4 mm (1 in) below the bottom of the playing board. The four supports raise and stabilize the game board.",
+    "purpose": "SUPPORT AND ELEVATE THE BOARD"
+  }
+];
+  const byId=Object.fromEntries(data.map((p,i)=>[p.id,{...p,index:i}]));
+  const controls=['ph-progress','ph-assemble','ph-explode','ph-left','ph-right','ph-reset'].map($);
+  const fallback=$('ph-fallback'), status=$('ph-load-status'), preview=$('ph-preview-label'), local=$('ph-local-file');
+  const viewport=$('ph-viewport'),stage=$('ph-stage'),range=$('ph-progress'),marker=$('ph-marker');
+  let selected='surface',refresh=()=>{},busy=false,ready=false;
+  const num=n=>String(n).padStart(2,'0');
+  function select(id){
+    const p=byId[id];if(!p)return;
+    selected=id;$('ph-detail-id').textContent='COMPONENT '+num(p.index+1);$('ph-tag').textContent=p.category;
+    $('ph-name').textContent=p.name;$('ph-description').textContent=p.description;$('ph-purpose').textContent='FUNCTION / '+p.purpose;
+    root.querySelectorAll('.ph-part').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===id)));refresh();
+  }
+  for(const p of data){
+    const b=document.createElement('button');b.type='button';b.className='ph-part';b.dataset.part=p.id;
+    const n=document.createElement('span');n.className='ph-num';n.textContent=num(byId[p.id].index+1);
+    b.append(n,document.createTextNode(p.name));b.addEventListener('click',()=>select(p.id));$('ph-part-list').append(b);
+  }
+  select('surface');
+  function fail(message){status.textContent=message;preview.hidden=false;fallback.hidden=false;controls.forEach(c=>c.disabled=true);root.classList.remove('is-ready');}
+  async function getBytes(blob){
+    const first=new Uint8Array(await blob.slice(0,2).arrayBuffer());
+    if(first[0]===31&&first[1]===139){
+      if(!('DecompressionStream' in window))throw Error('This browser cannot decompress the CAD asset.');
+      return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    }
+    return blob.arrayBuffer();
+  }
+  async function load(blob){
+    if(busy||ready)return;busy=true;preview.hidden=true;status.textContent='Reading original CAD geometry…';
+    let renderer;
+    try{
+      const [T,mod,bytes]=await Promise.all([import('https://esm.sh/three@0.159.0'),import('https://esm.sh/three@0.159.0/examples/jsm/loaders/GLTFLoader.js'),getBytes(blob)]);
+      const gltf=await new mod.GLTFLoader().parseAsync(bytes,'');
+      const actual=gltf.scene;actual.updateMatrixWorld(true);
+      const indices=new Map();
+      actual.traverse(o=>{const a=gltf.parser.associations.get(o);if(a&&Number.isInteger(a.nodes))indices.set(a.nodes,o);});
+      // Match the names and node indices of the eleven verified CAD-derived sections.
+      for(const p of data)for(const i of p.nodes){
+        if(!indices.has(i)||indices.get(i).name!==p.name)throw Error('Unexpected CAD section '+i+': '+p.name);
+      }
+      const scene=new T.Scene(),assembly=new T.Group();scene.add(assembly);assembly.add(actual);
+      actual.updateMatrixWorld(true);
+      const initial=new T.Box3().setFromObject(actual),extent=initial.getSize(new T.Vector3());
+      actual.scale.multiplyScalar(10/Math.max(extent.x,extent.y,extent.z));
+      actual.updateMatrixWorld(true);
+      const modelCenter=new T.Box3().setFromObject(actual).getCenter(new T.Vector3());actual.position.sub(modelCenter);
+      actual.updateMatrixWorld(true);
+      const groups={},bounds={},materials=[],pickable=[],moves={};
+      for(const p of data){
+        const group=new T.Group();group.name=p.name;group.userData.part=p.id;assembly.add(group);
+        scene.updateMatrixWorld(true);
+        for(const index of p.nodes){group.attach(indices.get(index));}
+        const clones=new Map();
+        group.traverse(o=>{
+          if(!o.isMesh)return;
+          o.userData.part=p.id;pickable.push(o);
+          const clone=m=>{
+            if(clones.has(m))return clones.get(m);
+            const q=m.clone();
+            // Preserve CAD colors; lift pure black very slightly for readable surface shading.
+            if(q.isMeshStandardMaterial){q.metalness=Math.min(q.metalness,.3);q.roughness=Math.max(q.roughness,.45);}
+            if(q.color&&q.color.r===0&&q.color.g===0&&q.color.b===0)q.color.setRGB(.018,.018,.018);
+            clones.set(m,q);materials.push({id:p.id,m:q,color:q.color&&q.color.clone(),emissive:q.emissive&&q.emissive.clone()});return q;
+          };
+          o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);
+        });
+        group.updateMatrixWorld(true);groups[p.id]=group;bounds[p.id]=new T.Box3().setFromObject(group);moves[p.id]=new T.Vector3(...p.move);
+      }
+      // Verify every rendered CAD mesh belongs to a selectable functional group.
+      let remaining=0;actual.traverse(o=>{if(o.isMesh)remaining++;});
+      if(remaining)throw Error('Unassigned CAD meshes: '+remaining);
+      renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+      renderer.setClearColor(0x10130f,0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+      renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+      viewport.append(renderer.domElement);
+      const canvas=renderer.domElement;canvas.setAttribute('aria-label','Original Fusion 360 Penny Hockey CAD. Select a component or drag horizontally to rotate.');
+      scene.add(new T.HemisphereLight(0xf1f6df,0x4d5949,2.35));
+      const key=new T.DirectionalLight(0xffffff,3.4);key.position.set(4,9,8);scene.add(key);
+      const fill=new T.DirectionalLight(0xc1d1b8,1.8);fill.position.set(-7,5,-5);scene.add(fill);
+      const camera=new T.OrthographicCamera(-8,8,5,-5,.1,120),ray=new T.Raycaster(),pointer=new T.Vector2();
+      const center=new T.Vector3(),tmp=new T.Vector3(),highlight=new T.Color(0xc9ed64);
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+      let progress=0,target=0,yaw=.46,goalYaw=.46,frame=0,hover=null,drag=null,suppressClick=false,prior='',lastW=0,lastH=0,lost=false;
+      function queue(){if(!frame&&!lost)frame=requestAnimationFrame(render);}
+      refresh=queue;
+      function updateHighlight(){
+        const state=selected+'|'+(hover||'');if(state===prior)return;prior=state;
+        for(const m of materials){
+          const on=m.id===selected,over=m.id===hover&&!on;
+          if(m.color){m.m.color.copy(m.color);if(on||over)m.m.color.lerp(highlight,on?.38:.20);}
+          if(m.emissive){m.m.emissive.copy(m.emissive);if(on||over)m.m.emissive.copy(highlight).multiplyScalar(on?.16:.065);}
+        }
+      }
+      function render(){
+        frame=0;if(lost)return;
+        progress=reduced.matches?target:progress+(target-progress)*.17;yaw=reduced.matches?goalYaw:yaw+(goalYaw-yaw)*.18;
+        if(Math.abs(target-progress)<.0007)progress=target;if(Math.abs(goalYaw-yaw)<.0007)yaw=goalYaw;
+        const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
+        const world=new T.Box3();
+        for(const p of data){groups[p.id].position.copy(moves[p.id]).multiplyScalar(progress);world.union(bounds[p.id].clone().translate(groups[p.id].position));}
+        world.getCenter(center);camera.position.set(center.x+Math.sin(yaw)*18,center.y+13.0,center.z+Math.cos(yaw)*18);camera.lookAt(center);camera.updateMatrixWorld(true);
+        let mx=0,my=0;
+        for(const p of data){const b=bounds[p.id].clone().translate(groups[p.id].position);
+          for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+            tmp.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);mx=Math.max(mx,Math.abs(tmp.x));my=Math.max(my,Math.abs(tmp.y));
+          }
+        }
+        const aspect=w/h,half=Math.max(my*1.23,mx/aspect*1.15,1);
+        camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();
+        if(lastW!==w||lastH!==h){renderer.setSize(w,h,false);lastW=w;lastH=h;}
+        updateHighlight();renderer.render(scene,camera);
+        const b=bounds[selected];b.getCenter(tmp).add(groups[selected].position);tmp.y=b.max.y+groups[selected].position.y+.06;tmp.project(camera);
+        marker.hidden=Math.abs(tmp.x)>1||Math.abs(tmp.y)>1;
+        if(!marker.hidden){marker.textContent=num(byId[selected].index+1)+' / '+byId[selected].name.toUpperCase();
+          const halfW=Math.min(w/2-12,marker.offsetWidth/2+10);marker.style.left=Math.max(halfW,Math.min(w-halfW,(tmp.x+1)*w/2))+'px';marker.style.top=Math.max(43,Math.min(h-22,(1-tmp.y)*h/2-7))+'px';
+        }
+        if(progress!==target||yaw!==goalYaw)queue();
+      }
+      function setProgress(value,scroll){
+        target=Math.max(0,Math.min(1,value));range.value=Math.round(target*100);$('ph-percent').textContent=Math.round(target*100)+'%';
+        $('ph-stage-state').textContent=target<.02?'ASSEMBLED':target>.98?'FULLY EXPLODED':'EXPLODED VIEW';
+        if(scroll)stage.scrollTop=target*(stage.scrollHeight-stage.clientHeight);queue();
+      }
+      function pick(e){
+        const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+        ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(pickable,false);
+        // Select the nearest visible CAD component.
+        return hits[0]?.object.userData.part||null;
+      }
+      canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType!=='touch')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,moved:false};suppressClick=false;});
+      canvas.addEventListener('pointermove',e=>{
+        if(drag&&drag.id===e.pointerId){
+          const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+          if(!drag.moved&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.25){drag.moved=true;try{canvas.setPointerCapture(e.pointerId);}catch(_){}canvas.classList.add('is-dragging');}
+          if(drag.moved){goalYaw-=(e.clientX-drag.last)*.009;drag.last=e.clientX;queue();return;}
+        }
+        if(e.pointerType==='touch')return;const id=pick(e);if(id!==hover){hover=id;canvas.style.cursor=id?'pointer':'grab';queue();}
+      });
+      const end=e=>{if(drag&&drag.id===e.pointerId){suppressClick=drag.moved;drag=null;canvas.classList.remove('is-dragging');}};
+      canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+      canvas.addEventListener('pointerleave',()=>{hover=null;queue();});
+      canvas.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}const id=pick(e);if(id)select(id);});
+      stage.addEventListener('scroll',()=>{const max=stage.scrollHeight-stage.clientHeight;if(max>0)setProgress(stage.scrollTop/max,false);},{passive:true});
+      range.addEventListener('input',()=>setProgress(Number(range.value)/100,true));$('ph-assemble').addEventListener('click',()=>setProgress(0,true));
+      $('ph-explode').addEventListener('click',()=>setProgress(1,true));$('ph-left').addEventListener('click',()=>{goalYaw-=Math.PI/4;queue();});
+      $('ph-right').addEventListener('click',()=>{goalYaw+=Math.PI/4;queue();});$('ph-reset').addEventListener('click',()=>{goalYaw=.46;queue();});
+      if('ResizeObserver' in window)new ResizeObserver(queue).observe(viewport);else window.addEventListener('resize',queue);
+      canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(frame);canvas.hidden=true;marker.hidden=true;fail('The graphics context was lost. Reload the page to retry the CAD viewer.');preview.hidden=true;});
+      fallback.hidden=true;root.classList.add('is-ready');controls.forEach(c=>c.disabled=false);ready=true;setProgress(0,true);queue();
+    }catch(error){if(renderer)renderer.dispose();console.error('Penny Hockey CAD:',error);fail('The original CAD model could not be loaded. Select the converted penny-hockey-cad.glb.gz file to preview it, or use the original CAD link below.');}
+    finally{busy=false;}
+  }
+  local.addEventListener('change',()=>{if(local.files&&local.files[0])load(local.files[0]);});
+  (async()=>{
+    try{
+      const url=new URL('../assets/models/penny-hockey-cad.glb.gz',location.href);
+      const res=await fetch(url);
+      if(!res.ok)throw Error('CAD asset not published');
+      await load(await res.blob());
+    }catch(error){fail('Original CAD asset awaiting publication. Select the converted CAD file to preview it locally, or view the original CAD link below.');}
+  })();
+})();
