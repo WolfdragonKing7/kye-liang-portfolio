@@ -50,23 +50,27 @@
 </span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
 
 
-<h2 class="wp-block-heading">What we built</h2>
+<h2 class="wp-block-heading">Why we built it</h2>
 
-<p class="wp-block-paragraph">For Maker Faire 2025, my team and I built a portable wind tunnel to visualize airflow and measure drag. We used foam board for the housing, a Plexiglas viewing window, a fan, a smoke generator and load sensors connected to an Arduino.</p>
+<p class="wp-block-paragraph">For Maker Faire 2025, my team and I wanted to give students a simple, portable way to study aerodynamics. We decided to build a scaled-down wind tunnel using affordable, easy-to-find components that fit our project budget. It also connected to our physics theme of motion by letting us explore aerodynamic drag.</p>
+
+<h2 class="wp-block-heading">How it works</h2>
+
+<p class="wp-block-paragraph">We built the housing from foam board and added a Plexiglas viewing window. A fan draws air through the tunnel, a bundle of straws straightens the airflow, and a smoke generator makes the flow around the test object visible. Load sensors connected to an Arduino let us measure drag. Our CAD design also included a servo motor for rotating the test object and an HX711 module for interfacing with the load cells.</p>
 
 <h2 class="wp-block-heading">Getting the airflow right</h2>
 
-<p class="wp-block-paragraph">We originally considered wide boba straws but switched to standard straws so we could fit more into the tunnel and straighten the airflow. Our first friction-fit assembly fell apart overnight, so we glued the straws together to secure them.</p>
+<p class="wp-block-paragraph">We initially considered larger boba straws, but switched to standard straws so we could fit more into the box. We first tried securing them with a tight fit, but they fell out the next day. To fix this, we glued each straw in place. We also considered a honeycomb grate, but decided to use the straws because of their longer channels.</p>
 
-<p class="wp-block-paragraph">Finding the right fan speed was the hardest part. When the fan ran too fast, the smoke became nearly invisible. When it ran too slowly, smoke filled the viewing chamber. We adjusted the fan speed until we could clearly see the airflow around the test object while drawing excess smoke out of the tunnel.</p>
+<p class="wp-block-paragraph">The hardest part was finding the right fan speed for that setup. If the fan ran too fast, the smoke became almost invisible; if it ran too slowly, smoke clouded the viewing chamber. We adjusted the fan until it pulled out enough smoke to keep the chamber clear while still letting us see the airflow around the test object.</p>
 
 <h2 class="wp-block-heading">Measuring drag</h2>
 
-<p class="wp-block-paragraph">We connected the load sensors to an Arduino and used the Arduino IDE's Serial Plotter to display drag measurements on a line graph that updated every few milliseconds. This allowed us to observe changes in drag over time while visualizing the airflow.</p>
+<p class="wp-block-paragraph">We successfully connected our load sensors to the Arduino and displayed drag over time as a line graph in the Arduino IDE. The graph updated every few milliseconds, allowing us to observe how the measured drag changed. Our tunnel gave us two ways to study aerodynamics: visualizing airflow with smoke and collecting numerical force measurements.</p>
 
 <h2 class="wp-block-heading">What I learned</h2>
 
-<p class="wp-block-paragraph">I learned that even small design choices, such as straw diameter and fan speed, can affect how well an aerodynamic experiment works. Combining smoke visualization with force measurements also taught me how to collect both qualitative and quantitative data.</p>
+<p class="wp-block-paragraph">The project taught me how to apply the engineering design process to a physical experiment. Small decisions about materials, straw diameter, assembly and fan speed affected how well the tunnel worked. We had to test and adjust the design rather than assume our first idea would work.</p>
 
 
 
