@@ -50,16 +50,79 @@
 </span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
 
 
-<h1 class="wp-block-heading">Project Introduction</h1>
+<h2 class="wp-block-heading">What we built</h2>
 
 
 
-<p class="wp-block-paragraph">The Custom LED Matrix Arcade is an interactive, Arduino-powered gaming system built around a 16×16 LED matrix display and a joystick. The project combines custom soldering, breadboarding/circuiting , microcontroller programming, and laser-cutting.</p>
+<p class="wp-block-paragraph">Jacob Hartzler and I built a playable Space Invaders-style arcade using Arduino, a 16×16 NeoPixel matrix, a joystick and a fire button. We wanted to bring the game off a computer screen and onto a physical 256-LED display.</p>
 
 
 
-<p class="wp-block-paragraph">The arcade brings together electronics and physical engineering to create an awesome game. Players control on-screen movement using a physical thumbstick while the glowing 256-LED grid renders real-time gameplay. The finished product houses all internal wiring and microcontrollers inside a sleek wood and 3d printed game powered by USB.</p>
 
+
+
+
+
+
+
+
+<h2 class="wp-block-heading">How it works</h2>
+
+
+
+<h3 class="wp-block-heading">Electronics</h3>
+
+
+
+<p class="wp-block-paragraph">The Arduino sends display data to the LED matrix through digital pin 6. We used a data-line resistor, dedicated 5V and ground connections, soldered leads and heat-shrink tubing.</p>
+
+
+
+
+
+
+
+<h3 class="wp-block-heading">Game logic</h3>
+
+
+
+<p class="wp-block-paragraph">Our Arduino C++ code reads the joystick's horizontal analog input and maps it to the LED grid. The fire button controls shooting, and the code updates the display as the game progresses.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h3 class="wp-block-heading">Enclosure</h3>
+
+
+
+<p class="wp-block-paragraph">We built a laser-cut wooden enclosure with a 3D-printed controller. A rear USB port allows access to the Arduino without opening the housing.</p>
+
+
+
+
+
+
+
+<h2 class="wp-block-heading">The challenge</h2>
+
+
+
+<p class="wp-block-paragraph">Getting the wiring to fit securely inside the enclosure was one of the biggest challenges. We mounted the breadboard at the base and routed the power and data wires behind the display. We checked the solder joints and breadboard connections during testing.</p>
+
+
+
+<h2 class="wp-block-heading">What I learned</h2><p class="wp-block-paragraph">This build taught me how circuit design, programming and enclosure design depend on one another when building a physical device.</p>
 
 
 
@@ -120,72 +183,11 @@
   <noscript><p class="pa-note">Enable JavaScript to play the simulator.</p></noscript>
 </section>
 
-
-<h1 class="wp-block-heading">Implementation</h1>
-
-
-
-<h4 class="wp-block-heading">Hardware and Electronics</h4>
+<h2 class="wp-block-heading">Project documentation</h2>
 
 
 
-<p class="wp-block-paragraph">The electronic system is built around a to a 16×16 LED matrix. The LED matrix receives data through digital PWM pin 6 and acts as the main display for the arcade, lighting up individual pixels to show game elements and player movement.</p>
-
-
-
-<p class="wp-block-paragraph">To protect the LEDs and ensure clean power delivery, the circuit has a current-limiting resistor on the data line alongside dedicated 5V and ground rails. During assembly, we stripped and tinned wires, soldered power and data leads directly onto the back pads of the LED matrix, and reinforced spliced connections using heat-shrink tubing.</p>
-
-
-
-<h4 class="wp-block-heading">Inputs and Outputs</h4>
-
-
-
-<p class="wp-block-paragraph">The primary input for the arcade is an analog joystick. Connected to the microcontroller’s analog input pins (A0 and A1), the joystick detects smooth directional movement along the X axis to control the player on screen.</p>
-
-
-
-<p class="wp-block-paragraph">The main output is the 16×16 LED matrix, which displays all graphics and gameplay across a grid of 256 individual LEDs. As the player moves the joystick, the microcontroller processes the analog coordinates and updates the corresponding LEDs on the grid in real time.</p>
-
-
-
-<h4 class="wp-block-heading">Software and Programming</h4>
-
-
-
-<p class="wp-block-paragraph">The arcade software was programmed in Arduino C++. The code continuously reads analog voltage values from the joystick’s X pins, maps those readings to the 16×16 coordinate grid, and translates player movement into updates on the LED matrix.</p>
-
-
-
-<h4 class="wp-block-heading">Physical Construction</h4>
-
-
-
-<p class="wp-block-paragraph">The physical arcade housing was made from laser-cut wood panels paired with black 3d printed game controller.</p>
-
-
-
-<p class="wp-block-paragraph">During construction, we cut a dedicated access port into the rear wall of the cabinet so the USB cable could plug directly into the internal microcontroller. After mounting the 16×16 LED matrix to the front and securing the joystick assembly, we seated the breadboard inside the base of the wooden enclosure and tucked all power and data wires neatly behind the display.</p>
-
-
-
-<h3 class="wp-block-heading">Project Reflection</h3>
-
-
-
-<p class="wp-block-paragraph">Building the Custom LED Matrix Arcade required bringing together circuit design, soldering, and programming into one machine. Starting from a digital wiring diagram and a bare LED panel, every stage of the build required careful testing from checking solder joints and breadboard connections to troubleshooting a good game.</p>
-
-
-
-<p class="wp-block-paragraph">One of the key challenges during construction was managing the wiring between the breadboard, microcontroller, joystick, and rear matrix pads so everything fit cleanly inside the wooden box without loose connections.</p>
-
-
-
-<h1 class="wp-block-heading">Project Documentation</h1>
-
-
-
-<p class="wp-block-paragraph">Below is the Daily Log</p>
+<p class="wp-block-paragraph">Daily build log</p>
 
 
 
@@ -193,7 +195,7 @@
 
 
 
-<p class="wp-block-paragraph">Below is a video overview of our project</p>
+<p class="wp-block-paragraph">Project video</p>
 
 
 
@@ -203,7 +205,7 @@
 
 
 
-<p class="wp-block-paragraph">Below is our code along with what it tells the Arduino to do</p>
+<p class="wp-block-paragraph">Arduino firmware and explanation</p>
 
 
 
