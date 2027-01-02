@@ -50,11 +50,23 @@
 </span></span><span itemprop="ratingValue" class="screen-reader-text" content="5">Rating: 5 out of 5.</span></div>
 
 
-<h2 class="wp-block-heading">What we built</h2><p class="wp-block-paragraph">For Maker Faire 2025, my team and I built a portable wind tunnel to make aerodynamics easier to explore. We used foam board for the housing, a Plexiglas window, a fan to draw air through the tunnel, and a smoke generator to make airflow visible. We chose affordable, accessible materials to stay within our budget.</p>
+<h2 class="wp-block-heading">What we built</h2>
 
+<p class="wp-block-paragraph">For Maker Faire 2025, my team and I built a portable wind tunnel to visualize airflow and measure drag. We used foam board for the housing, a Plexiglas viewing window, a fan, a smoke generator and load sensors connected to an Arduino.</p>
 
+<h2 class="wp-block-heading">Getting the airflow right</h2>
 
-<h2 class="wp-block-heading">What went wrong</h2><p class="wp-block-paragraph">We used a bundle of straws to straighten the airflow. At first, we relied on a tight fit to hold them in place, but they fell out the next day. We glued the straws together to make the assembly more secure. A pre-made honeycomb was another option, but we chose the longer straws.</p><h2 class="wp-block-heading">What I learned</h2><p class="wp-block-paragraph">The project showed me that a simple design still needs careful assembly. It also gave me experience applying the engineering design process to a real aerodynamic system.</p>
+<p class="wp-block-paragraph">We originally considered wide boba straws but switched to standard straws so we could fit more into the tunnel and straighten the airflow. Our first friction-fit assembly fell apart overnight, so we glued the straws together to secure them.</p>
+
+<p class="wp-block-paragraph">Finding the right fan speed was the hardest part. When the fan ran too fast, the smoke became nearly invisible. When it ran too slowly, smoke filled the viewing chamber. We adjusted the fan speed until we could clearly see the airflow around the test object while drawing excess smoke out of the tunnel.</p>
+
+<h2 class="wp-block-heading">Measuring drag</h2>
+
+<p class="wp-block-paragraph">We connected the load sensors to an Arduino and used the Arduino IDE's Serial Plotter to display drag measurements on a line graph that updated every few milliseconds. This allowed us to observe changes in drag over time while visualizing the airflow.</p>
+
+<h2 class="wp-block-heading">What I learned</h2>
+
+<p class="wp-block-paragraph">I learned that even small design choices, such as straw diameter and fan speed, can affect how well an aerodynamic experiment works. Combining smoke visualization with force measurements also taught me how to collect both qualitative and quantitative data.</p>
 
 
 
